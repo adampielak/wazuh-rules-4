@@ -1,0 +1,153 @@
+<decoder name="custom-signIns-decoder">
+    <prematch>EntraIDSignIns=</prematch>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sUser=((\S+))</regex>
+  <order>srcuser,entra_user</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sSituation=(\S+)</regex>
+  <order>Situation</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sIP=(\S+)</regex>
+  <order>srcip</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sDevice=(\S+)</regex>
+  <order>Device</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sOS=(\S+)</regex>
+  <order>os.name</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sUserType=(\S+)</regex>
+  <order>Usrtype</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sAuthReq=(\S+)</regex>
+  <order>AuthReq</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sRiskDetail=(\S+)</regex>
+  <order>RiskDetail</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sRiskState=(\S+)</regex>
+  <order>RiskState</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sCAStatus=(\S+)</regex>
+  <order>CAStatus</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sInteractive=(\S+)</regex>
+  <order>Interactive</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sEventTime=(\S+)</regex>
+  <order>EventTime</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sSignInId=(\S+)</regex>
+  <order>SignInId</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sErrorCode=(\S+)</regex>
+  <order>errorCode</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sRiskLevel=(\S+)</regex>
+  <order>RiskLevel</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sRiskAgg=(\S+)</regex>
+  <order>RiskAgg</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sImpossibleTravel=(\S+)</regex>
+  <order>ImpossibleTravel</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sTravelKm=(\S+)</regex>
+  <order>TravelKm</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sTravelKmh=(\S+)</regex>
+  <order>TravelKmh</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sPrevCountry=(\S+)</regex>
+  <order>PrevCountry</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sPrevAddr=(\S+)</regex>
+  <order>PrevAddr</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sPrevTime=(\S+)</regex>
+  <order>PrevTime</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">Location=([^=]+?)\s([A-Z]{2})(?:\s|$)</regex>
+  <order>city_name, country_name</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sBrowser='([^']*)'</regex>
+  <order>Browser</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sAppliedPolicies='([^']*)'</regex>
+  <order>appliedConditionalAccessPolicies</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sApplication='([^']*)'</regex>
+  <order>appDisplayName</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sFailureReason='([^']*)'</regex>
+  <order>FailureReason</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sAuthDetail='([^']*)'</regex>
+  <order>AuthDetail</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sClientApp='([^']*)'</regex>
+  <order>clientAppUsed</order>
+</decoder>
+<decoder name="custom-signIns-decoder-child">
+  <parent>custom-signIns-decoder</parent>
+  <regex type="pcre2">\sRiskEvents='([^']*)'</regex>
+  <order>RiskEvents</order>
+</decoder>

@@ -1,0 +1,30 @@
+<!-- Stock rule files that were switched off on the manager this set comes from, because it receives
+     no logs from these products. install.sh does not add these lines. Paste the ones for products you
+     do not use after <rule_dir>ruleset/rules</rule_dir>; skipping them all is safe. -->
+  <rule_exclude>ruleset/rules/0215-policy_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0392-fortimail_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0998-aws-security-hub-rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0990-amazon-security-lake_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0785-huawei-usg_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0715-freepbx_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0705-sophos_fw_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0700-paloalto_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0695-f5_bigip_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0690-gcp_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0680-checkpoint-smart1_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0675-panda-paps_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0635-owlh-zeek_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0630-nextcloud_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0625-mcafee_epo_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0550-kaspersky_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0480-qualysguard_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0420-freeipa_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0415-sophos_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0410-imperva_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0340-puppet_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0310-openbsd_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0225-mcafee_av_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0105-asterisk_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0100-solaris_bsm_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0080-sonicwall_rules.xml</rule_exclude>
+  <rule_exclude>ruleset/rules/0130-trend-osce_rules.xml</rule_exclude>

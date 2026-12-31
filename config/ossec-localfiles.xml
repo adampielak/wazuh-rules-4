@@ -1,0 +1,54 @@
+<!-- Files written by the integrations, read by the manager itself. -->
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/ossec/logs/EntraID-signIns.log</location>
+</localfile>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/ossec/logs/epss-vuln.json</location>
+</localfile>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/ossec/logs/silent_agents.json</location>
+</localfile>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/ossec/logs/new_agents.json</location>
+</localfile>
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/wazuh-shodan-critical.log</location>
+</localfile>
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/wazuh-backup.log</location>
+</localfile>
+
+<!-- Shadowserver reports written by the upstream ECS logger. -->
+
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/lib/ecs/filebeat/*.json</location>
+  <label key="@source">shadowserver</label>
+  <ignore_binaries>yes</ignore_binaries>
+</localfile>
+
+<!-- Shell history of the manager itself. -->
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/root/.bash_history</location>
+  <out_format>$(timestamp) $(hostname) history: $(log)</out_format>
+</localfile>
+
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/home/*/.bash_history</location>
+  <out_format>$(timestamp) $(hostname) history: $(log)</out_format>
+</localfile>

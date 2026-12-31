@@ -1,0 +1,14 @@
+
+<decoder name="rsyslogd-action">
+  <program_name>^rsyslogd$</program_name>
+  <prematch type="pcre2">^action '</prematch>
+  <regex type="pcre2">^action '([^']+)' (\w+)</regex>
+  <order>rsyslog_action, rsyslog_action_state</order>
+</decoder>
+
+<decoder name="rsyslogd-start">
+  <program_name>^rsyslogd$</program_name>
+  <prematch type="pcre2">^\[origin software="rsyslogd"|^rsyslogd's|^start$</prematch>
+  <regex type="pcre2">(.*)</regex>
+  <order>full_message</order>
+</decoder>

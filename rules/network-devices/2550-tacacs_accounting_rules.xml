@@ -1,0 +1,136 @@
+<group name="tacacs,tacacs_acct,syslog,">
+    <rule id="400010" level="3">
+        <decoded_as>tacacs-acct</decoded_as>
+        <description>TACACS+: Accounting record for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_acct_record,</group>
+    </rule>
+
+    <rule id="400014" level="5">
+        <if_sid>400010, 2501</if_sid>
+        <decoded_as>tacacs-acct</decoded_as>
+        <field name="tacacs.service">^fortigate$</field>
+        <field name="tacacs.reason" type="pcre2">\blogin failed\b</field>
+        <description>TACACS+: FortiGate administrator login failed for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>authentication_failed,login_failure,</group>
+        <mitre>
+            <id>T1110</id>
+        </mitre>
+    </rule>
+
+    <rule id="629107" level="3">
+        <if_sid>2501</if_sid>
+        <decoded_as>tacacs-acct</decoded_as>
+        <description>TACACS+: Accounting record for $(dstuser) on NAS $(tacacs.nas) with authentication failure text in the command</description>
+        <group>tacacs_acct_record,</group>
+    </rule>
+
+    <rule id="400011" level="3">
+        <if_sid>400010</if_sid>
+        <field name="tacacs.service">^fortigate$</field>
+        <field name="tacacs.reason" type="pcre2">\blogged in successfully\b</field>
+        <description>TACACS+: FortiGate administrator $(dstuser) logged in on NAS $(tacacs.nas)</description>
+        <group>authentication_success,</group>
+        <mitre>
+            <id>T1078</id>
+        </mitre>
+    </rule>
+
+    <rule id="400019" level="10">
+        <if_sid>400010, 629151</if_sid>
+        <field name="tacacs.cmd" type="pcre2">(?i)^(?:/usr)?(?:/s?bin/)?(?:reload|reboot|shutdown|poweroff|halt|erase|format)(?:\s|$)|^(?:write erase|request system (?:reboot|halt|power-off|zeroize)|request-(?:reboot|halt|power-off|zeroize)|delete (?:flash|nvram|startup-config)|clear log|nv action reboot)\b</field>
+        <description>TACACS+: Disruptive command run by $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>configuration_change,impact,</group>
+        <mitre>
+            <id>T1529</id>
+        </mitre>
+    </rule>
+
+    <rule id="629100" level="8">
+        <if_sid>400010, 629151</if_sid>
+        <field name="tacacs.cmd" type="pcre2">^request system decrypt password\b</field>
+        <description>TACACS+: Junos obfuscated secret decrypted by $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>credential_access,</group>
+        <mitre>
+            <id>T1552</id>
+        </mitre>
+    </rule>
+
+    <rule id="400013" level="5">
+        <if_sid>400010, 629151</if_sid>
+        <field name="tacacs.cmd" type="pcre2">(?i)^(?:commit(?!\s+check)(?:\s|$)|commit-configuration(?!.*\bcheck\b)|rollback \d|load (?:override|merge|replace|set|patch|update)\b|load-configuration\b|configure (?:terminal|replace|memory)\b|copy \S+ (?:running|startup)-config\b|write(?: memory)?\s*(?:\x3Ccr\x3E)?$|(?:/usr/bin/)?nv config (?:apply|replace|patch)\b|(?:/usr/sbin/)?ifreload\b)</field>
+        <description>TACACS+: Configuration committed by $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>configuration_change,</group>
+        <mitre>
+            <id>T1565</id>
+        </mitre>
+    </rule>
+
+    <rule id="629106" level="5">
+        <if_sid>400010</if_sid>
+        <field name="tacacs.service">^fortigate$</field>
+        <field name="tacacs.reason" type="pcre2">^(?:Edit|Add|Delete|Rename|Move|Execute|Set) </field>
+        <description>TACACS+: FortiGate configuration changed by $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>configuration_change,</group>
+        <mitre>
+            <id>T1565</id>
+        </mitre>
+    </rule>
+
+    <rule id="629102" level="3">
+        <if_sid>400010, 629151</if_sid>
+        <field name="tacacs.cmd" type="pcre2">^(?:set|delete|deactivate|activate|insert|rename|replicate)(?::\s*\[|\s)</field>
+        <description>TACACS+: Configuration statement entered by $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>configuration_change,</group>
+    </rule>
+
+    <rule id="400012" level="3">
+        <if_sid>400010</if_sid>
+        <field name="tacacs.priv_lvl">^15$</field>
+        <description>TACACS+: Command at privilege level 15 by $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_acct_command,</group>
+    </rule>
+
+    <rule id="400016" level="3">
+        <if_sid>400010</if_sid>
+        <action>start</action>
+        <description>TACACS+: Accounting start for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_acct_start,</group>
+    </rule>
+
+    <rule id="400017" level="3">
+        <if_sid>400010</if_sid>
+        <action>stop</action>
+        <description>TACACS+: Accounting stop for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_acct_stop,</group>
+    </rule>
+
+    <rule id="629103" level="2">
+        <if_sid>400012, 400016, 400017, 629102</if_sid>
+        <user type="pcre2">^svc-config-archive$</user>
+        <description>TACACS+: Read-only accounting record of the svc-config-archive automation account</description>
+    </rule>
+
+    <rule id="629104" level="2">
+        <if_sid>400016</if_sid>
+        <action>start</action>
+        <field name="tacacs.cmd" type="pcre2">\s?\x3Ccr\x3E\s*$</field>
+        <description>TACACS+: Junos command start record, the stop record carries the same command</description>
+    </rule>
+
+    <rule id="629105" level="2">
+        <if_sid>400017</if_sid>
+        <action>stop</action>
+        <field name="tacacs.cmd" type="pcre2">\sexit=-?\d+$</field>
+        <description>TACACS+: Linux shell command stop record, the start record carries the arguments</description>
+    </rule>
+
+    <rule id="400015" level="10" frequency="5" timeframe="180">
+        <if_matched_sid>400014</if_matched_sid>
+        <same_srcip />
+        <description>TACACS+: Repeated FortiGate administrator login failures from one source</description>
+        <group>authentication_failures,</group>
+        <mitre>
+            <id>T1110</id>
+        </mitre>
+    </rule>
+</group>

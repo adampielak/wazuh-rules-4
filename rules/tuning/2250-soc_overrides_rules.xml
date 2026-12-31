@@ -1,0 +1,175 @@
+<group name="exceptions,">
+  <rule id="154002" level="1">
+    <if_sid>201</if_sid>
+    <description>Wazuh: excluded agent event queue alerts (children of rule 201)</description>
+  </rule>
+
+  <rule id="202" level="2" overwrite="yes">
+    <if_sid>201</if_sid>
+    <field name="level">%</field>
+    <description>Wazuh: Agent event queue is $(level) full</description>
+    <group>agent_flooding,pci_dss_10.6.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="203" level="2" overwrite="yes">
+    <if_sid>201</if_sid>
+    <field name="level">full</field>
+    <description>Wazuh: Agent event queue is full, events may be lost</description>
+    <group>agent_flooding,pci_dss_10.6.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="204" level="3" overwrite="yes">
+    <if_sid>201</if_sid>
+    <field name="level">flooded</field>
+    <description>Wazuh: Agent event queue is flooded, check the agent configuration</description>
+    <group>agent_flooding,pci_dss_10.6.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="205" level="2" overwrite="yes">
+    <if_sid>201</if_sid>
+    <field name="level">normal</field>
+    <description>Wazuh: Agent event queue is back to normal load</description>
+    <group>agent_flooding,</group>
+  </rule>
+
+  <rule id="60107" level="0" overwrite="yes">
+    <if_sid>60104</if_sid>
+    <field name="win.system.eventID">^577$|^4673$</field>
+    <options>no_full_log</options>
+    <description>Windows: Failed attempt to perform a privileged operation.</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AC.6,nist_800_53_AU.14,pci_dss_10.2.2,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="60110" level="10" overwrite="yes">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^628$|^642$|^685$|^4738$|^4781$</field>
+    <options>no_full_log</options>
+    <description>Windows: User account changed.</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>account_changed,gdpr_IV_32.2,gdpr_IV_35.7.d,gpg13_7.10,hipaa_164.312.a.2.I,hipaa_164.312.a.2.II,hipaa_164.312.b,nist_800_53_AC.2,nist_800_53_AC.7,nist_800_53_AU.14,nist_800_53_IA.4,pci_dss_10.2.5,pci_dss_8.1.2,tsc_CC6.8,</group>
+  </rule>
+
+  <rule id="23503" level="8" overwrite="yes">
+      <if_sid>23501</if_sid>
+      <options>no_full_log</options>
+      <field name="vulnerability.status">Active</field>
+      <field name="vulnerability.severity">Low</field>
+      <description>Vulnerability Detector: $(vulnerability.cve) affects $(vulnerability.package.name)</description>
+  </rule>
+
+  <rule id="23504" level="9" overwrite="yes">
+      <if_sid>23501</if_sid>
+      <options>no_full_log</options>
+      <field name="vulnerability.status">Active</field>
+      <field name="vulnerability.severity">Medium|Untriaged</field>
+      <description>Vulnerability Detector: $(vulnerability.cve) affects $(vulnerability.package.name)</description>
+  </rule>
+
+  <rule id="23505" level="10" overwrite="yes">
+      <if_sid>23501</if_sid>
+      <options>no_full_log</options>
+      <field name="vulnerability.status">Active</field>
+      <field name="vulnerability.severity">High</field>
+      <description>Vulnerability Detector: $(vulnerability.cve) affects $(vulnerability.package.name)</description>
+  </rule>
+
+  <rule id="23506" level="12" overwrite="yes">
+      <if_sid>23501</if_sid>
+      <options>no_full_log</options>
+      <field name="vulnerability.status">Active</field>
+      <field name="vulnerability.severity">Critical</field>
+      <description>Vulnerability Detector: $(vulnerability.cve) affects $(vulnerability.package.name)</description>
+  </rule>
+
+  <rule id="554" level="1" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_new_entry</decoded_as>
+    <description>File added to the system.</description>
+    <group>syscheck,syscheck_entry_added,syscheck_file,pci_dss_11.5,gpg13_4.11,gdpr_II_5.1.f,hipaa_164.312.c.1,hipaa_164.312.c.2,nist_800_53_SI.7,tsc_PI1.4,tsc_PI1.5,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+</group>
+<group name="windows-usb-detect,">
+  <rule id="154003" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^6416$</field>
+    <match>USBSTOR\\Disk</match>
+    <options>no_full_log</options>
+    <description>Windows: A USB device called $(win.eventdata.deviceDescription) was connected to $(win.system.computer)</description>
+  </rule>
+</group>
+
+<group name="sysmon,sysmon_eid11_detections,windows,">
+  
+  <rule id="23511" level="1">
+    <if_sid>510</if_sid>
+    <description>Rootcheck anomaly detection (suppressed)</description>
+  </rule>
+
+  
+  <rule id="23512" level="2">
+    <if_sid>533</if_sid>
+    <description>Listened ports changed (demoted)</description>
+  </rule>
+
+  <rule id="23513" level="2">
+    <if_sid>2901</if_sid>
+    <description>dpkg requested to install (demoted)</description>
+  </rule>
+
+  <rule id="23514" level="0">
+    <if_sid>2902</if_sid>
+    <description>Dpkg: Package installed</description>
+  </rule>
+
+  <rule id="23515" level="2">
+    <if_sid>2903</if_sid>
+    <description>dpkg removed (demoted)</description>
+  </rule>
+
+  <rule id="23516" level="0">
+    <if_sid>2904</if_sid>
+    <description>Dpkg: Package half configured</description>
+  </rule>
+
+</group>
+
+<group name="syslog,errors,">
+  <rule id="1002" level="2" overwrite="yes">
+    <match>core_dumped|failure|error|attack| bad |illegal |denied|refused|unauthorized|fatal|failed|Segmentation Fault|Corrupted</match>
+    <location negate="yes" type="pcre2">^office_defender$</location>
+    <description>Unknown problem somewhere in the system.</description>
+    <group>gpg13_4.3,</group>
+  </rule>
+</group>
+
+
+<group name="pam,syslog,">
+  <rule id="5551" level="11" frequency="8" timeframe="180" overwrite="yes">
+    <if_matched_sid>5503</if_matched_sid>
+    <same_source_ip />
+    <description>PAM: Multiple failed logins in a small period of time.</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,pci_dss_10.2.4,pci_dss_10.2.5,pci_dss_11.4,gpg13_7.8,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+</group>
+
+<group name="office365,">
+  <rule id="91724" level="11" frequency="100" timeframe="60" ignore="30" overwrite="yes">
+    <if_matched_sid>91702</if_matched_sid>
+    <same_field>office365.UserId</same_field>
+    <description>Office 365: Suspicious download activity by user: $(office365.UserId)</description>
+    <options>no_full_log</options>
+    <group>OneDrive,SharePoint</group>
+    <mitre>
+      <id>T1213.002</id>
+    </mitre>
+  </rule>
+</group>

@@ -1,0 +1,114 @@
+<group name="local,weekly_triage_tuning,">
+  <rule id="201204" level="11" overwrite="yes">
+    <if_sid>201200</if_sid>
+    <field name="dns_query" type="pcre2">\b(?=[a-z0-9]*[0-9])(?=[a-z0-9]*[a-z])[a-z0-9]{10,}\b</field>
+    <field name="dns_type" type="pcre2">TXT|NULL</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)_domainkey\.|_dmarc\.</field>
+    <description>Suspicious DNS Query: ($(dns_query)) - [Encoded + $(dns_type) record type] - DNS Tunneling suspected!</description>
+  </rule>
+
+  <rule id="201205" level="11" overwrite="yes">
+    <if_sid>201200</if_sid>
+    <field name="dns_query" type="pcre2">^.+\..+\..+\..+</field>
+    <field name="dns_type" type="pcre2">TXT|NULL</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)_domainkey\.|_dmarc\.</field>
+    <description>Suspicious DNS Query: ($(dns_query)) - [Deep Subdomain + $(dns_type) record type] - DNS Tunneling suspected!</description>
+  </rule>
+
+  <rule id="201206" level="11" overwrite="yes">
+    <if_sid>201200</if_sid>
+    <field name="dns_query" type="pcre2">\b(?=[a-z0-9]*[0-9])(?=[a-z0-9]*[a-z])[a-z0-9]{10,}\b</field>
+    <field name="dns_query" type="pcre2">^.+\..+\..+\..+</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)_domainkey\.|_dmarc\.</field>
+    <description>Suspicious DNS Query: ($(dns_query)) - [Encoded + Deep Subdomain] - DNS Tunneling suspected!</description>
+  </rule>
+
+  <rule id="201207" level="11" overwrite="yes">
+    <if_sid>201200</if_sid>
+    <field name="dns_query" type="pcre2">[A-Za-z0-9]{16,}</field>
+    <field name="dns_query" type="pcre2">^.+\..+\..+\..+</field>
+    <field name="dns_type" type="pcre2">TXT|NULL</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)_domainkey\.|_dmarc\.</field>
+    <description>CRITICAL: Suspicious DNS Query: ($(dns_query)) - [All Conditions Met] - High Confidence DNS Tunneling!</description>
+  </rule>
+
+    <rule id="201023" level="11" overwrite="yes">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">4624</field>
+    <field name="win.eventdata.logonType">3</field>
+    <field name="win.eventdata.authenticationPackageName">NTLM</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">(?i)^svc-backup1$|^svc-backup2$|^svc-report$|\$$|^example-admin$|^ossec$|^wazuh$|^sh$|^nobody$|^docker$|^zabbix$|^root$|^ubuntu$|^www$|^user$</field>
+    <hostname negate="yes" type="pcre2">(?i)example-backup0[1-9]</hostname>
+    <description>Active Directory: NTLM Network Logon (T1550.002) - investigate, repeated hits from same account/host escalate to 201024</description>
+    <mitre><id>T1550.002</id></mitre>
+  </rule>
+
+  <rule id="201024" level="12" frequency="3" timeframe="60" overwrite="yes">
+    <if_matched_sid>201023</if_matched_sid>
+    <field name="win.eventdata.keyLength">^0$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">(?i)^anonymous logon$</field>
+    <description>Active Directory: CRITICAL: Repeated NTLM - Pass-the-Hash confirmed (T1550.002)</description>
+    <mitre><id>T1550.002</id></mitre>
+  </rule>
+
+  <rule id="201014" level="14" overwrite="yes">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.LogonProcessName" type="pcre2">seclogo</field>
+    <field name="win.eventdata.LogonType" type="pcre2">9</field>
+    <field name="win.eventdata.AuthenticationPackageName" type="pcre2">Negotiate</field>
+    <field name="win.eventdata.LogonGuid" type="pcre2">{00000000-0000-0000-0000-000000000000}</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">(?i)^svc-backup1$|^svc-backup2$|^svc-report$|\$$|^example-admin$|^ossec$|^wazuh$|^sh$|^nobody$|^docker$|^zabbix$|^root$|^ubuntu$|^www$|^user$</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Possible Pass the hash attack on $(win.system.computer) user: $(win.eventdata.targetUserName)</description>
+  </rule>
+
+  <rule id="60159" level="12" overwrite="yes">
+    <if_sid>60141,60142</if_sid>
+    <field name="win.eventdata.targetSid">^S-1-5-\S+-512$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">(?i)^example-operator1$|^example-operator2$</field>
+    <description>Windows: Domain Admins Group Changed</description>
+    <options>no_full_log</options>
+    <group>group_changed,win_group_changed,pci_dss_8.1.2,pci_dss_10.2.5,gpg13_7.10,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.a.2.I,hipaa_164.312.a.2.II,hipaa_164.312.b,nist_800_53_AC.2,nist_800_53_IA.4,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <mitre><id>T1484</id></mitre>
+  </rule>
+
+  <rule id="60166" level="12" overwrite="yes">
+    <if_sid>60149,60150,60151,60152</if_sid>
+    <field name="win.eventdata.targetSid">^S-1-5-\S+-518$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">(?i)^example-operator1$|^example-operator2$</field>
+    <description>Windows: Schema Admins Group Changed</description>
+    <options>no_full_log</options>
+    <group>group_changed,win_group_changed,pci_dss_8.1.2,pci_dss_10.2.5,gpg13_7.10,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.a.2.I,hipaa_164.312.a.2.II,hipaa_164.312.b,nist_800_53_AC.2,nist_800_53_IA.4,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <mitre><id>T1484</id></mitre>
+  </rule>
+
+  <rule id="60167" level="12" overwrite="yes">
+    <if_sid>60149,60150,60151,60152</if_sid>
+    <field name="win.eventdata.targetSid">^S-1-5-\S+-519$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">(?i)^example-operator1$|^example-operator2$</field>
+    <description>Windows: Enterprise Admins Group Changed</description>
+    <options>no_full_log</options>
+    <group>group_changed,win_group_changed,pci_dss_8.1.2,pci_dss_10.2.5,gpg13_7.10,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.a.2.I,hipaa_164.312.a.2.II,hipaa_164.312.b,nist_800_53_AC.2,nist_800_53_IA.4,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <mitre><id>T1484</id></mitre>
+  </rule>
+
+    <rule id="270498" level="13" overwrite="yes">
+    <field name="win.eventdata.eventType" type="pcre2">^SetValue$</field>
+    <field name="win.eventdata.image" type="pcre2">\.exe</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">\\\\svchost\.exe$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\Windows Defender\\\\.*</field>
+    <description>Sysmon: Windows Defender disabled by making several changes to the registry settings on $(win.system.computer). Potential Blackbit ransomware detected.</description>
+    <mitre>
+      <id>T1543</id>
+    </mitre>
+  </rule>
+
+    <rule id="841120" level="10" overwrite="yes">
+    <if_sid>841110</if_sid>
+    <url type="pcre2">(?i)(union(\s|%20)+select|select.+from|insert(\s|%20)+into|drop(\s|%20)+table|update.+set|exec(\s|%20)*\(|'(\s|%20)*(or|and)(\s|%20)*'?[0-9a-z]*'?(\s|%20)*=|--|/\*|;(\s|%20)*(drop|delete|insert|update)|(\s|%20)or(\s|%20)+1(\s|%20)*=(\s|%20)*1)</url>
+    <description>HAProxy WAF: SQL injection attempt detected.</description>
+    <group>sql_injection,attack,pci_dss_6.5.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,9 @@
+<decoder name="trivy-scan-status">
+  <prematch>^TrivyStatus:</prematch>
+</decoder>
+
+<decoder name="trivy-scan-status-fields">
+  <parent>trivy-scan-status</parent>
+  <regex offset="after_parent" type="pcre2">"([^"]+)","(ok|error)","(\d+)","(\d+)","(\d+)","(\d+)"</regex>
+  <order>image, scan_status, vuln_critical, vuln_high, vuln_medium, vuln_low</order>
+</decoder>

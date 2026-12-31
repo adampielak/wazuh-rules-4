@@ -1,0 +1,10 @@
+<decoder name="vaultwarden-login-failure">
+  <prematch>vaultwarden::api::identity][ERROR</prematch>
+  <regex>IP: (\S+)\. Username: (\S+).$</regex>
+  <order>srcip,user</order>
+</decoder>
+<decoder name="vaultwarden-login-success">
+  <prematch>vaultwarden::api::identity][INFO</prematch>
+  <regex>User (\S+) logged in successfully. IP: (\S+)</regex>
+  <order>user,srcip</order>
+</decoder>

@@ -1,0 +1,52 @@
+<group name="shadowserver,">
+
+  <rule id="173100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="app">shadowserver</field>
+    <description>Shadowserver: Base rule for report messages</description>
+  </rule>
+
+  <rule id="173101" level="3">
+    <if_sid>173100</if_sid>
+    <field name="type">\.+</field>
+    <description>Shadowserver: $(description) - Host: $(srcip):$(srcport)</description>  
+  </rule>
+
+  <rule id="173102" level="4">
+    <if_sid>173101</if_sid>
+    <field name="type">device_id</field>
+    <description>Shadowserver: $(description) - Host: $(srcip):$(srcport)</description>
+  </rule>
+
+  <rule id="173103" level="4">
+    <if_sid>173102</if_sid>
+    <field name="severity">low</field>
+    <description>LOW: $(description) - Host: $(srcip):$(srcport)</description>
+  </rule>
+
+  <rule id="173104" level="6">
+    <if_sid>173102</if_sid>
+    <field name="severity">medium</field>
+    <description>MEDIUM: $(description) - Host: $(srcip):$(srcport)</description>
+  </rule>
+
+  <rule id="173105" level="8">
+    <if_sid>173102</if_sid>
+    <field name="severity">high</field>
+    <description>HIGH: $(description) - Host: $(srcip):$(srcport)</description>
+  </rule>
+
+  <rule id="173106" level="11">
+    <if_sid>173102</if_sid>
+    <field name="severity">critical</field>
+    <description>CRITICAL: $(description) - Host: $(srcip):$(srcport)</description>
+  </rule>
+
+  <rule id="173107" level="13">
+    <if_sid>173101</if_sid>
+    <match>203.0.113.201|203.0.113.202</match>
+    <description>CRITICAL: $(description) - Host: $(srcip):$(srcport)</description>
+  </rule>
+
+
+</group>

@@ -1,0 +1,49 @@
+<group name="ids,suricata,">
+  <rule id="100220" level="8">
+    <if_sid>86601</if_sid>
+    <field name="event_type">^alert$</field>
+    <match>ET SCAN</match>
+    <description>Suricata: Alert - Port Scan Attempt</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+  </rule>
+  <rule id="100221" level="11" frequency="9" timeframe="120">
+    <if_matched_sid>100220</if_matched_sid>
+    <description>Suricata: Alert - Multiple Port Scan Attempt</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+  </rule>
+    <rule id="100222" level="8">
+    <if_sid>86601</if_sid>
+    <field name="event_type">^alert$</field>
+    <match>Brute Force</match>
+    <description>Suricata: Alert - Brute Force Attempt</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+  </rule>
+     <rule id="100223" level="5">
+    <if_sid>86601</if_sid>
+    <field name="event_type">^alert$</field>
+    <match>ET DROP | CINS | 3CORESec</match>
+    <description>Suricata: Alert - Request from Bad Reputation IP</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+  </rule>
+      <rule id="100224" level="8" frequency="5" timeframe="120" >
+    <if_matched_sid>100223</if_matched_sid>
+    <same_source_ip />
+    <description>Suricata: Alert - Multiple Request from same Bad Reputation IP</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+  </rule>
+</group>

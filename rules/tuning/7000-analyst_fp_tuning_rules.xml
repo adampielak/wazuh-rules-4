@@ -1,0 +1,95 @@
+<group name="local,analyst_fp_tuning,">
+
+    <rule id="201026" level="11" overwrite="yes">
+    <field name="win.system.eventID">4662</field>
+    <field name="win.eventdata.properties">1131f6aa-9c07-11d1-f79f-00c04fc2dcd2</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">^(?:EXAMPLE-DC0[1-9])\$$</field>
+    <description>Active Directory: DCSync replication from a non-DC principal - possible domain compromise (T1003.006)</description>
+    <mitre>
+      <id>T1003.006</id>
+    </mitre>
+  </rule>
+
+    <rule id="270340" level="11" overwrite="yes">
+    <field name="win.eventdata.image" type="pcre2">\\\\(Windows|Users)\\\\.+\\\\(skotes|cmd|karat|(?!(svchost.exe))\w+).exe</field>
+    <field name="win.eventdata.eventType" type="pcre2">(CreateKey|SetValue)</field>
+    <field name="win.eventdata.targetObject" type="pcre2">HKLM\\\\(System|SOFTWARE)\\\\(CurrentControlSet|Microsoft)\\\\(Control|Windows NT|Services)\\\\(SecurityProviders|CurrentVersion|bam)\\\\.+\\\\(skotes|ActiveISO|sxqnmytm|DllHost|msedge|chrome|cmd).exe</field>
+    <field name="win.eventdata.targetObject" type="pcre2" negate="yes">\\\\bam\\\\State\\\\UserSettings\\\\</field>
+    <description>Sysmon: Possible DeerStealer malware executable, $(win.eventdata.image) performed $(win.eventdata.eventType) on $(win.eventdata.targetObject).</description>
+    <mitre>
+      <id>T1543</id>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  
+    <rule id="270128" level="0" overwrite="yes">
+    <field name="win.eventdata.targetUserName" type="pcre2">Backup Operators</field>
+    <field name="win.eventdata.targetSid" type="pcre2">S-1-5-32-551</field>
+    <field name="win.eventdata.callerProcessName" type="pcre2">C:\\\\Windows\\\\System32\\\\VSSVC\.exe</field>
+    <description>VSS: Backup Operators group enumerated by VSSVC.exe during shadow-copy creation - normal backup activity (suppressed)</description>
+    <mitre>
+      <id>T1562.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="270129" level="0" overwrite="yes">
+    <field name="win.eventdata.targetUserName" type="pcre2">Administrators</field>
+    <field name="win.eventdata.targetSid" type="pcre2">S-1-5-32-544</field>
+    <field name="win.eventdata.callerProcessName" type="pcre2">C:\\\\Windows\\\\System32\\\\VSSVC\.exe</field>
+    <description>VSS: Administrators group enumerated by VSSVC.exe during shadow-copy creation - normal backup activity (suppressed)</description>
+    <mitre>
+      <id>T1562.002</id>
+    </mitre>
+  </rule>
+
+    <rule id="270735" level="11" overwrite="yes">
+    <regex type="pcre2">(?i)\$\{[^}]*(jndi|ldap[s]?|rmi|dns|nis|iiop|corba|nds):|\$\{[^}]*\$\{|\$\{(lower|upper|env|sys|java|date|main|ctx|base64):</regex>
+    <description>Log4j: $(msg) JNDI lookup expression in request - RCE attack attempt.</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1210</id>
+      <id>T1211</id>
+    </mitre>
+  </rule>
+
+  <rule id="102270" level="7" overwrite="yes">
+    <decoded_as>json</decoded_as>
+    <field name="integration">misp</field>
+    <field name="misp.protected">^false$</field>
+    <field name="misp.hit_tags" type="pcre2" negate="yes">source:wazuh|org:internal-only|shadowserver:org</field>
+    <description>MISP: external IOC match - threat intelligence indicator found</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>ar_misp_match,threat_intel,</group>
+  </rule>
+
+  <rule id="102275" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="integration">misp</field>
+    <field name="misp.protected">^true$</field>
+    <field name="misp.hit_tags" type="pcre2" negate="yes">source:wazuh|org:internal-only|shadowserver:org</field>
+    <description>MISP: IOC match on protected address space, analyst review only</description>
+    <group>misp_match,threat_intel,misp_protected,</group>
+  </rule>
+  <rule id="102276" level="3">
+    <if_sid>102270</if_sid>
+    <field name="rule.id" type="pcre2">^1110(57|58|59)$</field>
+    <description>MISP: IOC match on dropped NSX Edge traffic, no action needed</description>
+    <group>misp_match,threat_intel,misp_dropped,</group>
+  </rule>
+
+    <rule id="2501" level="5" overwrite="yes">
+    <match>FAILED LOGIN |authentication failure|</match>
+    <match>Authentication failed for|invalid password for|</match>
+    <match>LOGIN FAILURE|auth failure: |authentication error|</match>
+    <match>authinternal failed|Failed to authorize|</match>
+    <match>Wrong password given for|login failed|Auth: Login incorrect|</match>
+    <match>Failed to authenticate user</match>
+    <regex type="pcre2" negate="yes">^TACACSACCT|\|!\|</regex>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,gpg13_7.8,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <description>syslog: User authentication failure.</description>
+  </rule>
+
+</group>

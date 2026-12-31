@@ -1,0 +1,25 @@
+<decoder name="tac_plus-ng">
+    <parent>windows-date-format</parent>
+    <use_own_name>true</use_own_name>
+    <prematch offset="after_parent" type="pcre2">^[+-]\d{4} [^\t]+\t[^\t]*\t[^\t]*\t[^\t]*\t(?:[^\t]*\t(?:permit|deny)\t|(?:start|stop|update)\t|[a-z0-9 -]*(?:login|session) (?:succeeded|failed|denied|error|aborted))</prematch>
+    <regex offset="after_parent" type="pcre2">^[+-]\d{4} ([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t(permit|deny)\t([^\t]*)\t([^\t]*)</regex>
+    <order>tacacs.nas, user, tacacs.tty, tacacs.rem_addr, tacacs.profile, tacacs.result, tacacs.service, tacacs.cmd</order>
+</decoder>
+
+<decoder name="tac_plus-ng">
+    <parent>windows-date-format</parent>
+    <regex offset="after_parent" type="pcre2">^[+-]\d{4} ([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t(start|stop|update)\t([^\t]*)\t([^\t]*)</regex>
+    <order>tacacs.nas, user, tacacs.tty, tacacs.rem_addr, action, tacacs.service, tacacs.cmd</order>
+</decoder>
+
+<decoder name="tac_plus-ng">
+    <parent>windows-date-format</parent>
+    <regex offset="after_parent" type="pcre2">^[+-]\d{4} ([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t([a-z0-9 -]*(?:login|session)) (succeeded|failed|denied|error|aborted)</regex>
+    <order>tacacs.nas, user, tacacs.tty, tacacs.rem_addr, tacacs.request, tacacs.result</order>
+</decoder>
+
+<decoder name="tac_plus-ng">
+    <parent>windows-date-format</parent>
+    <regex offset="after_parent" type="pcre2">^[+-]\d{4} [^\t]+\t[^\t]*\t[^\t]*\t(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\t</regex>
+    <order>srcip</order>
+</decoder>

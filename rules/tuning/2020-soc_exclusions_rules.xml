@@ -1,0 +1,538 @@
+<group name="rule_exclusion,">
+  <rule id="900001" level="1">
+    <if_sid>60106</if_sid>
+    <field name="win.eventdata.targetUserName">\$$</field>
+    <description>Windows: excluded logon success events for computer accounts (name ending with $)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900002" level="1">
+    <if_sid>60137</if_sid>
+    <field name="win.eventdata.targetUserName">\$$</field>
+    <description>Windows: excluded logoff events for computer accounts (name ending with $)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900003" level="1" frequency="2" timeframe="5">
+   <if_matched_sid>60106</if_matched_sid>
+   <same_field>win.eventdata.targetUserName</same_field>
+   <description>Windows: excluded repeated logon success of the same username</description>
+  </rule>
+  <rule id="900004" level="1">
+    <if_sid>60107</if_sid>
+    <field name="win.eventdata.privilegeList">^SeTcbPrivilege$</field>
+    <description>Windows: excluded audit failure events for SeTcbPrivilege</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900005" level="1">
+    <if_group>osquery</if_group>
+    <field name="columns.cwd">^/var/ossec$</field>
+    <description>osquery: excluded events with working directory /var/ossec</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900007" level="1">
+    <if_group>sysmon_event_17</if_group>
+    <field name="win.eventdata.image">^C:\\\\Program Files\\\\Git</field>    
+    <description>Sysmon: excluded pipe creation by Git for Windows</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900008" level="1">
+    <if_group>sysmon_event_10</if_group>
+    <field name="win.eventdata.sourceImage">^C:\\\\Program Files\\\\Git</field>    
+    <description>Sysmon: excluded process access by Git for Windows</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900011" level="1">
+    <if_group>chainsaw</if_group>
+    <field name="event.SourceImage">^C:\\Windows\\Explorer.EXE$</field>    
+    <field name="event.TargetImage">^C:\\Windows\\system32\\taskmgr.exe$|^C:\\Windows\\system32\\MusNotifyIcon.exe$</field> 
+    <description>Chainsaw: excluded Explorer.EXE access to taskmgr.exe and MusNotifyIcon.exe</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900012" level="1">
+    <if_group>windows</if_group>
+    <field name="win.eventdata.image">vc_redist.x64.exe$|sysinternals\\\\sigcheck64.exe$</field>    
+    <description>Windows: excluded events from vc_redist.x64.exe and Sysinternals sigcheck64.exe</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900013" level="1">
+    <if_group>chainsaw</if_group>
+    <field name="event.SourceImage">Git-2.39.2-64-bit.tmp$</field>    
+    <description>Chainsaw: excluded Git 2.39.2 installer temporary process</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900014" level="1">
+    <if_group>chainsaw</if_group>
+    <field name="event.SourceImage">^C:\\Program Files\\Git</field>    
+    <description>Chainsaw: excluded events from Git for Windows binaries</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900015" level="1">
+    <if_group>chainsaw</if_group>
+    <field name="name">^Sysmon Blocked Executable$|^Windows Defender Threat Detected$|^Win Defender Restored Quarantine File$|^Uninstall Sysinternals Sysmon$|^External Remote SMB Logon from Public IP$</field>    
+    <description>Chainsaw: excluded selected Sigma detections (Sysmon blocked executable, Defender threat and restored quarantine file, Sysmon uninstall, external SMB logon)</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900016" level="1">
+    <if_group>windows</if_group>
+    <field name="win.eventdata.path">\\\\ossec-agent\\\\active-response\\\\bin\\\\chainsaw.ps1$</field>    
+    <description>Windows: excluded events for the Wazuh active-response script chainsaw.ps1</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900017" level="1">
+    <if_group>windows</if_group>
+    <field name="win.eventdata.originalFileName">^mscorlib.dll$</field>    
+    <description>Windows: excluded events with original file name mscorlib.dll</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900018" level="1">
+    <if_group>sysmon_event_12</if_group>
+    <field name="win.eventdata.targetObject">^HKLM\\SOFTWARE\\Microsoft\\EnterpriseCertificates\\Root\\Certificates$|^HKU\\\\.DEFAULT\\\\Software\\\\Microsoft\\\\SystemCertificates\\\\Root\\\\Certificates$|^HKLM\\\\SOFTWARE\\\\Microsoft\\\\SystemCertificates\\\\CA\\\\Certificates$|^HKLM\\\\SOFTWARE\\\\Policies\\\\Microsoft\\\\SystemCertificates\\\\CA\\\\Certificates$|^HKU\\\\.DEFAULT\\\\Software\\\\Policies\\\\Microsoft\\\\SystemCertificates\\\\CA\\\\Certificates$|^HKU\\\\.DEFAULT\\\\Software\\\\Microsoft\\\\SystemCertificates\\\\CA\\\\Certificates$|^HKLM\\\\SOFTWARE\\\\Microsoft\\\\EnterpriseCertificates\\\\Root\\\\Certificates$</field>    
+    <description>Sysmon: excluded registry events for system certificate store keys</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900019" level="1">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image">^C:\\\\Program Files\\\\example\\\\chainsaw\\\\chainsaw.exe$|^C:\\\\Program Files\\\\Git</field>    
+    <description>Sysmon: excluded process creation of chainsaw.exe and Git for Windows</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900020" level="1">
+    <if_group>chainsaw</if_group>
+    <field name="event.CommandLine">Windows\\system32\\silcollector.cmd configure$</field>    
+    <description>Chainsaw: excluded silcollector.cmd configure command line</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900021" level="1">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.currentDirectory">^C:\\\\Program Files\\\\example\\\\chainsaw\\\\sigma</field>    
+    <description>Sysmon: excluded process creation from the Chainsaw sigma directory</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900022" level="1">
+    <if_group>sysmon_event7</if_group>
+    <field name="win.eventdata.signature">^Microsoft Windows$</field>    
+    <field name="win.eventdata.signatureStatus">^Valid$</field>  
+    <field name="win.eventdata.signed">^true$</field>  
+    <description>Sysmon: excluded image loads with a valid Microsoft Windows signature</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900023" level="1">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.image">chainsaw\\\\chainsaw.exe$</field>    
+    <description>Sysmon: excluded file creation by chainsaw.exe</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900024" level="1">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.image">^C:\\\\Windows\\\\system32\\\\svchost.exe$</field>    
+    <field name="win.eventdata.targetFilename">^C:\\\\Windows\\\\SoftwareDistribution\\\\Download</field> 
+    <description>Sysmon: excluded svchost.exe file creation in the Windows Update download folder</description>
+    <options>no_full_log</options>
+ </rule>
+ <rule id="900025" level="1">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.image">^C:\\\\Windows\\\\SysWOW64\\\WindowsPowerShell\\\\v1.0\\\\Powershell.exe$</field>    
+    <field name="win.eventdata.targetFilename">^C:\\\\Windows\\\\Temp\\\\__PSScriptPolicyTest</field> 
+    <description>Sysmon: excluded PowerShell execution policy test file creation (__PSScriptPolicyTest)</description>
+    <options>no_full_log</options>
+ </rule>
+  <rule id="900027" level="1">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.image">^C:\\\\Program Files \(x86\)\\\\ossec-agent\\\\wazuh-agent.exe$</field>    
+    <field name="win.eventdata.targetFilename">^C:\\\\Windows\\\\Temp</field> 
+    <description>Sysmon: excluded Wazuh agent file creation in C:\Windows\Temp</description>
+    <options>no_full_log</options>
+ </rule>
+  <rule id="900029" level="1">
+    <if_group>sysmon_eid7_detections</if_group>
+    <field name="win.eventdata.image">mscorsvw.exe$</field>
+    <field name="win.eventdata.imageLoaded">System.Management.Automation.dll$|System.Management.Automation.ni.dll$</field>
+    <description>Sysmon: excluded mscorsvw.exe loading System.Management.Automation.dll</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900030" level="8">
+    <if_sid>92204,92213,92207</if_sid>
+    <description>Sysmon: Executable file dropped in folder commonly used by malware.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900033" level="0">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">\\\\Microsoft\\\\OneDrive\\\\OneDriveStandaloneUpdater.exe$</field>
+    <description>Sysmon: Lower OneDrive Process Injection Severity</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900035" level="0">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)\\\\AppData\\\\Local\\\\Programs\\\\Microsoft VS Code\\\\Code.exe$</field>
+    <description>Sysmon: Lower VsCode Process Injection alert</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900036" level="1">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)C:\\\\Users\\\\.*\\\\AppData\\\\Local\\\\Figma\\\\app-\d+\.\d+\.\d+\\\\Figma\.exe$</field>
+    <description>Sysmon: excluded Explorer process access by Figma.exe</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900037" level="1">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)C:\\\\Users\\\\.*\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive\.exe$</field>
+    <description>Sysmon: excluded Explorer process access by OneDrive.exe</description>
+    <options>no_full_log</options>
+    </rule>
+  <rule id="900038" level="1">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)C:\\\\Users\\\\.*\\\\AppData\\\\Local\\\\Grammarly\\\\DesktopIntegrations\\\\Grammarly\.Desktop\.exe$</field>
+    <description>Sysmon: excluded Explorer process access by Grammarly.Desktop.exe</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900061" level="1">
+    <if_sid>92032</if_sid>
+    <field name="win.eventdata.currentDirectory" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\ossec-agent</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)chainsaw.exe</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)^C:\\\\Windows\\\\SysWOW64\\\\cmd\.exe$</field>
+    <description>Sysmon: excluded cmd shell execution of chainsaw.exe from the Wazuh agent directory</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900064" level="1">
+    <if_sid>92032</if_sid>
+    <field name="win.eventdata.parentCommandLine" type="pcre2">(?i)^\\"C:\\\\Windows\\\\system32\\\\cmd\.exe\\" \/c \\"C:\\\\Windows\\\\TEMP\\\\chainsaw_batch\.bat &amp;&amp; set CHAINSAW_KILLED\\"$</field>
+    <description>Sysmon: excluded cmd shell running chainsaw_batch.bat (LogonSessions Sigma scan)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900127" level="9">
+    <if_sid>91823</if_sid>
+    <description>Powershell script used "Invoke-command" cmdlet to execute code on remote computer.</description>
+  </rule>
+
+  <rule id="900066" level="1">
+    <if_sid>91822,91823,91824,900127</if_sid>
+    <field name="win.eventdata.path" type="pcre2">(?i)^C:\\\\ProgramData\\\\Microsoft\\\\Windows Defender Advanced Threat Protection\\\\DataCollection|(?i)^C:\\\\Program Files\\\\WindowsPowerShell\\\\Modules</field>
+    <description>PowerShell: excluded Defender ATP data collection and PowerShell module paths from script detections</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900070" level="8">
+    <if_sid>92058</if_sid>
+    <description>Sysmon: Application Compatibility Database launched</description>
+    <options>no_full_log</options>
+  </rule>
+    
+  <rule id="900113" level="10">
+    <if_sid>92214</if_sid>
+    <options>no_full_log</options>
+    <description>Sysmon: Suspicious file created by Microsoft Office process: $(win.eventdata.image) created $(win.eventdata.targetFilename)</description>
+    <mitre>
+      <id>T1027</id>
+    </mitre>
+  </rule>
+
+  <rule id="900073" level="1">
+    <if_sid>900113</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Program Files\\\\Microsoft Office\\\\(root\\\\)?Office[0-9]+\\\\OUTLOOK\.EXE$|(?i)^C:\\\\Program Files\\\\Microsoft Office\\\\(root\\\\)?Office[0-9]+\\\\EXCEL\.EXE$|(?i)^C:\\\\Program Files\\\\Microsoft Office\\\\(root\\\\)?Office[0-9]+\\\\WINWORD\.EXE$|(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft Office\\\\(root\\\\)?Office[0-9]+\\\\WINWORD\.EXE$|(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft Office\\\\(root\\\\)?Office[0-9]+\\\\EXCEL\.EXE$|(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft Office\\\\root\\\\Office16\\\\POWERPNT\.EXE$</field>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^C:\\\\Users\\\\\w+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Office\\\\Recent\\\\.+\.LNK$|(?i)^C:\\\\Users\\\\\w+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Internet Explorer\\\\Quick Launch\\\\.+\.LNK$|(?i)^C:\\\\Users\\\\\w+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Word\.lnk$|(?i)^C:\\\\Users\\\\\w+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Excel\\\\(?!XLSTART\\\\).+\.lnk$|(?i)^C:\\\\Users\\\\\w+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Word\\\\(?!STARTUP\\\\).*?\\\\[^\\\\]+\.lnk$|(?i)^[A-Z]:\\\\Users\\\\[\w\.]+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Excel\\\\(?!XLSTART\\\\).+\.lnk$|(?i)^[A-Z]:\\\\Users\\\\[\w\.]+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Office\\\\.+\.lnk$|(?i)^[A-Z]:\\\\Users\\\\[\w\.]+\\\\AppData\\\\Roaming\\\\Microsoft\\\\Office\\\\Recent\\\\.+\.lnk$|(?i)^[A-Z]:\\\\Users\\\\[\w\.]+\\\\AppData\\\\Roaming\\\\Microsoft\\\\PowerPoint\\\\.+\.lnk$</field>
+    <description>Sysmon: MITRE T1187 is only regarding LNK files created on external resources allowing local profile specific sources.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900075" level="1">
+    <if_sid>62123</if_sid>
+    <field name="win.eventdata.path" type="pcre2">(?i)^file:_C:\\\\Program Files \(x86\)\\\\ossec-agent\\\\shared</field>
+    <description>Windows Defender: Exceptions rule created for Windows Defender SIGMA Rules.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900077" level="1">
+    <if_sid>92920</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\[A-Za-z0-9]+.*\\\\NinjaRMMAgent\.exe$</field>
+    <description>Sysmon: Exceptions NINJA RMM.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900079" level="1">
+    <if_sid>92920</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\DriverStore\\\\FileRepository\\\\[^\\\\]+\\\\x64\\\\Provider Data Sources\\\\ProcInfo\\\\ProcInfo\.exe$</field>
+    <description>Sysmon: Exceptions HPAnalytics Proc.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900107" level="10">
+    <if_sid>92151</if_sid>
+    <options>no_full_log</options>
+    <description>Sysmon: Binary loaded PowerShell automation library - Possible unmanaged Powershell execution by suspicious process</description>
+  </rule>
+
+  <rule id="900082" level="1">
+    <if_sid>900107</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Program Files\\\\Windows Admin Center\\\\sme\.exe$</field>
+    <field name="win.eventdata.user" type="pcre2">(?i)^NT AUTHORITY\\\\NETWORK SERVICE$</field>
+    <description>Sysmon: Exceptions Windows Admin Center.</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900083" level="0">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">\\\\Microsoft\\\\OneDrive\\\\Update\\\\OneDriveSetup\.exe$</field>
+    <description>Sysmon: excluded Explorer process access by OneDriveSetup.exe</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900084" level="1">
+    <if_sid>92400</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Program Files\\\\VMware\\\\VMware Tools\\\\vmtoolsd.exe$</field>
+    <description>Sysmon: Exceptions rule created for VMWARE Tools.</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900085" level="1">
+    <if_sid>60107</if_sid>
+    <field name="win.eventdata.processName" type="pcre2">(?i)^C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome\.exe$</field>
+    <description>Windows: excluded failed privileged operation events from chrome.exe</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900086" level="1">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\ossec-agent\\\\wazuh-agent.exe$</field>    
+    <description>Sysmon: excluded Explorer process access by wazuh-agent.exe</description>
+    <options>no_full_log</options>
+ </rule>
+  <rule id="900088" level="1">
+    <if_sid>900107</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Windows\\\\Microsoft\.NET\\\\Framework\\\\v[A-Za-z0-9\.]+\\\\mscorsvw\.exe$|(?i)^C:\\\\Program Files\\\\Veeam\\\\Backup and Replication\\\\(?:Backup\\\\)?Veeam\.Backup\.Manager\.exe$</field>
+    <field name="win.eventdata.user" type="pcre2">(?i)^NT AUTHORITY\\\\SYSTEM$</field>
+    <description>Sysmon: Exceptions mscorsvw.</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900089" level="1">
+    <if_sid>900107</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Program Files\\\\Microsoft Azure AD Sync\\\\Bin\\\\miiserver\.exe$</field>
+    <field name="win.eventdata.user" type="pcre2">(?i)^NT SERVICE\\\\ADSync$</field>
+    <description>Sysmon: Exceptions AD Sync.</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900090" level="0">
+    <if_sid>92213</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Windows\\\\system32\\\\cleanmgr\.exe$|(?i)^C:\\\\Windows\\\\system32\\\\taskhostw\.exe$|(?i)^C:\\\\Windows\\\\System32\\\\sdiagnhost\.exe$</field>
+    <description>Sysmon: Executable file dropped in folder commonly used by malware.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900091" level="10">
+    <if_sid>92211</if_sid>
+    <description>Sysmon: Suspicious executable file creation by rundll32: $(win.eventdata.targetFilename)</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900092" level="1">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)C:\\\\Windows\\\\System32\\\\cmd\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\findstr\.exe$|(?i)^C:\\\\Windows\\\\System32\\\\timeout\.exe$|(?i)^C:\\\\Windows\\\\System32\\\\tasklist\.exe$|(?i)^C:\\\\Program Files\\\\\w+\\\\chainsaw\\\\chainsaw\.exe$</field>
+    <description>Windows: excluded process creation by cmd.exe for Chainsaw helper utilities such as findstr, timeout and tasklist</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900095" level="1">
+    <if_sid>60107</if_sid>
+    <field name="win.eventdata.processName" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft\\\\EdgeWebView\\\\Application\\\\\d+\.\d+\.\d+\.\d+\\\\msedgewebview2\.exe$|(?i)^C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome\.exe$|(?i)^C:\\\\Program Files \(x86\)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge\.exe$|(?i)^C:\\\\Program Files\\\\Common Files\\\\Adobe\\\\Adobe Desktop Common\\\\HEX\\\\Creative Cloud UI Helper\.exe$|(?i)^C:\\\\Program Files\\\\Microsoft OneDrive\\\\OneDrive\.exe$|(?i)^C:\\\\Program Files \(x86\)\\\\Logitech\\\\LogiTune\\\\LogiTune\.exe$|(?i)C:\\\\Windows\\\\System32\\\\RuntimeBroker\.exe$|(?i)C:\\\\Program Files\\\\Adobe\\\\Adobe Creative Cloud\\\\ACC\\\\Creative Cloud\.exe$|(?i)C:\\\\Program Files\\\\Intuit\\\\QuickBooks 2024\\\\CefSharp\.BrowserSubprocess\.exe</field>
+    <description>Windows: excluded failed privileged operation events from Edge WebView2, Chrome and Edge</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900097" level="10">
+    <if_sid>92206</if_sid>
+    <description>Sysmon: DLL file created by printer spool service, possible malware binary drop from PrintNightmare exploit</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900098" level="1">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\[\w\d\.-]+\\\\NinjaRMMAgent\.exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)^C:\\\\Windows\\\\SysWOW64\\\\sc\.exe$|(?i)^C:\\\\Program Files\\\\SentinelOne\\\\Sentinel Agent \d+\.\d+\.\d+\.\d+\\\\SentinelCtl\.exe$|(?i)^C:\\\\Windows\\\\SysWOW64\\\\WindowsPowerShell\\\\v1\.0\\\\powershell\.exe$|(?i)^C:\\\\Windows\\\\SysWOW64\\\\cmd\.exe$</field>
+    <description>Windows: excluded process creation by NinjaRMMAgent.exe for sc.exe and SentinelOne agent</description>
+    <options>no_full_log</options>
+  </rule>  
+  
+  <rule id="900099" level="1">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)^C:\\\\Windows\\\\LTSvc\\\\LTSVC\.exe$</field>
+    <description>Windows: excluded process creation by parent LTSVC.exe</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900100" level="1">
+    <if_sid>92920</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Program Files\\\\Huntress\\\\Rio\\\\Rio\.exe$</field>
+    <field name="win.eventdata.sourceUser" type="pcre2">(?i)^NT AUTHORITY\\\\SYSTEM$</field>
+    <description>Sysmon: Exceptions Huntress Agent.</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="900101" level="1">
+    <if_sid>60107</if_sid>
+    <field name="win.eventdata.processName" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\svchost\.exe$</field>
+    <field name="win.eventdata.privilegeList" type="pcre2">(?i)^SeProfileSingleProcessPrivilege$</field>
+    <description>Windows: Exceptions SVCHOST trying to profile another process.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900104" level="10">
+    <if_sid>92212</if_sid>
+    <options>no_full_log</options>
+    <description>Sysmon: Suspicious file compression activity by powershell: $(win.eventdata.targetFilename)</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+  
+  <rule id="900108" level="10">
+    <if_sid>92206</if_sid>
+    <options>no_full_log</options>
+    <description>Sysmon: DLL file created by printer spool service, possible malware binary drop from PrintNightmare exploit</description>
+  </rule>
+  <rule id="900115" level="5">
+    <if_sid>92900</if_sid>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)^C:\\\\Windows\\\\system32\\\\lsass\.exe$</field>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\ProgramData\\\\Microsoft\\\\Windows Defender\\\\Platform\\\\[A-Za-z0-9.-]+\\\\MsMpEng\.exe$</field>
+    <description>Sysmon: Lower Defender Platform LSASS.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900116" level="10">
+    <if_sid>92156</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)(winword|excel|powerpnt)\.EXE</field>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)VBEUI.DLL</field>
+    <options>no_full_log</options>
+    <description>Sysmon: Office application loaded vbeui.dll module. May be used to execute scripting code</description>
+    <mitre>
+      <id>T1059.005</id>
+    </mitre>
+  </rule>
+  <rule id="900119" level="1">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Program Files \(x86\)\\\\ossec-agent\\\\wazuh-agent\.exe$</field>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)^C:\\\\Windows\\\\Explorer\.EXE$</field>
+    <options>no_full_log</options>
+    <description>Sysmon: excluded wazuh-agent.exe access to Explorer.EXE</description>
+  </rule>
+  
+  <rule id="900120" level="1">
+    <if_sid>900107</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Program Files\\\\Palo Alto Networks\\\\GlobalProtect</field>
+    <options>no_full_log</options>
+    <description>Sysmon: excluded PowerShell automation library load by Palo Alto GlobalProtect</description>
+  </rule>
+  
+  <rule id="900121" level="1">
+    <if_sid>900070</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\sdbinst\.exe -m -bg$</field>
+    <field name="win.eventdata.parentCommandLine" type="pcre2">(?i)^C:\\\\Windows\\\\system32\\\\svchost\.exe -k LocalSystemNetworkRestricted -p -s PcaSvc$</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\svchost\.exe$</field>
+    <options>no_full_log</options>
+    <description>Sysmon: excluded sdbinst.exe -m -bg launched by the PcaSvc service</description>
+  </rule>
+  
+  <rule id="900122" level="1">
+    <if_sid>900107</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\\\Windows\\\\Microsoft\.NET\\\\Framework64\\\\v\d+(?:\.\d+)*\\\\mscorsvw\.exe$</field>
+    <options>no_full_log</options>
+    <description>Sysmon: excluded PowerShell automation library load by .NET mscorsvw.exe</description>
+  </rule>
+  <rule id="900123" level="0">
+    <if_level>3</if_level>
+    <regex type="pcre2" negate="yes">\sfrom\s.*\sfrom\s\S+\sport\s\d+</regex>
+    <match type="pcre2" negate="yes">(?:^|\s)logid="?01000(?:32001|32102|32104|32138|4454[4-7])"?(?:\s|$)|^(?=.*\svd="?oob"?(?:\s|$)).*?(?:^|\s)(?:type="?(?:utm|dns)"?|subtype="?vpn"?|action="?(?:deny|blocked|drop)"?|logid="?01000(?:32002|32021)"?)(?:\s|$)</match>
+    <description>Nessus: excluded alerts (level 3 and above) from scanner addresses in the nessus-exclude list</description>
+    <list field="srcip" lookup="address_match_key">etc/lists/nessus-exclude</list>
+  </rule>
+  <rule id="900124" level="10">
+    <if_sid>91556</if_sid>
+    <description>Office 365: Phishing and malware events from Exchange Online Protection and Microsoft Defender for Office 365.</description>
+  </rule>
+  <rule id="900125" level="8">
+    <if_sid>60154</if_sid>
+    <description>Windows: Administrators Group Changed.</description>
+  </rule>
+  <rule id="900126" level="9">
+    <if_sid>31168</if_sid>
+    <description>Shellshock attack detected.</description>
+  </rule>
+  <rule id="900128" level="9">
+    <if_sid>92057</if_sid>
+    <description>Sysmon: Powershell.exe spawned a powershell process which executed a base64 encoded command.</description>
+  </rule>
+  <rule id="900129" level="1">
+    <if_sid>60106,60137</if_sid>
+    <field name="win.eventdata.targetUserName">\$$</field>
+    <description>Windows: excluded events for computer accounts (name ending with $)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900130" level="1">
+    <if_sid>60106,60137</if_sid>
+    <field name="win.eventdata.targetUserName">zabbix</field>
+    <description>Windows: excluded events for account zabbix</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900131" level="10">
+    <if_sid>61618</if_sid>
+    <description>Sysmon: Suspicious Process - svchost.exe</description>
+  </rule>
+  <rule id="900132" level="10">
+    <if_sid>61640</if_sid>
+    <description>Sysmon: Suspicious Process - explorer.exe</description>
+  </rule>
+  <rule id="900134" level="1">
+    <if_sid>92205</if_sid>
+    <match>SystemTemp|PSScriptPolicyTest</match>
+    <description>Sysmon: excluded PowerShell executable creation in SystemTemp and PSScriptPolicyTest paths</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="900135" level="1">
+    <if_sid>1007</if_sid>
+    <description>Syslog: excluded file system full events</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="900136" level="1">
+    <if_sid>5108</if_sid>
+    <description>Syslog: excluded system out of memory events</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900137" level="1">
+    <if_sid>91822</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">Azure</field>
+    <description>PowerShell: excluded Invoke-Command sub-script execution referencing Azure</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="900138" level="1">
+    <if_sid>31533</if_sid>
+    <description>High amount of POST requests in a small period of time (likely bot).</description>
+  </rule>
+
+  <rule id="900140" level="10">
+    <if_sid>40112</if_sid>
+    <description>Multiple authentication failures followed by a success.</description>
+  </rule>
+
+    <rule id="900142" level="1">
+    <if_sid>92920</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)procexp64.exe</field>
+    <description>Sysmon: Exceptions Windows Remote Desktop utility process was accessed.</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900143" level="0">
+    <if_sid>92910</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)\\\\procexp64\.exe$</field>
+    <description>Sysmon: Exceptions Explorer process was accessed</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900146" level="0">
+    <if_sid>80730</if_sid>
+    <regex type="pcre2">^type=AVC msg=audit\([\d.:]+\): apparmor="(?:STATUS" operation="profile_(?:load|replace)" |DENIED" operation="open" (?:class="file" )?(?:profile="snap\.maas\.pebble" name="/(?:proc/\d+/environ|etc/gss/mech\.d/)" |profile="who" name="/(?:etc/(?:passwd|nsswitch\.conf)|run/systemd/sessions/[^"]+)" )pid=\d+ comm=(?:"[^"]*"|[0-9A-F]+) requested_mask="r" denied_mask="r" )</regex>
+    <description>Auditd: AppArmor profile loaded or replaced, or known MAAS and who read denied, excluded as noise</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="900148" level="3">
+    <if_sid>92920</if_sid>
+    <field name="win.eventdata.sourceImage" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1\.0\\\\powershell\.exe$</field>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\mstsc\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^0x1fffff$</field>
+    <field name="win.eventdata.callTrace" type="pcre2">(?i)^C:\\\\Windows\\\\System32\\\\ntdll\.dll\+[0-9a-f]+\|(?:C:\\\\Windows\\\\System32\\\\KERNELBASE\.dll\+[0-9a-f]+\|){2}C:\\\\Windows\\\\System32\\\\KERNEL32\.DLL\+[0-9a-f]+\|(?:C:\\\\Windows\\\\assembly\\\\NativeImages_v4\.0\.30319_64\\\\System\\\\[0-9a-f]+\\\\System\.ni\.dll\+[0-9a-f]+\|)+C:\\\\Windows\\\\assembly\\\\NativeImages_v4\.0\.30319_64\\\\[^|\\]+\\\\[0-9a-f]+\\\\System\.Management\.Automation\.ni\.dll\+</field>
+    <description>Sysmon: Remote Desktop client started by a PowerShell command</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+</group>

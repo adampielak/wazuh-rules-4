@@ -1,0 +1,61 @@
+<group name="ibm_switch_os,syslog,">
+  <rule id="635000" level="0">
+    <decoded_as>ibm-switch-os</decoded_as>
+    <description>IBM Switch OS: event</description>
+  </rule>
+
+  <rule id="635001" level="3">
+    <if_sid>635000</if_sid>
+    <match>) login from host </match>
+    <description>IBM Switch OS: management login of $(srcuser) from $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="635002" level="0">
+    <if_sid>635001</if_sid>
+    <user>^svc-config-archive$</user>
+    <srcip>192.0.2.32</srcip>
+    <description>IBM Switch OS: svc-config-archive backup login from the archive host</description>
+  </rule>
+
+  <rule id="635003" level="0">
+    <if_sid>635000</if_sid>
+    <match>SSH session finished|connection closed</match>
+    <description>IBM Switch OS: management session closed</description>
+  </rule>
+
+  <rule id="635004" level="2">
+    <if_sid>635000</if_sid>
+    <match>ERROR in processing the SSH message</match>
+    <description>IBM Switch OS: SSH protocol error from $(srcip)</description>
+  </rule>
+
+  <rule id="635005" level="5">
+    <if_sid>635000</if_sid>
+    <match>ailed login</match>
+    <description>IBM Switch OS: failed management login from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="635006" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>635005</if_matched_sid>
+    <same_srcip />
+    <description>IBM Switch OS: brute force, 5 failed management logins from $(srcip) within 2 minutes</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="635007" level="0">
+    <if_sid>635000</if_sid>
+    <match>NTP server|System clock updated</match>
+    <description>IBM Switch OS: NTP status</description>
+  </rule>
+</group>

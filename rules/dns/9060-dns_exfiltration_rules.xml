@@ -1,0 +1,43 @@
+<group name="dns_monitor,dns_tunneling,exfiltration,">
+  <rule id="611063" level="2">
+    <if_sid>299070</if_sid>
+    <field name="dns_query" type="pcre2">(?i)(?:^|\.)[a-z0-9-]{50,63}\.</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)\.(sophosxl\.net|online-metrix\.net|mx-verification\.google\.com)\.?$</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)^[a-z2-7]{55}d\.[a-z]{2,24}\.?$</field>
+    <description>DNS Monitor: Query for $(dns_query) with a label of 50 or more characters from $(src_ip) (aggregated, see 611060)</description>
+  </rule>
+
+  <rule id="611061" level="14" frequency="100" timeframe="300" ignore="600">
+    <if_matched_sid>611063</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>DNS Monitor: At least 100 queries with labels of 50 or more characters in 5 minutes from $(src_ip), likely DNS tunneling or exfiltration</description>
+    <mitre>
+      <id>T1071.004</id>
+      <id>T1048.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="611060" level="11" frequency="10" timeframe="300" ignore="600">
+    <if_matched_sid>611063</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>DNS Monitor: Repeated queries with labels of 50 or more characters from $(src_ip), likely DNS tunneling</description>
+    <mitre>
+      <id>T1071.004</id>
+      <id>T1048.003</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="fortigate,fortigate_firewall,fortigate_firewall_exfil_wan,exfiltration,">
+  <rule id="611062" level="13">
+    <if_sid>103512</if_sid>
+    <field name="sentdelta" type="pcre2">^([1-9]\d{9}|\d{11,})$</field>
+    <dstport type="pcre2" negate="yes">^(4500|13231|514|0)$</dstport>
+    <field name="policyname" type="pcre2" negate="yes">^EXAMPLE-BACKUP-POLICY$</field>
+    <description>FortiGate: Outbound transfer of 1 GB or more in one session log interval from $(srcip) to $(dstip):$(dstport) $(service), possible data exfiltration</description>
+    <mitre>
+      <id>T1048</id>
+      <id>T1041</id>
+    </mitre>
+  </rule>
+</group>

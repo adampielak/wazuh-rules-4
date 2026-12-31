@@ -1,0 +1,13 @@
+
+<decoder name="nslcd">
+  <program_name>^nslcd$</program_name>
+  <prematch type="pcre2">^\[\w+\] \x3C</prematch>
+  <regex type="pcre2">^\[(\w+)\] \x3C(\w+)[^\x3E]*\x3E (.*)</regex>
+  <order>request_id, req_type, full_message</order>
+</decoder>
+
+<decoder name="nslcd-generic">
+  <program_name>^nslcd$</program_name>
+  <regex type="pcre2">(.*)</regex>
+  <order>full_message</order>
+</decoder>

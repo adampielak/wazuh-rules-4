@@ -1,0 +1,175 @@
+<group name="fortigate,fortigate_firewall,">
+  <rule id="103500" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="type">traffic</field>
+    <description>FortiGate: traffic event (firewall).</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="103501" level="0">
+    <if_sid>103500</if_sid>
+    <action>accept</action>
+    <description>FortiGate: connection allowed $(srcip):$(srcport) -> $(dstip):$(dstport) $(service).</description>
+    <group>fortigate_firewall_accept,gdpr_IV_30.1.g,</group>
+  </rule>
+  
+  <rule id="103502" level="2">
+    <if_sid>103500</if_sid>
+    <match type="pcre2">action="(deny|blocked|drop)"</match>
+    <description>FortiGate: connection denied/blocked $(srcip):$(srcport) -> $(dstip):$(dstport) $(service).</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>fortigate_firewall_deny,pci_dss_10.6.1,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="103510" level="2">
+    <if_sid>103502</if_sid>
+    <field name="policyid">^0$</field>
+    <description>FortiGate: traffic blocked by implicit deny policy $(srcip) -> $(dstip).</description>
+    <group>fortigate_firewall_deny,fortigate_firewall_implicit_deny,</group>
+  </rule>
+
+  <rule id="103503" level="1" frequency="8" timeframe="60">
+    <if_matched_group>fortigate_firewall_deny</if_matched_group>
+    <same_srcip />
+    <description>FortiGate: multiple denied connections from $(srcip) in a short time (possible scan).</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1046</id>
+    </mitre>
+    <group>fortigate_firewall_scan,recon,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="103504" level="0">
+    <if_sid>103500</if_sid>
+    <match type="pcre2" negate="yes">action="(deny|blocked|drop)"</match>
+    <field name="crlevel">critical|high</field>
+    <description>FortiGate: traffic classified as risk by FortiGuard $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>fortigate_firewall_risk,pci_dss_11.4,</group>
+  </rule>
+  
+  <rule id="103505" level="10">
+    <if_sid>103501</if_sid>
+    <field name="vd">^oob$</field>
+    <action>accept</action>
+    <list field="srccountry" lookup="match_key">etc/lists/fortigate-ioc</list>
+    <description>FortiGate: OOB connection allowed from watchlist country $(srccountry), source $(srcip) -> $(dstip):$(dstport) $(service). Geolocation only, not a confirmed IOC.</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>fortigate_firewall_geoip,fortigate_oob,</group>
+  </rule>
+
+  <rule id="103506" level="2">
+    <if_sid>103501</if_sid>
+    <field name="sentbyte" type="pcre2">^([5-9]\d{8}|\d{10,})$</field>
+    <description>FortiGate: session with 500 MB or more sent so far $(srcip) -> $(dstip).</description>
+    <group>fortigate_firewall_large_session,</group>
+  </rule>
+
+  <rule id="103513" level="4">
+    <if_sid>103506</if_sid>
+    <field name="dstintfrole">^wan$</field>
+    <field name="dstcountry" type="pcre2" negate="yes">^Reserved$</field>
+    <description>FortiGate: large outbound transfer to public IP $(srcip) -> $(dstip):$(dstport) $(service), 500 MB or more sent in this session. Possible exfiltration.</description>
+    <mitre>
+      <id>T1041</id>
+    </mitre>
+    <group>fortigate_firewall_exfil,pci_dss_10.6.1,</group>
+  </rule>
+
+  <rule id="103516" level="3" timeframe="86400">
+    <if_matched_sid>103513</if_matched_sid>
+    <same_field>devid</same_field>
+    <same_field>vd</same_field>
+    <same_field>sessionid</same_field>
+    <description>FortiGate: large outbound transfer continues in session $(sessionid) $(srcip) -> $(dstip):$(dstport) $(service), already reported by 103513 within 24 h.</description>
+    <group>fortigate_firewall_exfil_repeat,</group>
+  </rule>
+
+  <rule id="103512" level="10">
+    <if_sid>103506</if_sid>
+    <field name="dstintfrole">^wan$</field>
+    <field name="dstcountry" type="pcre2" negate="yes">^Reserved$</field>
+    <field name="sentdelta" type="pcre2">^([5-9]\d{8}|\d{10,})$</field>
+    <description>FortiGate: large outbound transfer to public IP $(srcip) -> $(dstip):$(dstport) $(service), 500 MB or more sent in one session log interval. Possible exfiltration.</description>
+    <mitre>
+      <id>T1041</id>
+    </mitre>
+    <group>fortigate_firewall_exfil_wan,</group>
+  </rule>
+
+  <rule id="103514" level="3">
+    <if_sid>103506</if_sid>
+    <field name="srccountry">^Reserved$</field>
+    <field name="dstcountry">^Reserved$</field>
+    <field name="dstintfrole" negate="yes">^wan$</field>
+    <field name="sentdelta" type="pcre2">^([2-9]\d{9}|\d{11,})$</field>
+    <description>FortiGate: large internal transfer $(srcip) -> $(dstip):$(dstport) $(service), 2 GB or more sent in one session log interval. Possible data staging.</description>
+    <mitre>
+      <id>T1074</id>
+    </mitre>
+    <group>fortigate_firewall_internal_large_transfer,</group>
+  </rule>
+
+  <rule id="103515" level="2" timeframe="3600">
+    <if_matched_sid>103514</if_matched_sid>
+    <same_field>devid</same_field>
+    <same_field>sessionid</same_field>
+    <description>FortiGate: large internal transfer continues in session $(sessionid) $(srcip) -> $(dstip):$(dstport), already reported by 103514 within 1 h.</description>
+    <group>fortigate_firewall_internal_large_transfer_repeat,</group>
+  </rule>
+
+  <rule id="103507" level="2">
+    <if_sid>103501</if_sid>
+    <field name="duration" type="pcre2">^([3-9]\d{4,}|\d{6,})$</field>
+    <description>FortiGate: long-duration session detected $(srcip) -> $(dstip) $(service). Possible tunnel or C2.</description>
+    <mitre>
+      <id>T1071</id>
+      <id>T1571</id>
+    </mitre>
+    <group>fortigate_firewall_longsession,</group>
+  </rule>
+
+  <rule id="103508" level="2">
+    <if_sid>103501</if_sid>
+    <list field="dstport" lookup="match_key">etc/lists/fortigate-services</list>
+    <description>FortiGate: access to sensitive service on port $(dstport) $(service) $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1021</id>
+    </mitre>
+    <group>fortigate_firewall_sensitive_service,</group>
+  </rule>
+
+  <rule id="103509" level="2" timeframe="300">
+    <if_matched_sid>103503</if_matched_sid>
+    <if_sid>103501</if_sid>
+    <same_srcip />
+    <description>FortiGate: connection allowed from $(srcip) after a previous scan pattern. Possible post-recon compromise.</description>
+    <mitre>
+      <id>T1046</id>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_firewall_correlation,attack,</group>
+  </rule>
+  
+  <rule id="103511" level="11">
+    <if_sid>103501</if_sid>
+    <srcip>198.51.100.0/26</srcip>
+    <srcip>198.51.100.64/26</srcip>
+    <srcip>198.51.100.128/26</srcip>
+    <field name="dstintfrole">^wan$</field>
+    <field name="dstcountry" type="pcre2" negate="yes">^Reserved$</field>
+    <field name="service" type="pcre2" negate="yes">^(DNS|NTP)$</field>
+    <description>FortiGate: outbound connection from monitored subnet $(srcip) to public IP $(dstip):$(dstport) $(service).</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>fortigate_firewall_outbound_public,</group>
+  </rule>
+
+</group>

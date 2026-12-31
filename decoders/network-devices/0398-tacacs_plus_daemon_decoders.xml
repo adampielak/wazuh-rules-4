@@ -1,0 +1,21 @@
+<decoder name="tac_plus">
+    <program_name>^tac_plus$</program_name>
+</decoder>
+
+<decoder name="tac_plus-fields">
+    <parent>tac_plus</parent>
+    <regex type="pcre2">^(login|pap-login|chap-login|arap-login|enable|authorization) query for '([^']*)' (?:port )?(\S*) ?from (\S+) (accepted|rejected)$</regex>
+    <order>tacacs.request, user, tacacs.tty, tacacs.nas, tacacs.result</order>
+</decoder>
+
+<decoder name="tac_plus-fields">
+    <parent>tac_plus</parent>
+    <regex type="pcre2">^(login failure): (\S+) (\S+) \(([^)]*)\) ?(\S*)$</regex>
+    <order>tacacs.request, user, tacacs.nas, tacacs.nas_name, tacacs.tty</order>
+</decoder>
+
+<decoder name="tac_plus-fields">
+    <parent>tac_plus</parent>
+    <regex type="pcre2">^(Error) (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})[ :]</regex>
+    <order>tacacs.request, tacacs.nas</order>
+</decoder>

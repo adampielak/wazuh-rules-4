@@ -1,0 +1,5 @@
+# Installed as /var/ossec/integrations/protected-prefixes.txt.
+# Your own address space, one strict CIDR per line. These addresses never enter the blocklist.
+192.0.2.0/24
+198.51.100.0/24
+2001:db8::/32

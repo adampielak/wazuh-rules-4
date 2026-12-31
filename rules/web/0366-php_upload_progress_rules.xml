@@ -1,0 +1,93 @@
+<group name="local,php,php_upload_progress,">
+
+  <rule id="100876" level="4">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <url type="pcre2">(?i)/check_progress\.php\?(?:[^ ]*\x26(?:amp;)?)?sid=</url>
+    <description>Web access log: Request to the php2shell lab session monitor endpoint</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,recon,php2shell_reconnaissance,</group>
+  </rule>
+
+  <rule id="100877" level="7">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <url type="pcre2">(?i)(?:php2shell|ph2sh_|PHP_SESSION_UPLOAD_PROGRESS|upload_progress_vuln_test|0x4148|MARKER_[0-9a-f]{8}\.txt\b)</url>
+    <description>Web access log: Request URL contains a php2shell upload_progress PoC marker</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,attack,php2shell_attempt,</group>
+  </rule>
+
+  <rule id="100878" level="10" frequency="4" timeframe="300" ignore="300">
+    <if_matched_sid>100877</if_matched_sid>
+    <same_srcip />
+    <description>Web access log: Repeated php2shell upload_progress PoC markers from one source within 5 minutes</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,attack,php2shell_attempt,</group>
+  </rule>
+
+  <rule id="100879" level="7">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">(?i)"[^"]*php2shell[^"]*"\s*$</regex>
+    <description>Web access log: Request with a php2shell scanner user agent</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,attack,php2shell_reconnaissance,</group>
+  </rule>
+
+  <rule id="100880" level="7">
+    <if_sid>31301</if_sid>
+    <regex type="pcre2">upstream prematurely closed connection while reading response header from upstream.*upstream: "fastcgi://</regex>
+    <description>Nginx: PHP upstream closed the connection before sending a response (possible worker crash)</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100881" level="10" frequency="5" timeframe="120" ignore="300">
+    <if_matched_sid>100880</if_matched_sid>
+    <same_location />
+    <description>Nginx: Repeated PHP upstream connection drops on one host within 2 minutes</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100882" level="10">
+    <if_sid>5108</if_sid>
+    <regex type="pcre2">Killed process \d+ \((?:php|php-fpm|php-cgi|apache2|httpd)[\w.-]*\)</regex>
+    <description>Kernel: OOM killer terminated a PHP or web server process</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100892" level="8">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <url type="pcre2">(?i)\.(?:php|phtml|phar)\?(?:[^ ]*\x26(?:amp;)?)?(?:cmd|exec|shell|command)=(?:id|whoami|uname|ls|cat|wget|curl|nc|bash|sh)\b</url>
+    <description>Web access log: PHP script request with a command execution parameter (webshell pattern)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>web,attack,webshell,php2shell_post_exploitation,</group>
+  </rule>
+
+  <rule id="100893" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)^/(?:var/www|srv/www|usr/share/nginx|home/www|home/[^/]+/(?:public_html|www))/.*\.(?:php\d?|phtml|phar|pht|phps)$</field>
+    <description>File integrity monitoring: New PHP file added under a web root</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,webshell,php2shell_post_exploitation,</group>
+  </rule>
+
+</group>

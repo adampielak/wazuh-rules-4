@@ -1,0 +1,452 @@
+<group name="noise_tuning,">
+
+  <rule id="299000" level="0">
+    <if_sid>87907</if_sid>
+    <field name="docker.Actor.Attributes.name" type="pcre2">^example-postgresql$</field>
+    <field name="docker.Action" type="pcre2">^exec_start: pg_isready [\w .=/-]*$</field>
+    <description>Docker: PostgreSQL container pg_isready healthcheck (suppressed)</description>
+  </rule>
+
+  <rule id="299001" level="0">
+    <if_sid>87907</if_sid>
+    <field name="docker.Actor.Attributes.name" type="pcre2">authelia</field>
+    <field name="docker.Action" type="pcre2">^exec_start: /bin/sh -c /app/healthcheck\.sh\s*$</field>
+    <description>Docker: authelia healthcheck (suppressed)</description>
+  </rule>
+
+  <rule id="299002" level="0">
+    <if_sid>87907</if_sid>
+    <field name="docker.Actor.Attributes.name" type="pcre2">graylog</field>
+    <field name="docker.Action" type="pcre2">^exec_start: /bin/sh -c /health_check\.sh\s*$</field>
+    <description>Docker: graylog health_check.sh (suppressed)</description>
+  </rule>
+
+  <rule id="299004" level="0">
+    <if_sid>87907</if_sid>
+    <field name="docker.Actor.Attributes.name" type="pcre2">^example-ntp$</field>
+    <field name="docker.Action" type="pcre2">^exec_start: /bin/sh -c chronyc -n tracking \|\| exit 1\s*$</field>
+    <description>Docker: ntp chronyc tracking healthcheck (suppressed)</description>
+  </rule>
+
+  <rule id="299007" level="0">
+    <if_sid>80792</if_sid>
+    <field name="audit.exe" type="pcre2">^/usr/sbin/zabbix_agentd$</field>
+    <description>Audit: zabbix_agentd command (suppressed)</description>
+  </rule>
+
+  <rule id="299008" level="0">
+    <if_sid>80792</if_sid>
+    <field name="audit.exe" type="pcre2">^/usr/bin/containerd-shim-runc-v2$</field>
+    <description>Audit: containerd-shim-runc-v2 command (suppressed)</description>
+  </rule>
+
+</group>
+
+<group name="etcd,etcd_cluster,">
+
+  <rule id="232621" level="3" overwrite="yes">
+    <if_sid>232620</if_sid>
+    <field name="level">^warn$</field>
+    <description>etcd: warning on host $(hostname) - $(msg)</description>
+    <group>etcd_event,etcd_warn,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="232625" level="2" overwrite="yes">
+    <if_sid>232621</if_sid>
+    <field name="msg">^apply request took too long$|^leadership transfer took too long$|^slow fdatasync$</field>
+    <description>etcd: slow operation on host $(hostname) - possible storage or load issue ($(msg))</description>
+    <group>etcd_event,etcd_performance,</group>
+  </rule>
+
+  <rule id="232632" level="2" overwrite="yes">
+    <if_sid>232625</if_sid>
+    <field name="request" type="pcre2">registry/(?:pods|deployments|replicasets|statefulsets|daemonsets)/(?:example-platform|knative-serving|knative-eventing|gpu-operator)</field>
+    <description>etcd: slow read for workload in critical namespace on $(hostname) - took=$(took)</description>
+    <group>etcd_event,etcd_performance,etcd_critical_ns,</group>
+  </rule>
+
+</group>
+
+<group name="noise_tuning,">
+
+  <rule id="299003" level="7" frequency="20" timeframe="300" ignore="300">
+    <if_matched_sid>232625</if_matched_sid>
+    <same_location />
+    <description>etcd: repeated slow operations on host $(hostname) - sustained storage or load issue</description>
+    <group>etcd_event,etcd_performance,</group>
+  </rule>
+
+</group>
+
+<group name="suricata,suricata_http,">
+
+  <rule id="182006" level="0" overwrite="yes">
+    <if_sid>86602</if_sid>
+    <options>no_full_log</options>
+    <description>Suricata: HTTP Traffic.</description>
+  </rule>
+
+</group>
+
+<group name="windows, WEF">
+
+  <rule id="67027" level="3" overwrite="yes">
+    <if_sid>60103</if_sid>
+    <field name="win.system.providerName">Microsoft-Windows-Security-Auditing</field>
+    <field name="win.system.eventID">4688</field>
+    <description>Windows: Process created $(win.eventdata.newProcessName) by parent $(win.eventdata.parentProcessName)</description>
+    <options>no_full_log</options>
+  </rule>
+
+</group>
+
+<group name="noise_tuning,">
+
+  <rule id="299020" level="0">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)^C:\\+Program Files( \(x86\))?\\+.+\\+postgres\.exe$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)^C:\\+Program Files( \(x86\))?\\+.+\\+postgres\.exe$</field>
+    <description>Windows: PostgreSQL worker process created by postgres.exe (suppressed)</description>
+  </rule>
+
+  <rule id="299021" level="0">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)^C:\\+Program Files( \(x86\))?\\+.+\\+nessusd\.exe$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)^C:\\+Program Files( \(x86\))?\\+.+\\+nessus-agent-module\.exe$</field>
+    <description>Windows: nessusd.exe started by Nessus Agent module (suppressed)</description>
+  </rule>
+
+  <rule id="299022" level="0">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)^C:\\+Windows\\+System32\\+conhost\.exe$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)^C:\\+Windows\\+System32\\+cmd\.exe$</field>
+    <description>Windows: conhost.exe started by cmd.exe (suppressed)</description>
+  </rule>
+
+</group>
+
+<group name="windows,">
+
+  <rule id="60011" level="5" overwrite="yes">
+    <if_sid>60000</if_sid>
+    <field name="win.system.severityValue">^ERROR$</field>
+    <options>no_full_log</options>
+    <description>Windows: Error event $(win.system.eventID) from $(win.system.providerName)</description>
+    <group>gdpr_IV_35.7.d,gpg13_4.3,system_error,</group>
+  </rule>
+
+</group>
+
+<group name="kubernetes,k8s_pods,">
+
+  <rule id="232212" level="6" overwrite="yes">
+    <if_sid>232200</if_sid>
+    <field name="log_level">^E$</field>
+    <description>K8s Pod: klog ERROR from Kubernetes component on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,klog,</group>
+  </rule>
+
+  <rule id="232230" level="5" overwrite="yes">
+    <if_sid>232200</if_sid>
+    <location>gpu-operator</location>
+    <description>K8s Pod: GPU operator event on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_gpu,dcgm,</group>
+  </rule>
+
+</group>
+
+<group name="falco,falco_syslog,">
+
+  <rule id="232603" level="7" overwrite="yes">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Notice$</field>
+    <description>Falco: Notice priority event on host $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_notice,</group>
+  </rule>
+
+  <rule id="232612" level="8" overwrite="yes">
+    <if_sid>232604</if_sid>
+    <field name="rule">^Read sensitive file untrusted$|^Read sensitive file by root$|^Read Shell Configuration File$</field>
+    <description>Falco: sensitive file read on host $(hostname) - possible credential access</description>
+    <group>falco_event,falco_file_read,falco_warning,</group>
+    <mitre>
+      <id>T1083</id>
+      <id>T1552</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<group name="nslcd,ldap_client,rsyslogd,syslog_daemon,">
+
+  <rule id="232673" level="9" overwrite="yes">
+    <if_sid>232672</if_sid>
+    <field name="rsyslog_action" type="pcre2">omfwd|omrelp|forward</field>
+    <description>rsyslogd: remote log forwarding suspended - Wazuh/SIEM may miss events</description>
+    <group>rsyslogd_event,rsyslogd_forward_suspended,</group>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<group name="web,accesslog,web-accesslog,">
+
+  <rule id="220260" level="5" overwrite="yes">
+    <if_sid>31100, 31108</if_sid>
+    <match>GET / HTTP/1.1</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description>
+  </rule>
+
+  <rule id="220266" level="3" overwrite="yes">
+    <if_sid>31100, 31108</if_sid>
+    <match>API|Api|api</match>
+    <description>Web Access Log: API: Successful http method $(protocol) request from $(srcip)</description>
+  </rule>
+
+</group>
+
+<group name="noise_tuning,">
+
+  <rule id="299030" level="0">
+    <if_sid>220266</if_sid>
+    <url type="pcre2">^/api/v4/jobs/request$</url>
+    <description>Web Access Log: GitLab runner job request (suppressed)</description>
+  </rule>
+
+  <rule id="299031" level="0">
+    <if_sid>220266</if_sid>
+    <location>^192.0.2.13$</location>
+    <url type="pcre2">^/api/(session|cis/)</url>
+    <description>Web Access Log: vCenter API access via syslog (suppressed)</description>
+  </rule>
+
+  <rule id="299032" level="0">
+    <if_sid>100325</if_sid>
+    <match type="pcre2">Up \d+ (seconds?|minutes?|hours?|days?|weeks?)\s*$</match>
+    <description>Docker: container listed as Up in docker ps (suppressed)</description>
+  </rule>
+
+  <rule id="299033" level="0">
+    <if_sid>232212</if_sid>
+    <location>_prometheus_prometheus-adapter-</location>
+    <match type="pcre2">unable to write a JSON response: (http2: stream closed|http: Handler timeout)|timeout or abort while handling</match>
+    <description>K8s Pod: prometheus-adapter transient apiserver timeout (suppressed)</description>
+  </rule>
+
+  <rule id="299034" level="0">
+    <if_sid>9706</if_sid>
+    <match>: Disconnected: Logged out in=</match>
+    <description>Dovecot: session disconnected after normal logout (suppressed)</description>
+  </rule>
+
+  <rule id="299035" level="0">
+    <if_sid>591</if_sid>
+    <match>/var/log/positions.yaml</match>
+    <description>Ossec: promtail positions.yaml rotation (suppressed)</description>
+  </rule>
+
+  <rule id="299036" level="0">
+    <if_sid>121101</if_sid>
+    <field name="win.eventdata.image" type="pcre2">unknown process</field>
+    <field name="win.eventdata.queryName" type="pcre2">(?i)^(EXAMPLE-PRINT01|EXAMPLE-SQL01)$</field>
+    <description>Sysmon: own-hostname DNS request from unknown process (suppressed)</description>
+  </rule>
+
+  <rule id="299037" level="0">
+    <if_sid>121101</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\+Program Files( \(x86\))?\\+Veeam\\+</field>
+    <description>Sysmon: Veeam DNS request (suppressed)</description>
+  </rule>
+
+  <rule id="299038" level="0">
+    <if_sid>60137</if_sid>
+    <field name="win.eventdata.logonType">^3$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2">(?i)\$$|^svc-backup1$|^svc-backup2$</field>
+    <description>Windows: network logoff of machine or service account (suppressed)</description>
+  </rule>
+
+  <rule id="299039" level="0">
+    <if_sid>92201</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^C:\\+Windows\\+Temp\\+__PSScriptPolicyTest_[a-z0-9]{8}\.[a-z0-9]{3}\.ps1$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)^C:\\+Windows\\+System32\\+WindowsPowerShell\\+v1\.0\\+powershell\.exe$</field>
+    <description>Sysmon: PowerShell script policy test file created (suppressed)</description>
+  </rule>
+
+</group>
+<group name="noise_tuning,">
+  <rule id="299040" level="2">
+    <if_sid>831101</if_sid>
+    <match>example_s3_frontend</match>
+    <id>^400$|^404$</id>
+    <description>HAProxy: object storage S3 frontend client error 400/404 (suppressed, see 299042)</description>
+  </rule>
+  <rule id="299041" level="2">
+    <if_sid>841110</if_sid>
+    <match>example_s3_frontend</match>
+    <description>HAProxy: object storage S3 frontend 403 AccessDenied (suppressed, see 299043)</description>
+  </rule>
+  <rule id="299042" level="6" frequency="300" timeframe="60" ignore="600">
+    <if_matched_sid>299040</if_matched_sid>
+    <same_srcip />
+    <description>HAProxy: object storage S3 frontend client error flood from $(srcip)</description>
+    <group>web_scan,</group>
+  </rule>
+  <rule id="299043" level="6" frequency="300" timeframe="60" ignore="600">
+    <if_matched_sid>299041</if_matched_sid>
+    <same_srcip />
+    <description>HAProxy: object storage S3 frontend 403 flood from $(srcip)</description>
+    <group>access_denied,</group>
+  </rule>
+  <rule id="299044" level="0">
+    <if_sid>232621</if_sid>
+    <field name="msg">^request stats$</field>
+    <description>etcd: request stats warning (suppressed, slow operations stay on 232625 and 299003)</description>
+  </rule>
+  <rule id="299045" level="2">
+    <if_sid>232621</if_sid>
+    <field name="msg">^waiting for ReadIndex response took too long, retrying$|^ignored out-of-date read index response</field>
+    <description>etcd: slow ReadIndex on host $(hostname) (suppressed, slow disk is covered by 299003)</description>
+  </rule>
+  <rule id="299046" level="7" frequency="20" timeframe="300" ignore="300">
+    <if_matched_sid>232632</if_matched_sid>
+    <same_location />
+    <description>etcd: repeated slow reads for critical namespace workloads on host $(hostname)</description>
+    <group>etcd_event,etcd_performance,etcd_critical_ns,</group>
+  </rule>
+  <rule id="299047" level="2">
+    <if_sid>232711</if_sid>
+    <field name="verb">^get$</field>
+    <field name="requestURI">^/readyz|^/livez|^/healthz</field>
+    <description>K8s audit: anonymous apiserver health probe $(requestURI) on $(hostname) (suppressed)</description>
+  </rule>
+  <rule id="299048" level="2">
+    <if_sid>232702</if_sid>
+    <field name="objectRef.resource">^leases$|^subjectaccessreviews$</field>
+    <description>K8s audit: routine $(verb) $(objectRef.resource) by $(user.username) (suppressed)</description>
+  </rule>
+  <rule id="299049" level="2">
+    <if_sid>232720</if_sid>
+    <field name="objectRef.resource">^leases$|^ephemeralreports$|^policyreports$</field>
+    <description>Kyverno: routine $(verb) $(objectRef.resource) (suppressed)</description>
+  </rule>
+  <rule id="299050" level="2">
+    <if_sid>232230</if_sid>
+    <match>Exporting metrics for node</match>
+    <description>K8s Pod: NVIDIA DCGM exporter metrics export heartbeat (suppressed)</description>
+  </rule>
+  <rule id="299051" level="2">
+    <if_sid>20101</if_sid>
+    <decoded_as>suhosin</decoded_as>
+    <regex type="pcre2">ALERT - (?:dropped \d+ request variables|configured [\w ]+ limit exceeded)</regex>
+    <description>Suhosin: request variable limit exceeded from $(srcip) (suppressed, see 299052)</description>
+  </rule>
+  <rule id="299052" level="6" frequency="100" timeframe="60" ignore="600">
+    <if_matched_sid>299051</if_matched_sid>
+    <same_srcip />
+    <description>Suhosin: request variable limit flood from $(srcip)</description>
+    <group>ids,web_scan,</group>
+  </rule>
+  <rule id="299053" level="2">
+    <if_sid>80783</if_sid>
+    <field name="audit.exe">^/usr/bin/dockerd$</field>
+    <description>Audit: dockerd read access on watched path (suppressed)</description>
+  </rule>
+  <rule id="299054" level="2">
+    <if_sid>201203</if_sid>
+    <description>DNS Monitor: $(dns_type) query for $(dns_query) from resolver $(dst_ip) (suppressed, see 299055)</description>
+  </rule>
+  <rule id="299055" level="7" frequency="500" timeframe="60" ignore="600">
+    <if_matched_sid>299054</if_matched_sid>
+    <same_field>dst_ip</same_field>
+    <description>DNS Monitor: TXT/NULL response flood from $(src_ip) to $(dst_ip), possible DNS reflection or amplification</description>
+    <group>dns_amplification,</group>
+  </rule>
+  <rule id="299056" level="2">
+    <if_sid>232603</if_sid>
+    <field name="output_fields.proc.pname">^apache2$</field>
+    <field name="output_fields.proc.cmdline">^sh -c -- head -n1 /etc/example-release$</field>
+    <description>Falco: apache2 shell reading /etc/example-release on $(hostname) (suppressed)</description>
+  </rule>
+  <rule id="299057" level="2">
+    <if_sid>232702</if_sid>
+    <field name="objectRef.subresource">^status$</field>
+    <description>K8s audit: routine $(verb) $(objectRef.resource)/status by $(user.username) (suppressed)</description>
+  </rule>
+  <rule id="299058" level="2">
+    <if_sid>232702</if_sid>
+    <field name="objectRef.resource">^events$|^tokenreviews$</field>
+    <description>K8s audit: routine $(verb) $(objectRef.resource) by $(user.username) (suppressed)</description>
+  </rule>
+  <rule id="299059" level="2">
+    <if_sid>232702</if_sid>
+    <field name="objectRef.resource">^endpoints$|^endpointslices$</field>
+    <field name="user.username">^system:serviceaccount:kube-system:endpoint-controller$|^system:serviceaccount:kube-system:endpointslice-controller$</field>
+    <description>K8s audit: endpoint controller $(verb) $(objectRef.resource) (suppressed)</description>
+  </rule>
+  <rule id="299060" level="2">
+    <if_sid>232702</if_sid>
+    <field name="objectRef.resource">^configmaps$</field>
+    <field name="verb">^update$</field>
+    <field name="objectRef.name" type="pcre2">-election$|-leader$</field>
+    <field name="user.username">^system:serviceaccount:</field>
+    <description>K8s audit: leader election configmap update by $(user.username) (suppressed)</description>
+  </rule>
+  <rule id="299061" level="2">
+    <if_sid>232702</if_sid>
+    <field name="objectRef.resource">^tiers$</field>
+    <field name="user.username">^system:serviceaccount:calico-system:calico-kube-controllers$</field>
+    <description>K8s audit: Calico controller $(verb) tiers (suppressed)</description>
+  </rule>
+</group>
+
+<group name="docker,">
+  <rule id="100325" level="2" overwrite="yes">
+    <decoded_as>dockerR</decoded_as>
+    <description>Docker: docker command output or daemon log line (level lowered, see 299063/299064)</description>
+  </rule>
+
+  <rule id="299063" level="2">
+    <if_sid>100325</if_sid>
+    <match>msg="restarting container"</match>
+    <description>Docker: daemon restarting a container (suppressed, see 299064)</description>
+  </rule>
+
+  <rule id="299064" level="8" frequency="10" timeframe="600" ignore="3600">
+    <if_matched_sid>299063</if_matched_sid>
+    <same_location />
+    <description>Docker: container restart loop, 10 restarts in 10 minutes on one host</description>
+    <group>docker_restart_loop,</group>
+  </rule>
+</group>
+
+<group name="dns_monitor,">
+  <rule id="299062" level="2">
+    <if_sid>201204, 201205, 201206, 201207</if_sid>
+    <field name="dns_query" type="pcre2">(?i)(\.(azure\.com|amazonaws\.com|azurefd\.net|sharepoint\.com|windows\.net|cloudflarestorage\.com|fbcdn\.net|akadns\.net|awswaf\.com|cloudfront\.net|msedge\.net|teamviewer\.com|sentry\.io|surbl\.org|msbl\.org|support-intelligence\.net|dnsbl\.example|spamhaus\.org)\.?$|^(_amazonses|_mta-sts|default\._bimi|_cpanel-dcv[^.]*|msoid|_domainkey)\.)</field>
+    <description>DNS Monitor: $(dns_type) query for $(dns_query) to known cloud, CDN or DNSBL zone (suppressed)</description>
+  </rule>
+
+  <rule id="299065" level="2">
+    <if_sid>201204, 201205, 201206, 201207</if_sid>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)(\.(azure\.com|amazonaws\.com|azurefd\.net|sharepoint\.com|windows\.net|cloudflarestorage\.com|fbcdn\.net|akadns\.net|awswaf\.com|cloudfront\.net|msedge\.net|teamviewer\.com|sentry\.io|surbl\.org|msbl\.org|support-intelligence\.net|dnsbl\.example|spamhaus\.org)\.?$|^(_amazonses|_mta-sts|default\._bimi|_cpanel-dcv[^.]*|msoid|_domainkey)\.)</field>
+    <description>DNS Monitor: $(dns_type) query for $(dns_query) via $(dst_ip) matches tunneling heuristics (suppressed, see 299066)</description>
+  </rule>
+
+  <rule id="299066" level="10" frequency="300" timeframe="300" ignore="3600">
+    <if_matched_sid>299065</if_matched_sid>
+    <same_field>dst_ip</same_field>
+    <description>DNS Monitor: 300 queries matching tunneling heuristics in 5 minutes via peer $(dst_ip), possible DNS tunneling</description>
+    <group>dns_tunneling,exfiltration,</group>
+  </rule>
+</group>
+
+<group name="filebeat,">
+  <rule id="170140" level="7" overwrite="yes" ignore="60">
+    <decoded_as>es_field_overflow</decoded_as>
+    <description>Filebeat: Cannot index event, alert dropped by the indexer (mapping or field limit error)</description>
+    <options>no_full_log</options>
+  </rule>
+</group>

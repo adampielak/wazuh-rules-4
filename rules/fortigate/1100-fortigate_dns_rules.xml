@@ -1,0 +1,52 @@
+<group name="fortigate,fortigate_dns,">
+
+  <rule id="101000" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">dns</field>
+    <description>FortiGate: DNS filter event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="101001" level="6">
+    <if_sid>101000</if_sid>
+    <field name="qname" type="pcre2">(?i)(\.ru$|\.tk$|\.top$|\.xyz$)</field>
+    <description>FortiGate DNS: query to high-risk TLD domain $(qname) from $(srcip).</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <group>fortigate_dns_risky_tld,</group>
+  </rule>
+
+  <rule id="101002" level="9">
+    <if_sid>101000</if_sid>
+    <field name="qname" type="pcre2">^([a-z0-9]{16,}\.)</field>
+    <description>FortiGate DNS: query to algorithmic-looking subdomain (possible DGA/tunneling) $(qname) from $(srcip).</description>
+    <mitre>
+      <id>T1568.002</id>
+      <id>T1071.004</id>
+    </mitre>
+    <group>fortigate_dns_dga,attack,</group>
+  </rule>
+
+  <rule id="101003" level="10" frequency="15" timeframe="60">
+    <if_matched_sid>101000</if_matched_sid>
+    <same_srcip />
+    <description>FortiGate DNS: anomalous DNS query volume from $(srcip) (15+ in 1 min). Possible DNS tunnel or exfiltration.</description>
+    <mitre>
+      <id>T1048</id>
+      <id>T1071.004</id>
+    </mitre>
+    <group>fortigate_dns_tunneling,attack,</group>
+  </rule>
+
+  <rule id="101004" level="7">
+    <if_sid>101000</if_sid>
+    <field name="qtype">TXT|NULL</field>
+    <description>FortiGate DNS: unusual $(qtype) query to $(qname) from $(srcip). Review possible C2 over DNS.</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <group>fortigate_dns_unusual_type,</group>
+  </rule>
+
+</group>

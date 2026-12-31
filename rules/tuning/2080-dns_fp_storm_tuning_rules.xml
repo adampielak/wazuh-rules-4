@@ -1,0 +1,61 @@
+<group name="local,fp_storm_tuning,">
+
+    <rule id="201019" level="10" overwrite="yes">
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.logonType">^3$</field>
+    <field name="win.eventdata.authenticationPackageName" type="pcre2">(?i)^Kerberos$</field>
+    <field name="win.eventdata.logonGuid" type="pcre2">\{0{8}-0{4}-0{4}-0{4}-0{12}\}</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <field name="win.eventdata.targetUserName" type="pcre2" negate="yes">\$$|^ANONYMOUS LOGON$</field>
+    <field name="win.eventdata.targetUserSid" type="pcre2" negate="yes">^S-1-0-0$|^S-1-5-7$|^S-1-5-18$|^S-1-5-19$|^S-1-5-20$</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Kerberos network logon with null LogonGuid from a user principal - possible Golden Ticket (T1558.001)</description>
+    <mitre>
+      <id>T1558.001</id>
+    </mitre>
+  </rule>
+
+    <rule id="201021" level="0" overwrite="yes">
+    <field name="win.system.eventID">^4648$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">\$$</field>
+    <field name="win.eventdata.targetServerName" type="pcre2" negate="yes">^localhost$|^127\.0\.0\.1$|^-$</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Explicit credential use (EventID 4648) - baseline for LLMNR/relay correlation (T1557.001)</description>
+    <mitre>
+      <id>T1557.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="201922" level="1">
+    <if_sid>201021</if_sid>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">(?i)^SYSTEM$</field>
+    <description>Active Directory: Explicit credential use for a remote server, counted by 201921</description>
+    <options>no_log</options>
+  </rule>
+
+  <rule id="201921" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>201922</if_matched_sid>
+    <same_field>win.eventdata.subjectUserName</same_field>
+    <description>Active Directory: Burst of explicit-credential logons from one account - possible LLMNR/NBT-NS poisoning credential replay (T1557.001)</description>
+    <mitre>
+      <id>T1557.001</id>
+    </mitre>
+  </rule>
+
+    <rule id="201200" level="0" overwrite="yes">
+    <decoded_as>dns_monitor</decoded_as>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)example\.com|spf|ip4|\.arpa$|_msdcs|\.microsoft\.com$|\.windows\.com$|\.windowsupdate\.com$|\.office\.com$|\.office365\.com$|\.azure\.com$|\.azureedge\.net$|\.cloudapp\.net$|\.akamaiedge\.net$|\.akamai\.net$|\.cloudfront\.net$|\.amazonaws\.com$|\.google\.com$|\.gstatic\.com$|\.doubleclick\.net$</field>
+    <description>DNS: DNS Monitor Base Event</description>
+  </rule>
+
+  <rule id="201201" level="0" overwrite="yes">
+    <field name="dns_query" type="pcre2">\b(?=[a-z0-9]*[0-9])(?=[a-z0-9]*[a-z])[a-z0-9]{10,}\b</field>
+    <description>DNS: DNS Query contains encoded/high-entropy label - baseline for tunneling correlation</description>
+  </rule>
+
+  <rule id="201202" level="0" overwrite="yes">
+    <field name="dns_query" type="pcre2">^.+\..+\..+\..+</field>
+    <description>DNS: DNS Query has deep subdomain structure - baseline for tunneling correlation</description>
+  </rule>
+
+</group>

@@ -1,0 +1,17 @@
+[Unit]
+Description=Wazuh log backup to NFS
+After=network-online.target remote-fs.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/bin/wazuh-log-backup.sh
+User=root
+EnvironmentFile=-/var/ossec/etc/integrations.env
+# gzip -t of a 1-2 GB hourly archive segment must not compete with analysisd
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wazuh-backup

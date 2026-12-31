@@ -1,0 +1,13 @@
+<decoder name="dovecot-logged-in">
+    <parent>dovecot</parent>
+    <prematch type="pcre2" offset="after_parent">^[\w-]+-login: Logged in: </prematch>
+    <regex type="pcre2" offset="after_prematch">^user=\x3C([^\x3E]*)\x3E, method=[^,]+, rip=([^,\s]+), lip=([^,\s]+),</regex>
+    <order>user, srcip, dstip</order>
+</decoder>
+
+<decoder name="dovecot-login-aborted">
+    <parent>dovecot</parent>
+    <prematch type="pcre2" offset="after_parent">^[\w-]+-login: Login aborted: </prematch>
+    <regex type="pcre2" offset="after_prematch">user=\x3C(.*)\x3E, (?:method=[^,]+, )?rip=([^,\s]+), lip=([^,\s]+)</regex>
+    <order>user, srcip, dstip</order>
+</decoder>

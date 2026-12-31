@@ -1,0 +1,9 @@
+<decoder name="junos-kmd">
+  <program_name>^kmd$</program_name>
+</decoder>
+
+<decoder name="junos-kmd-negotiation">
+  <parent>junos-kmd</parent>
+  <regex type="pcre2">(IKE|IPSec) negotiation failed with error: (.+?)\. IKE Version: (\d+), VPN: (\S+) Gateway: \S+, Local: (\S+?)/\d+, Remote: (\S+?)/\d+,</regex>
+  <order>negotiation, ike_error, ike_version, vpn_name, local_ip, srcip</order>
+</decoder>

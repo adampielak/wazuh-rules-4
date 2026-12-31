@@ -1,0 +1,9 @@
+<decoder name="bmc-rfc5424-syslog">
+  <prematch type="pcre2">^1 \S+ (?:[\w-]*bmc[\w-]* \S+|\S+ (?:spx_restservice|redfish)) - - - </prematch>
+</decoder>
+
+<decoder name="bmc-rfc5424-syslog">
+  <parent>bmc-rfc5424-syslog</parent>
+  <regex type="pcre2">^1 \S+ (\S+) (\S+) - - - </regex>
+  <order>node_name,ident</order>
+</decoder>

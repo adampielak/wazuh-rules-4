@@ -1,0 +1,106 @@
+<group name="ar_ioc,">
+  <rule id="129914" level="10">
+    <if_sid>3332</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>Postfix: SASL authentication failure from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129915" level="10">
+    <if_sid>3301</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>Postfix: relay attempt from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129916" level="10">
+    <if_sid>9702,9705</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>Dovecot: failed authentication from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129917" level="10">
+    <if_sid>87502</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>Exim: failed authentication from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="ar_mail,">
+  <rule id="129918" level="10">
+    <if_sid>3357</if_sid>
+    <description>Postfix: multiple SASL authentication failures from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129919" level="6">
+    <if_sid>3351</if_sid>
+    <description>Postfix: multiple relaying attempts from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129920" level="10">
+    <if_sid>3353</if_sid>
+    <description>Postfix: multiple attempts to send from invalid sender domain, source $(srcip)</description>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129921" level="12">
+    <if_sid>3354</if_sid>
+    <description>Postfix: multiple SMTP command sequence violations from $(srcip)</description>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129922" level="10">
+    <if_sid>3355</if_sid>
+    <description>Postfix: multiple attempts to send to invalid recipient, source $(srcip)</description>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129923" level="10">
+    <if_sid>9750</if_sid>
+    <description>Dovecot: multiple authentication failures from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129924" level="10">
+    <if_sid>9751</if_sid>
+    <description>Dovecot: brute force attack, multiple auth failures from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129925" level="10">
+    <if_sid>87503</if_sid>
+    <description>Exim: brute force attack, multiple auth failures from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+</group>

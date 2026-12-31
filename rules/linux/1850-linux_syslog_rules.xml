@@ -1,0 +1,26 @@
+<group name="local,syslog,scytl,">
+
+  <rule id="119901" level="10">
+    <if_sid>5555</if_sid>
+    <match>password changed for root</match>
+    <description>Linux: Root password changed</description>
+  </rule>
+
+  <rule id="5901" level="6" overwrite="yes">
+    <match>^new group</match>
+    <description>Linux: New group added to the system</description>
+  </rule>
+
+  <rule id="119902" level="11">
+    <if_sid>5902</if_sid>
+    <match>GID=0|GID=10</match>
+    <description>Linux: User created in group WHEEL or ROOT</description>
+  </rule>
+
+  <rule id="119903" level="11">
+    <program_name>usermod|useradd</program_name>
+    <regex>add '\S+' to group 'root'|add '\S+' to group 'wheel'</regex>
+    <description>Linux: User added into group WHEEL or ROOT</description>
+  </rule>
+
+</group> 

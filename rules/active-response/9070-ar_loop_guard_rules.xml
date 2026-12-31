@@ -1,0 +1,9 @@
+<group name="ar_loop_guard,">
+  <rule id="129926" level="3">
+    <if_group>ar_block</if_group>
+    <location>active-responses.log$</location>
+    <description>Active response: active-responses.log line matched an ar_block rule, response suppressed to prevent a feedback loop</description>
+    <options>no_full_log</options>
+    <group>active_response,</group>
+  </rule>
+</group>

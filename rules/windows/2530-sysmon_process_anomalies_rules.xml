@@ -1,0 +1,430 @@
+
+
+<group name="sysmon,sysmon_process-anomalies,">
+    <rule id="255000" level="3">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\powershell.exe|\\.ps1|\\.ps2</field>
+        <description>Sysmon - Event 1: Powershell or Script Execution: $(win.eventdata.image)</description>
+    </rule>
+
+    <rule id="255001" level="0">
+        <field name="win.eventdata.Image">\\rundll32.exe</field>
+        <description>Sysmon: rundll32.exe image activity</description>
+    </rule>
+
+    <rule id="255002" level="11">
+        <if_sid>255001</if_sid>
+        <field name="win.eventdata.ImageLoaded">\\vaultcli.dll</field>
+        <description>Sysmon: Possible Mimikatz Running In-Memory Detection</description>
+    </rule>
+
+    <rule id="255003" level="11">
+        <if_sid>255001</if_sid>
+        <field name="win.eventdata.ImageLoaded">\\wlanapi.dll</field>
+        <description>Sysmon: Possible Mimikatz In-Memory Detection</description>
+    </rule>
+
+    <rule id="255004" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\mshta.exe</field>
+        <description>Sysmon: Process created by parent mshta.exe</description>
+    </rule>
+
+    <rule id="255005" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\mshta.exe</field>
+        <field name="win.eventdata.Image">\\cmd.exe|\\powershell.exe|\\wscript.exe|\\cscript.exe|\\sh.exe|\\bash.exe|\\reg.exe|\\regsvr32.exe|\\BITSADMIN*</field>
+        <description>Sysmon: Detection a Windows command line executable started from MSHTA</description>
+    </rule>
+
+    <rule id="255006" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.ParentImage">\\WINWORD.EXE|\\EXCEL.EXE|\\POWERPNT.exe|\\MSPUB.exe|\\VISIO.exe</field>
+        <description>Sysmon: MS Word - Ms EXCEL run</description>
+    </rule>
+
+    <rule id="255007" level="1">
+        <if_sid>255006</if_sid>
+        <field name="win.eventdata.Image">\\cmd.exe</field>
+        <description>Sysmon: Possible Office macro started - $(win.eventdata.image)</description>
+    </rule>
+
+    <rule id="255008" level="1">
+        <if_sid>255006</if_sid>
+        <field name="win.eventdata.Image">\\cmd.exe|\\powershell.exe|\\wscript.exe|\\cscript.exe|\\sh.exe|\\bash.exe|\\scrcons.exe|\\schtasks.exe|\\regsvr32.exe|\\hh.exe</field>
+        <description>Sysmon: Microsoft Office Product Spawning Windows Shell</description>
+    </rule>
+
+    <rule id="255009" level="0" noalert="1">
+        <if_group>sysmon_event8</if_group>
+        <field name="win.eventdata.TargetImage">\\lsass.exe</field>
+        <description>Sysmon: remote thread created in lsass.exe</description>
+    </rule>
+
+    <rule id="255010" level="11">
+        <if_sid>255009</if_sid>
+        <field name="win.eventdata.startModule">null</field>
+        <description>Sysmon: Password Dumper Remote Thread in LSASS</description>
+    </rule>
+
+    <rule id="255011" level="11">
+        <if_sid>255000</if_sid>
+        <field name="win.eventdata.commandline">DownloadString|downloadfile</field>
+        <description>Sysmon: PowerShell scripts that download content from the Internet</description>
+    </rule>
+
+    <rule id="255016" level="11">
+        <if_sid>255000</if_sid>
+        <field name="win.eventdata.commandline">EncodedCommand|-w hidden|-window hidden|-windowstyle hidden|-enc|-noni|noninteractive</field>
+        <description>Sysmon: Detects suspicious PowerShell invocation command parameters</description>
+    </rule>
+
+    <rule id="255017" level="0">
+        <if_group>sysmon_event3</if_group>
+        <field name="win.eventdata.image">rundll32.exe</field>
+        <description>Sysmon: Rundll32 Internet Connection</description>
+    </rule>
+
+    <rule id="255018" level="11">
+        <if_sid>255017</if_sid>
+        <match>!192.</match>
+        <description>Sysmon: Detects a rundll32 that communicates with public IP addresses</description>
+    </rule>
+
+    <rule id="255019" level="0">
+        <if_sid>255018</if_sid>
+        <field name="win.eventdata.destinationIp" type="pcre2">^(?:10\.|127\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|0:0:0:0:0:0:0:1$|::1$|[fF][eE]80:)</field>
+        <description>Sysmon: Rundll32 connection to a private or loopback address</description>
+    </rule>
+
+    <rule id="255022" level="0">
+        <if_sid>255018</if_sid>
+        <field name="win.system.computer" type="pcre2">(?i)^EXAMPLE-SQL01(?:\.|$)</field>
+        <field name="win.eventdata.destinationIp" type="pcre2">^(?:48\.209\.|57\.153\.)</field>
+        <description>Sysmon: Rundll32 on EXAMPLE-SQL01 connects to a Microsoft cloud range</description>
+    </rule>
+
+    <rule id="255020" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">certutil.exe</field>
+        <description>Sysmon: Detetcs a suspicious Microsoft certutil execution with sub commands</description>
+    </rule>
+
+    <rule id="255021" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">certutil.exe</field>
+        <field name="win.eventdata.commandline">URL|decode|decodehex|urlcache|ping</field>
+        <description>Sysmon: Detetcs a suspicious Microsoft certutil execution with sub commands</description>
+    </rule>
+
+    <rule id="255023" level="11">
+        <if_sid>255000</if_sid>
+        <field name="win.eventdata.currentDirectory">AppData</field>
+        <description>Sysmon: Detects a suspicious command line execution that includes an URL and AppData</description>
+    </rule>
+
+    <rule id="255024" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\\\System32\\\\control.exe</field>
+        <description>Sysmon: Detects suspicious Rundll32 execution from control.exe as used by Equation Group and Exploit Kits</description>
+    </rule>
+
+    <rule id="255025" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\\\System32\\\\control.exe</field>
+        <field name="win.eventdata.commandline">\\rundll32.exe</field>
+        <description>Sysmon: Detects suspicious Rundll32 execution from control.exe as used by Equation Group and Exploit Kits</description>
+    </rule>
+
+    <rule id="255027" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">C:\\\\PerfLogs\\\\|C:\\\\\$Recycle.bin\\\\|C:\\\\Intel\\\\Logs\\\\|C:\\\\Users\\\\Default\\\\|C:\\\\Users\\\\Public\\\\|C:\\\\Users\\\\NetworkService\\\\|C:\\\\Windows\\\\Fonts\\\\|C:\\\\Windows\\\\Debug\\\\|C:\\\\Windows\\\\Media\\\\|C:\\\\Windows\\\\Help\\\\|C:\\\\Windows\\\\addins\\\\|C:\\\\Windows\\\\repair\\\\|C:\\\\Windows\\\\security\\\\|\\\\RSA\\\\MachineKeys\\\\|C:\\\\Windows\\\\system32\\\\config\\\\systemprofile</field>
+        <description>Sysmon: Detects process starts of binaries from a suspicious folder</description>
+    </rule>
+
+    <rule id="255028" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\mmc.exe</field>
+        <description>Sysmon: Processes started by MMC could by a sign of lateral movement using MMC application COM object</description>
+    </rule>
+
+    <rule id="255029" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\mmc.exe</field>
+        <field name="win.eventdata.image">\\cmd.exe</field>
+        <description>Sysmon: Processes started by MMC could by a sign of lateral movement using MMC application COM object</description>
+    </rule>
+
+    
+    <rule id="255030" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\net.exe|\\net1.exe</field>
+        <description>Sysmon: Detects execution of Net.exe, whether suspicious or benign.</description>
+    </rule>
+
+    <rule id="255031" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\net.exe|\\net1.exe</field>
+        <field name="win.eventdata.commandline">group|localgroup|user|view|share|accounts|use</field>
+        <description>Sysmon: Detects execution of Net.exe, whether suspicious or benign</description>
+    </rule>
+
+    <rule id="255073" level="0">
+        <if_sid>255031</if_sid>
+        <field name="win.eventdata.parentImage">\\\\SysWOW64\\\\net.exe$</field>
+        <field name="win.eventdata.parentCommandLine">^net user$|^net accounts$</field>
+        <field name="win.eventdata.logonId">^0x3e7$</field>
+        <description>Sysmon: bare net user or net accounts query by SYSTEM from 32-bit net.exe (Wazuh agent SCA check)</description>
+    </rule>
+
+    <rule id="255032" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\wscript.exe|\\cscript.exe</field>
+        <description>Sysmon: Process created by parent wscript.exe or cscript.exe</description>
+    </rule>
+
+    <rule id="255033" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\wscript.exe|\\cscript.exe</field>
+        <field name="win.eventdata.Image">\\powershell.exe</field>
+        <description>Sysmon: Detects suspicious powershell invocations from interpreters or unusual programs</description>
+    </rule>
+
+    <rule id="255034" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\net.exe|\\net1.exe</field>
+        <field name="win.eventdata.commandline">net group "domain admins" /domain|net localgroup administrators|net1 group "domain admins" /domain|net1 localgroup administrators</field>
+        <description>Sysmon: Detects suspicious command line activity on Windows systems</description>
+    </rule>
+
+    <rule id="255035" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\regsvr32.exe</field>
+        <description>Sysmon: Detects various anomalies in relation to regsvr32.exe</description>
+    </rule>
+
+    <rule id="255036" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\regsvr32.exe</field>
+        <field name="win.eventdata.commandline">\\Temp</field>
+        <description>Sysmon: Detects various anomalies in relation to regsvr32.exe</description>
+    </rule>
+
+    <rule id="255037" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\regsvr32.exe</field>
+        <field name="win.eventdata.parentImage">powershell.exe</field>
+        <description>Sysmon: Detects various anomalies in relation to regsvr32.exe</description>
+    </rule>
+
+    <rule id="255038" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\regsvr32.exe</field>
+        <field name="win.eventdata.commandline">scrobj.dll</field>
+        <description>Sysmon: Detects various anomalies in relation to regsvr32.exe</description>
+    </rule>
+
+    <rule id="255039" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\schtasks.exe</field>
+        <description>Sysmon: Detects the creation of scheduled tasks in user session</description>
+    </rule>
+
+    <rule id="255040" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\schtasks.exe</field>
+        <field name="win.eventdata.commandline">/create</field>
+        <description>Sysmon: Detects the creation of scheduled tasks in user session</description>
+    </rule>
+
+    <rule id="255041" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\wscript.exe|\\cscript.exe</field>
+        <description>Sysmon: Detects various anomalies in relation to wscriptcscript</description>
+    </rule>
+
+    <rule id="255042" level="9">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\wscript.exe|\\cscript.exe</field>
+        <field name="win.eventdata.commandline">jse|vbe|js|vba</field>
+        <description>Sysmon: Detects suspicious file execution by wscript and cscript</description>
+    </rule>
+
+    <rule id="255043" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\svchost.exe</field>
+        <description>Sysmon: Suspicious Svchost Process</description>
+    </rule>
+
+    <rule id="255044" level="11">
+        <if_sid>255041</if_sid>
+        <field name="win.eventdata.image">\\services.exe</field>
+        <description>Sysmon: Detects a suspicious scvhost process start</description>
+    </rule>
+
+    <rule id="255045" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.commandline">vssadmin.exe Delete Shadows|vssadmin create shadow|GLOBALROOT|vssadmin delete shadows|reg SAVE HKLM\\\\SYSTEM|\\\\windows\\\\ntds\\\\ntds.dit</field>
+        <description>Sysmon: Detects suspicious commands that could be related to activity that uses volume shadow copy</description>
+    </rule>
+
+    <rule id="255046" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\wmic.exe</field>
+        <description>Sysmon: Detects WMI executing suspicious commands</description>
+    </rule>
+
+    <rule id="255047" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\wmic.exe</field>
+        <field name="win.eventdata.commandline" type="pcre2">(?i)process call create|AntiVirusProduct get|FirewallProduct get|\bshadowcopy\b.*\bdelete\b</field>
+        <description>Sysmon: Detects WMI executing suspicious commands</description>
+    </rule>
+
+    <rule id="255074" level="12">
+        <if_sid>255045, 255047</if_sid>
+        <field name="win.eventdata.commandLine" type="pcre2">(?i)\bdelete\s+shadows\b|\bshadowcopy\b.*\bdelete\b</field>
+        <description>Sysmon: Volume shadow copies deleted with vssadmin or wmic. Potential ransomware activity.</description>
+        <mitre>
+            <id>T1490</id>
+        </mitre>
+        <group>ransomware_pre_detection,</group>
+    </rule>
+
+    <rule id="255048" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.commandline">transport=dt_socket,address=</field>
+        <description>Sysmon: Detects a JAVA process running with remote debugging allowing more than just localhost to connect</description>
+    </rule>
+
+    <rule id="255049" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.ParentImage">\\WINWORD.EXE</field>
+        <description>Sysmon: MS Word</description>
+    </rule>
+
+    <rule id="255050" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\WINWORD.EXE</field>
+        <field name="win.eventdata.image">\\csc.exe</field>
+        <description>Sysmon: Detects Winword starting uncommon sub process csc.exe as used in exploits</description>
+    </rule>
+
+    <rule id="255051" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.ParentImage">\\apache|\\tomcat|\\w3wp.exe|\\php-cgi.exe|\\nginx.exe|\\httpd.exe</field>
+        <description>Sysmon: Webshell detection</description>
+    </rule>
+
+    <rule id="255052" level="0">
+        <if_sid>255051</if_sid>
+        <field name="win.eventdata.commandline">whoami|net user|ping -n|systeminfo</field>
+        <description>Sysmon: Webshell detection</description>
+    </rule>
+
+    <rule id="255053" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">bitsadmin.exe</field>
+        <description>Sysmon: Bitsadmin.exe detection</description>
+    </rule>
+
+    <rule id="255054" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">bitsadmin.exe</field>
+        <field name="win.eventdata.commandline">/transfer</field>
+        <description>Sysmon: Detects usage of bitsadmin downloading a file</description>
+    </rule>
+
+    <rule id="254056" level="11">
+        <if_sid>255000</if_sid>
+        <field name="win.eventdata.commandline">AppData</field>
+        <description>Sysmon: Detects a suspicious command line execution that includes an URL and AppData</description>
+    </rule>
+
+    <rule id="255057" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\mmc.exe</field>
+        <field name="win.eventdata.image">\\powershell.exe</field>
+        <description>Sysmon: Processes started by MMC could by a sign of lateral movement using MMC application COM object</description>
+    </rule>
+
+    <rule id="255058" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\wscript.exe|\\cscript.exe</field>
+        <field name="win.eventdata.Image">\\cmd.exe</field>
+        <description>Sysmon: Detects suspicious powershell invocations from interpreters or unusual programs</description>
+    </rule>
+
+    <rule id="255059" level="0">
+        <if_sid>184666</if_sid>
+        <match>MsMpEng.exe</match>
+        <description>Sysmon: excluded known-benign process MsMpEng.exe</description>
+    </rule>
+
+    <rule id="254060" level="0">
+        <if_sid>254056</if_sid>
+        <match>WindowsVersionTempFile.txt</match>
+        <description>Sysmon: excluded known-benign file WindowsVersionTempFile.txt</description>
+    </rule>
+
+    <rule id="255061" level="0">
+        <if_sid>255025</if_sid>
+        <field name="win.eventdata.commandLine" type="pcre2">(?i)shell32\.dll,Control_RunDLL\s+[\\"]*(C:\\\\Windows\\\\System32\\\\)?timedate\.cpl[\\",\s0-9]*$</field>
+        <description>Sysmon: excluded known-benign process timedate.cpl</description>
+    </rule>
+    <rule id="255062" level="0">
+        <if_sid>255033</if_sid>
+        <match>getfilecounts.vbs</match>
+        <description>Sysmon: excluded known-benign script getfilecounts.vbs</description>
+    </rule>
+   <rule id="255063" level="0">
+        <if_sid>255050</if_sid>
+        <match>xj6r_ru4.cmdline</match>
+        <description>Sysmon: excluded known-benign file xj6r_ru4.cmdline</description>
+    </rule>
+   <rule id="255065" level="1">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.Image">conhost.exe</field>
+        <description>Sysmon: Mimikatz Detection Parent Image $(win.eventdata.parentimage)</description>
+    </rule>
+   <rule id="255066" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.Image">conhost.exe</field>
+        <field name="win.eventdata.ParentImage">mimikatz.exe</field>
+        <description>Sysmon: Mimikatz detection - $(win.eventdata.parentimage)</description>
+    </rule>
+   <rule id="255067" level="10">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.parentImage">\\wscript.exe|\\cscript.exe</field>
+        <field name="win.eventdata.currentDirectory">AppData</field>
+        <description>Sysmon: Detects a suspicious command line execution that includes an URL and AppData</description>
+    </rule>
+   <rule id="255068" level="10">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.image">\\wscript.exe|\\cscript.exe</field>
+        <field name="win.eventdata.currentDirectory">AppData</field>
+        <description>Sysmon: Detects a suspicious command line execution that includes an URL and AppData</description>
+    </rule>
+
+    <rule id="255071" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.commandline" type="pcre2">(?i)://.*AppData|AppData.*://</field>
+        <description>Sysmon: Detects a suspicious command line execution that includes an URL and AppData</description>
+    </rule>
+    
+    <rule id="255072" level="11">
+        <if_group>sysmon_event1</if_group>
+        <field name="win.eventdata.Image">\\mshta.exe</field>
+        <description>Sysmon: mshta.exe process created</description>
+    </rule>
+</group>
+
+<group name="wazuh_soc_custom,">
+
+  <rule id="210044" level="12" timeframe="300" frequency="2" ignore="300">
+    <if_matched_group>ransomware_pre_detection</if_matched_group>
+	<if_sid>210041,210042,210032,210033,210034,210035,210036,255074</if_sid>
+    <description>Windows: Ransomware activity detected.</description>
+  </rule>
+
+</group>

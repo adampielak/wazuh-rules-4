@@ -1,0 +1,328 @@
+<group name="fortigate,syslog,firewall,">
+    <rule id="500103" level="0">
+<decoded_as>fortinet-fortigate-firewall</decoded_as>
+        <description>FortiGate: v7 messages grouped.</description>
+    </rule>
+
+    <rule id="500104" level="0">
+        <if_sid>500103</if_sid>
+        <description>FortiGate: Firewall messages grouped.</description>
+    </rule>
+    
+    <rule id="500141" level="2">
+        <if_sid>500104</if_sid>
+        <field name='level'>information|notice</field>
+<info type="text">information</info>
+<description>Fortigate: $(devname) $(msg) detected $(type)/$(subtype) activity. Action=$(action), Source=$(srcip):$(srcport), Destination=$(dstip):$(dstport), User=$(dstuser), Service=$(service), Policy=$(policyname), Remote IP=$(remip), Reason=$(reason).</description>
+<group>fortigate,fortinet,fortios,fortios.severity.information,</group>
+    </rule>
+    
+    <rule id="500142" level="5">
+        <if_sid>500104</if_sid>
+        <field name='level'>warning</field>
+        <field name='crlevel'>critical|high</field>
+        <info type="text">warning</info>
+<description>Fortigate: $(devname) $(msg) detected $(type)/$(subtype) activity. Action=$(action), Source=$(srcip):$(srcport), Destination=$(dstip):$(dstport), User=$(dstuser), Service=$(service), Policy=$(policyname), Remote IP=$(remip), Reason=$(reason).</description>
+<group>fortigate,fortinet,fortios,fortios.severity.warning,</group>
+    </rule>
+    
+    <rule id="500143" level="9">
+        <if_sid>500104</if_sid>
+        <field name='level'>error</field>
+<info type="text">error</info>
+<description>Fortigate: $(devname) $(msg) detected $(type)/$(subtype) activity. Action=$(action), Source=$(srcip):$(srcport), Destination=$(dstip):$(dstport), User=$(dstuser), Service=$(service), Policy=$(policyname), Remote IP=$(remip), Reason=$(reason).</description>
+<group>fortigate,fortinet,fortios,fortios.severity.error,</group>
+    </rule>  
+    
+    <rule id="500144" level="10">
+        <if_sid>500104</if_sid>
+        <field name='level'>critical</field>
+<info type="text">critical</info>
+<description>Fortigate: $(devname) $(msg) detected $(type)/$(subtype) activity. Action=$(action), Source=$(srcip):$(srcport), Destination=$(dstip):$(dstport), User=$(dstuser), Service=$(service), Policy=$(policyname), Remote IP=$(remip), Reason=$(reason).</description>
+<group>fortigate,fortinet,fortios,fortios.severity.critical,</group>
+    </rule> 
+
+    <rule id="500146" level="10">
+        <if_sid>500104</if_sid>
+        <field name='level'>emergency|alert</field>
+<info type="text">emergency</info>
+<description>Fortigate: $(devname) $(msg) detected $(type)/$(subtype) activity. Action=$(action), Source=$(srcip):$(srcport), Destination=$(dstip):$(dstport), User=$(dstuser), Service=$(service), Policy=$(policyname), Remote IP=$(remip), Reason=$(reason).</description>
+<group>fortigate,fortinet,fortios,fortios.severity.emergency,</group>
+    </rule> 
+    
+    
+    <rule id="500105" level="4">
+        <if_sid>500104</if_sid>
+        <status>dpd_failure</status>
+        <description>Fortigate: IP Sec DPD Failed.</description>
+        <group>firewall_drop,pci_dss_1.4,gdpr_IV_35.7.d,hipaa_164.312.a.1,nist_800_53_SC.7,tsc_CC6.7,tsc_CC6.8,</group>
+    </rule>
+
+    <rule id="500106" level="7" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500105</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall drop events from same source.</description>
+        <group>multiple_drops,pci_dss_1.4,pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.a.1,hipaa_164.312.b,nist_800_53_SC.7,nist_800_53_AU.6,tsc_CC6.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500107" level="11">
+        <if_sid>500104</if_sid>
+        <action>login</action>
+        <status>failed</status>
+        <description>Fortigate: Login failed.</description>
+        <group>authentication_failed,invalid_login,pci_dss_10.2.4,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500108" level="7" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500107</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple failed login events from same source.</description>
+        <mitre>
+          <id>T1110</id>
+        </mitre>
+        <group>authentication_failures,pci_dss_10.6.1,pci_dss_10.2.4,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,</group>
+    </rule>
+
+    
+    <rule id="500109" level="7">
+        <if_sid>500104</if_sid>
+        <match>Configuration is changed in the admin session</match>
+        <description>Fortigate: Configuration changed.</description>
+        <group>gdpr_IV_35.7.d,gdpr_IV_32.2,</group>
+    </rule>
+
+    <rule id="500110" level="8" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500109</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple changed configuration events from same source.</description>
+        <mitre>
+            <id>T1089</id>
+        </mitre>
+        <group>gdpr_IV_35.7.d,</group>
+    </rule>
+
+    
+    <rule id="500111" level="4">
+        <if_sid>500104</if_sid>
+        <match>http_decoder: HTTP.Unknown.Tunnelling</match>
+        <description>Fortigate: Default tunneling setting. Could be IPS.</description>
+        <group>pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500112" level="7" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500111</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple default tunneling setting events from same source.</description>
+        <mitre>
+            <id>T1071</id>
+        </mitre>
+        <group>pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500113" level="3">
+        <if_sid>500104</if_sid>
+        <action>Edit</action>
+        <description>Fortigate: Firewall configuration changes</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+
+    <rule id="500114" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500113</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall Edit events from same source.</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+    
+    <rule id="500131" level="3">
+        <if_sid>500104</if_sid>
+        <action>Add</action>
+        <description>Fortigate: Firewall configuration changes</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+
+    <rule id="500132" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500131</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall Add events from same source.</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+    
+    <rule id="500133" level="3">
+        <if_sid>500104</if_sid>
+        <action>Delete</action>
+        <description>Fortigate: Firewall configuration changes</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+
+    <rule id="500134" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500133</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall Delete events from same source.</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+    
+    <rule id="500135" level="3">
+        <if_sid>500104</if_sid>
+        <action>Rename</action>
+        <description>Fortigate: Firewall configuration changes</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+
+    <rule id="500136" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500135</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall Rename events from same source.</description>
+        <group>pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,pci_dss_10.2.7,</group>
+    </rule>
+
+    
+    <rule id="500115" level="5">
+        <if_sid>500104</if_sid>
+        <match>ssl-login-fail</match>
+        <description>Fortigate: SSL VPN User failed login attempt</description>
+        <group>authentication_failed,invalid_login,pci_dss_10.2.4,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500116" level="10" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500115</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall SSL VPN failed login events from same source.</description>
+        <mitre>
+          <id>T1110</id>
+          <id>T1133</id>
+        </mitre>
+        <group>authentication_failures,pci_dss_10.6.1,pci_dss_10.2.4,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,</group>
+    </rule>
+
+    
+    <rule id="500117" level="4">
+        <if_sid>500104</if_sid>
+        <action>logout</action>
+        <status>success</status>
+        <description>Fortigate: User logout successful</description>
+        <group>pci_dss_10.2.5,gpg13_7.1,gpg13_7.2,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500118" level="7" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500117</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall logout events from same source.</description>
+        <group>pci_dss_10.2.5,gpg13_7.1,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500119" level="1">
+        <if_sid>500104</if_sid>
+        <match>type=traffic</match>
+        <status>high</status>
+        <description>Fortigate: Traffic to be aware of - $(msg)</description>
+        <group>pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500120" level="3" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500119</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple high traffic events from same source.</description>
+        <group>pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500121" level="1">
+        <if_sid>500104</if_sid>
+        <status>warning</status>
+        <action>blocked</action>
+        <description>Fortigate: URL Blocked by Firewall.</description>
+        <group>firewall_drop,pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500122" level="3" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500121</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple URL blocked from same source.</description>
+        <group>multiple_drops,pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500123" level="3">
+        <if_sid>500104</if_sid>
+        <match>level=information</match>
+        <action>tunnel-up</action>
+        <description>Fortigate: VPN User connected.</description>
+        <mitre>
+            <id>T1078</id>
+        </mitre>
+        <group>authentication_success,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500124" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500123</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple vpn user connected from same source.</description>
+        <mitre>
+            <id>T1078</id>
+        </mitre>
+        <group>authentication_success,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500125" level="3">
+        <if_sid>500104</if_sid>
+        <match>level=information</match>
+        <action>tunnel-down</action>
+        <description>Fortigate: VPN User disconnected.</description>
+        <group>pci_dss_10.2.5,gpg13_7.1,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500126" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500125</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple user disconnected events from same source.</description>
+        <group>pci_dss_10.2.5,gpg13_7.1,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500127" level="9">
+        <if_sid>500104</if_sid>
+        <match>ui</match>
+        <status>success</status>
+        <action>login</action>
+
+        <description>FortiGate: Admin UI login succeeded - $(msg)</description>
+        <group>pci_dss_10.6.1,gpg13_7.1,gpg13_7.2,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    <rule id="500128" level="4" frequency="18" timeframe="45" ignore="240">
+        <if_matched_sid>500127</if_matched_sid>
+        <same_source_ip />
+        <description>Fortigate: Multiple Firewall login events from same source.</description>
+        <group>pci_dss_10.6.1,gpg13_7.1,gpg13_7.2,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+    
+    <rule id="500129" level="11">
+        <if_sid>500104</if_sid>
+        <match>attack</match>
+        <action>detected</action>
+        <description>FortiGate: Attack Detected</description>
+        <group>attack,gdpr_IV_35.7.d,</group>
+    </rule>
+
+    <rule id="500130" level="3">
+        <if_sid>500104</if_sid>
+        <match>attack</match>
+        <action>dropped</action>
+        <description>FortiGate: Attack Dropped</description>
+        <group>attack,gdpr_IV_35.7.d,</group>
+    </rule>
+
+    <rule id="500137" level="12">
+        <if_sid>500127</if_sid>
+        <match>FGEXAMPLE0000001</match>
+        <description>FortiGate: Admin UI login succeeded on device FGEXAMPLE0000001 - $(msg)</description>
+        <group>pci_dss_10.6.1,gpg13_7.1,gpg13_7.2,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.6,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+
+</group>
+

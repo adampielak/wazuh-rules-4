@@ -1,0 +1,19 @@
+
+
+<decoder name="cape-task-status">
+  <prematch type="pcre2">^\[[^\]]+\] \w+: setstat task \d+ status \w+</prematch>
+  <regex type="pcre2">^\[([^\]]+)\] (\w+): setstat task (\d+) status (\w+)</regex>
+  <order>cape_module, cape_level, cape_task_id, cape_task_status</order>
+</decoder>
+
+<decoder name="cape-task">
+  <prematch type="pcre2">^\[[^\]]+\] \w+: .*Task #\d+</prematch>
+  <regex type="pcre2">^\[([^\]]+)\] (\w+): .*Task #(\d+)</regex>
+  <order>cape_module, cape_level, cape_task_id</order>
+</decoder>
+
+<decoder name="cape">
+  <prematch type="pcre2">^\[lib\.cuckoo\.[^\]]+\] \w+: |^\[root\] \w+: </prematch>
+  <regex type="pcre2">^\[([^\]]+)\] (\w+): </regex>
+  <order>cape_module, cape_level</order>
+</decoder>

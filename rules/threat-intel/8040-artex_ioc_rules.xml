@@ -1,0 +1,43 @@
+<group name="artex,">
+
+  <rule id="618011" level="12">
+    <if_group>haproxy</if_group>
+    <srcip>154.26.214.22</srcip>
+    <description>HAProxy: request from ARTEX infrastructure address $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ioc,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618012" level="12">
+    <if_group>accesslog</if_group>
+    <srcip>154.26.214.22</srcip>
+    <description>Web Access Log: request from ARTEX infrastructure address $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ioc,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618013" level="12">
+    <if_group>fortigate</if_group>
+    <srcip>154.26.214.22</srcip>
+    <description>FortiGate: connection from ARTEX infrastructure address $(srcip) to $(dstip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ioc,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618014" level="12">
+    <if_group>fortigate</if_group>
+    <dstip>154.26.214.22</dstip>
+    <description>FortiGate: connection to ARTEX infrastructure address $(dstip) from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ioc,web_scan,attack,</group>
+  </rule>
+
+</group>

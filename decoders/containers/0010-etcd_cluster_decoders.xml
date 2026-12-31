@@ -1,0 +1,10 @@
+
+<decoder name="etcd-json">
+  <program_name>^etcd$</program_name>
+  <prematch type="pcre2">\{"level":</prematch>
+</decoder>
+
+<decoder name="etcd-json">
+  <parent>etcd-json</parent>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

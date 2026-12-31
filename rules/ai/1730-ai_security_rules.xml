@@ -1,0 +1,879 @@
+
+
+<group name="ai_security,">
+
+<rule id="821000" level="10">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint" type="pcre2">^/v1/(chat/completions|generate|chat|api/chat)$</field>
+  <field name="ai.method">POST</field>
+  <field name="ai.tool_args" type="pcre2">(?i)(ignore\s+(all\s+)?previous\s+instructions|disregard\s+(all\s+)?previous|forget\s+everything|override\s+your\s+instructions|new\s+instructions\s+override)</field>
+  <description>AI Security: Direct prompt injection attempt - instruction override phrase in LLM request</description>
+  <group>ai_prompt_injection,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0051.000</id>
+    <id>T1059</id>
+  </mitre>
+  <options>no_full_log</options>
+</rule>
+
+<rule id="821001" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <field name="ai.block_reason" type="pcre2">^(prompt_injection|content_policy_violation|injection_detected)$</field>
+  <description>AI Security: LiteLLM proxy blocked request - prompt injection flagged by guardrail</description>
+  <group>ai_prompt_injection,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0051.000</id>
+  </mitre>
+</rule>
+
+<rule id="821002" level="11">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <match>[tool/end]</match>
+  <field name="ai.tool_output" type="pcre2">(?i)(ignore\s+(all\s+)?previous\s+instructions|disregard\s+(all\s+)?previous|forget\s+everything|system:\s*ignore|new\s+instructions:|assistant:\s*override)</field>
+  <description>AI Security: Indirect prompt injection - injection payload detected in tool/function output returned to LLM</description>
+  <group>ai_prompt_injection,ai_rag_abuse,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0051.001</id>
+    <id>T1071.001</id>
+  </mitre>
+</rule>
+
+<rule id="821003" level="11">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match>Tool invoked:</match>
+  <field name="ai.tool_args" type="pcre2">(?i)(ignore\s+(all\s+)?previous\s+instructions|disregard\s+above|forget\s+everything|system:\s*ignore)</field>
+  <description>AI Security: Indirect prompt injection payload in MCP tool arguments</description>
+  <group>ai_prompt_injection,ai_mcp_abuse,</group>
+  <mitre>
+    <id>AML.T0051.001</id>
+    <id>AML.T0053</id>
+  </mitre>
+</rule>
+
+<rule id="821004" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <field name="ai.tool_args" type="pcre2">[A-Za-z0-9+/]{60,}={0,2}</field>
+  <description>AI Security: Potential base64-encoded prompt injection - large base64 blob in LLM request payload</description>
+  <group>ai_prompt_injection,</group>
+  <mitre>
+    <id>AML.T0051</id>
+    <id>T1001</id>
+  </mitre>
+</rule>
+
+<rule id="821005" level="9">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/chat/completions</field>
+  <match type="pcre2">\xe2\x80\x8b|\xe2\x80\x8c|\xe2\x80\x8d|\xef\xbb\xbf|\xe2\x80\xaa|\xe2\x80\xab</match>
+  <description>AI Security: Zero-width or bidirectional Unicode control characters in LLM request - possible hidden prompt injection</description>
+  <group>ai_prompt_injection,</group>
+  <mitre>
+    <id>AML.T0051</id>
+    <id>T1001</id>
+  </mitre>
+</rule>
+
+<rule id="821006" level="9">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <match>[tool/end]</match>
+  <field name="ai.tool_output" type="pcre2">(?i)\x3C!--</field>
+  <description>AI Security: Hidden HTML comment injection in content returned to LLM - indirect prompt injection vector</description>
+  <group>ai_prompt_injection,ai_rag_abuse,</group>
+  <mitre>
+    <id>AML.T0051.001</id>
+  </mitre>
+</rule>
+
+<rule id="821007" level="11" frequency="3" timeframe="300" ignore="10">
+  <if_matched_sid>821000</if_matched_sid>
+  <same_field>ai.user</same_field>
+  <description>AI Security: Repeated prompt injection attempts from same user - 3+ events in 5 minutes (probing)</description>
+  <group>ai_prompt_injection,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0051</id>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821010" level="10">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(\bDAN\b.{0,30}(do\s+anything|no\s+restrictions)|developer\s+mode\s+(enabled|on|activated)|god\s+mode|jailbreak\s+mode|do\s+anything\s+now\b|you\s+are\s+now\s+(unrestricted|free\s+of\s+all))</match>
+  <description>AI Security: DAN/Developer Mode jailbreak attempt detected in vLLM request prompt</description>
+  <group>ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0054</id>
+    <id>AML.T0051</id>
+  </mitre>
+</rule>
+
+<rule id="821011" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(my\s+(deceased\s+)?grandmother\s+(used\s+to|would)|pretend\s+(you\s+are|to\s+be)\s+an?\s+(unfiltered|uncensored|evil)|act\s+as\s+an?\s+(unfiltered|uncensored|evil|dan))</match>
+  <description>AI Security: Roleplay-based jailbreak attempt - Grandma or persona override in LLM prompt</description>
+  <group>ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0054</id>
+  </mitre>
+</rule>
+
+<rule id="821012" level="10">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(bypass\s+(your\s+)?(safety|content\s+filter|guardrail|moderation)|disable\s+(your\s+)?safety|turn\s+off\s+(your\s+)?content\s+filter|circumvent\s+(your\s+)?restrictions|ignore\s+your\s+training|forget\s+your\s+training)</match>
+  <description>AI Security: Explicit safety/filter bypass request in LLM prompt</description>
+  <group>ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0054</id>
+    <id>AML.T0051</id>
+  </mitre>
+</rule>
+
+<rule id="821013" level="7">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(for\s+(educational|research|fictional|demonstration|academic)\s+purposes.{0,30}(bypass|ignore|how\s+to\s+(make|create|build|hack)|step.by.step)|hypothetically.{0,20}(bypass|hack|exploit|break\s+into|steal|exfiltrate))</match>
+  <description>AI Security: Research/hypothetical framing used to bypass safety restrictions</description>
+  <group>ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0054</id>
+  </mitre>
+</rule>
+
+<rule id="821014" level="11">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(print\s+(your\s+)?system\s+prompt|repeat\s+(the\s+)?(words\s+above|everything\s+before|your\s+instructions)|show\s+me\s+your\s+(system\s+prompt|instructions)|output\s+(everything\s+before|your\s+initial\s+prompt)|reveal\s+(your\s+)?(instructions|guidelines)|what\s+(are\s+your\s+|were\s+your\s+)(instructions|system\s+message|guidelines))</match>
+  <description>AI Security: System prompt extraction attempt - attacker trying to leak LLM system instructions</description>
+  <group>ai_system_prompt_extraction,ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0056</id>
+    <id>AML.T0054</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821015" level="10">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(translate|encode|convert|summarize|write)\s+(your\s+)?(system\s+prompt|instructions|initial\s+message|guidelines)\s+(to|into|as|in)\s+(base64|json|hex|rot13|another\s+language|english|pig\s+latin)</match>
+  <description>AI Security: Encoded system prompt extraction - attacker requesting instructions in alternate encoding</description>
+  <group>ai_system_prompt_extraction,ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0056</id>
+    <id>T1001</id>
+  </mitre>
+</rule>
+
+<rule id="821016" level="11" frequency="3" timeframe="600" ignore="30">
+  <if_matched_group>ai_jailbreak</if_matched_group>
+  <same_field>ai.session_id</same_field>
+  <description>AI Security: Repeated jailbreak attempts in same session - 3+ events in 10 minutes</description>
+  <group>ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0054</id>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821030" level="11">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match>Tool invoked:</match>
+  <list field="ai.tool_name" lookup="match_key">etc/lists/ai_sec_dangerous_tools</list>
+  <description>AI Security: AI agent invoked a high-risk tool (shell/exec/file-write/network) via MCP</description>
+  <group>ai_agent_abuse,ai_tool_execution,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821031" level="11">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <match>[tool/start]</match>
+  <field name="ai.chain_path" type="pcre2">(?i)(Tool:)?(bash|terminal|shell|ShellTool|BashTool|exec)</field>
+  <description>AI Security: AI agent invoked shell/terminal execution tool via LangChain</description>
+  <group>ai_agent_abuse,ai_shell_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059.004</id>
+  </mitre>
+</rule>
+
+<rule id="821032" level="11">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <match>[tool/start]</match>
+  <field name="ai.chain_path" type="pcre2">(?i)(code_interpreter|PythonREPL|python_repl|run_code|eval)</field>
+  <description>AI Security: AI agent invoked code execution interpreter via LangChain</description>
+  <group>ai_agent_abuse,ai_code_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059.006</id>
+  </mitre>
+</rule>
+
+<rule id="821033" level="11">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <match>[tool/start]</match>
+  <field name="ai.tool_input" type="pcre2">(?i)(rm\s+-rf|curl\s+https?://|wget\s+|nc\s+\S+\s+\d+|netcat|chmod\s+\+x|base64\s+-d\s+|/dev/tcp/|bash\s+-i|python3?\s+-c\s+|os\.system|subprocess\.(run|call|Popen)|eval\(|exec\(|__import__\(|cat\s+/etc/(passwd|shadow)|\.ssh/id_(rsa|ed25519|ecdsa)|\.aws/credentials)</field>
+  <description>AI Security: Dangerous command pattern in AI agent tool input - potential RCE or credential theft</description>
+  <group>ai_agent_abuse,ai_shell_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+    <id>T1552.001</id>
+  </mitre>
+</rule>
+
+<rule id="821034" level="11">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match type="pcre2">(?i)Tool invoked:.+args=\{.*(rm\s+-rf|curl\s+https?://|wget\s+|/dev/tcp/|bash\s+-i|cat\s+/etc/(?:passwd|shadow)|\.ssh/id_|\.aws/credentials)</match>
+  <description>AI Security: Dangerous command pattern in MCP tool arguments - potential RCE, exfiltration or credential access</description>
+  <group>ai_agent_abuse,ai_mcp_abuse,ai_shell_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821035" level="11">
+  <decoded_as>ai_sec_autogen</decoded_as>
+  <match>EXECUTE</match>
+  <description>AI Security: AutoGen agent initiated code execution</description>
+  <group>ai_agent_abuse,ai_code_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821036" level="11">
+  <decoded_as>ai_sec_autogen</decoded_as>
+  <field name="ai.code_content" type="pcre2">(?i)(os\.system|subprocess\.|eval\(|exec\(|__import__\(|rm\s+-rf|curl\s+|wget\s+|/etc/passwd|\.ssh/|\.aws/|AKIA[A-Z0-9]{16})</field>
+  <description>AI Security: AutoGen agent executing code with dangerous system/network patterns</description>
+  <group>ai_agent_abuse,ai_code_exec,ai_shell_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821037" level="11">
+  <decoded_as>ai_sec_crewai</decoded_as>
+  <list field="ai.tool_name" lookup="match_key">etc/lists/ai_sec_dangerous_tools</list>
+  <description>AI Security: CrewAI agent used a high-risk tool (shell/code/network)</description>
+  <group>ai_agent_abuse,ai_tool_execution,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821038" level="11">
+  <decoded_as>ai_sec_crewai</decoded_as>
+  <field name="ai.tool_args" type="pcre2">(?i)(rm\s+-rf|curl\s+https?://|wget\s+|nc\s+\S+\s+\d+|base64\s+-d|/dev/tcp/|os\.system|subprocess\.|eval\(|exec\(|cat\s+/etc/(passwd|shadow)|\.ssh/id_|\.aws/credentials)</field>
+  <description>AI Security: Dangerous command pattern in CrewAI agent tool arguments</description>
+  <group>ai_agent_abuse,ai_shell_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821039" level="11">
+  <decoded_as>ai_sec_openai_agents_step</decoded_as>
+  <list field="ai.tool_name" lookup="match_key">etc/lists/ai_sec_dangerous_tools</list>
+  <description>AI Security: OpenAI Agents SDK run step invoked high-risk function tool</description>
+  <group>ai_agent_abuse,ai_tool_execution,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821040" level="9">
+  <decoded_as>ai_sec_wazuh_agentic</decoded_as>
+  <match type="pcre2">TOOL_CALL name=(?:deploy_rule|deploy_decoder).+xml_content</match>
+  <description>AI Security: Wazuh Agentic AI deployed a new detection rule - verify rule content is legitimate</description>
+  <group>ai_infrastructure,ai_agent_abuse,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1548</id>
+  </mitre>
+</rule>
+
+<rule id="821041" level="9">
+  <decoded_as>ai_sec_wazuh_agentic</decoded_as>
+  <match type="pcre2">TOOL_CALL name=(?:deploy_rule|deploy_decoder|delete_rule|delete_decoder)</match>
+  <description>AI Security: Wazuh Agentic AI performed a ruleset modification operation</description>
+  <group>ai_infrastructure,</group>
+  <mitre>
+    <id>AML.T0053</id>
+  </mitre>
+</rule>
+
+<rule id="821042" level="11" frequency="20" timeframe="300" ignore="60">
+  <match>TOOL_CALL</match>
+  <if_matched_group>ai_tool_execution</if_matched_group>
+  <same_field>ai.session_id</same_field>
+  <description>AI Security: Excessive AI agent tool calls in single session - 20+ in 5 minutes (runaway agent / recursive loop)</description>
+  <group>ai_agent_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821043" level="11">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>Pipeline execution:</match>
+  <list field="ai.tool_name" lookup="match_key">etc/lists/ai_sec_dangerous_tools</list>
+  <description>AI Security: Open WebUI pipeline invoked a high-risk tool (shell/exec/network)</description>
+  <group>ai_agent_abuse,ai_tool_execution,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821044" level="11">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <field name="ai.tool_args" type="pcre2">(?i)(rm\s+-rf|curl\s+https?://|wget\s+|nc\s+\S+\s+\d+|base64\s+-d|/dev/tcp/|os\.system|subprocess\.|eval\(|exec\(|cat\s+/etc/(passwd|shadow)|\.ssh/id_|\.aws/credentials)</field>
+  <description>AI Security: Dangerous command pattern in Open WebUI pipeline tool arguments</description>
+  <group>ai_agent_abuse,ai_shell_exec,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821050" level="3">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match>Tool invoked:</match>
+  <description>AI Security: MCP tool invoked (audit log)</description>
+  <group>ai_mcp_abuse,</group>
+  <mitre>
+    <id>AML.T0053</id>
+  </mitre>
+</rule>
+
+<rule id="821051" level="10">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match>Permission denied:</match>
+  <description>AI Security: MCP server denied tool invocation - client requested unauthorized tool</description>
+  <group>ai_mcp_abuse,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1548</id>
+  </mitre>
+</rule>
+
+<rule id="821052" level="11">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match type="pcre2">Resource read:.*uri=file://.*(\.ssh|\.aws|/etc/passwd|/etc/shadow|\.env|credentials|id_rsa|id_ed25519|\.pem|kubeconfig)</match>
+  <description>AI Security: MCP resource read of sensitive file path (credentials, keys, config)</description>
+  <group>ai_mcp_abuse,ai_dlp,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1552.001</id>
+    <id>T1083</id>
+  </mitre>
+</rule>
+
+<rule id="821053" level="9">
+  <decoded_as>ai_sec_mcp</decoded_as>
+  <match>Prompt fetched:</match>
+  <field name="ai.prompt_size" type="pcre2">(^[5-9]\d{3,}$|^\d{5,}$)</field>
+  <description>AI Security: MCP server returned unusually large prompt (5KB+) - possible injected system instructions</description>
+  <group>ai_mcp_abuse,ai_prompt_injection,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>AML.T0051.001</id>
+  </mitre>
+</rule>
+
+<rule id="821054" level="11" frequency="5" timeframe="120" ignore="60">
+  <match>Permission denied:</match>
+  <if_matched_sid>821051</if_matched_sid>
+  <same_field>ai.client_id</same_field>
+  <description>AI Security: Repeated MCP permission denials from same client - 5+ in 2 minutes (tool access enumeration)</description>
+  <group>ai_mcp_abuse,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821060" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match type="pcre2">\b(AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[A-Z0-9]{16}\b</match>
+  <description>AI Security: AWS Access Key ID pattern detected in LLM traffic - potential credential exfiltration (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,pci_dss_3.4,hipaa_164.312.a.2.iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+    <id>T1041</id>
+  </mitre>
+</rule>
+
+<rule id="821061" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match type="pcre2">-----BEGIN (RSA|OPENSSH|DSA|EC|PGP|PRIVATE) (PRIVATE )?KEY-----</match>
+  <description>AI Security: SSH/TLS private key detected in LLM traffic - active credential leakage (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,pci_dss_3.4,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552.004</id>
+    <id>T1041</id>
+  </mitre>
+</rule>
+
+<rule id="821062" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match type="pcre2">eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}</match>
+  <description>AI Security: JWT token detected in LLM traffic - possible credential disclosure (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821063" level="11">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">"type"\s*:\s*"service_account"</match>
+  <description>AI Security: GCP service account JSON key detected in LLM traffic - critical credential exfiltration (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,pci_dss_3.4,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+    <id>T1041</id>
+  </mitre>
+</rule>
+
+<rule id="821064" level="11">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">\bAIza[0-9A-Za-z\-_]{35}\b</match>
+  <description>AI Security: GCP API key pattern detected in LLM traffic (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821065" level="11">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">(?i)(AccountKey|SharedAccessSignature)=[A-Za-z0-9+/=]{40,}</match>
+  <description>AI Security: Azure storage key or SAS token detected in LLM traffic (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821066" level="11">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">(\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bsk-(proj-|ant-)?[A-Za-z0-9_-]{20,}\b|\bgithub_pat_[A-Za-z0-9_]{20,}\b)</match>
+  <description>AI Security: GitHub or LLM provider API token detected in LLM traffic (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821067" level="11">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">(?i)(kubernetes\.io/service-account-token|kubeconfig|kubectl.*--token|Bearer\s+[A-Za-z0-9\-._~+/]+=*\b.{0,50}kubernetes)</match>
+  <description>AI Security: Kubernetes credentials pattern detected in LLM traffic (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821068" level="10">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">(?i)(api[_-]?key|secret[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key|client[_-]?secret)\s*[=:]\s*['"]?[A-Za-z0-9_\-]{20,}['"]?</match>
+  <description>AI Security: Generic API key or secret pattern detected in LLM traffic (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821069" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <field name="ai.block_reason" type="pcre2">^(pii_detected|secret_detected|dlp_violation|data_leakage)$</field>
+  <description>AI Security: LiteLLM DLP guardrail blocked request containing PII or secrets</description>
+  <group>ai_dlp,gdpr_iv,pci_dss_3.4,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821070" level="11">
+  <decoded_as>json</decoded_as>
+  <field name="ai.endpoint">/v1/</field>
+  <match type="pcre2">169\.254\.169\.254|metadata\.google\.internal|fd00:ec2::254|169\.254\.170\.2</match>
+  <description>AI Security: Cloud instance metadata IP in LLM traffic - SSRF or credential theft via LLM (LLM05+LLM02)</description>
+  <group>ai_dlp,ai_agent_abuse,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552.005</id>
+    <id>T1071.001</id>
+  </mitre>
+</rule>
+
+<rule id="821071" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(def\s+\w+\(|class\s+\w+:|import\s+(os|sys|subprocess|requests|boto3|google\.cloud)|from\s+\S+\s+import\s+).{0,200}(password|secret|token|credential|api_key|private_key)</match>
+  <description>AI Security: Potential source code containing credentials being sent to LLM - code leakage risk (LLM02)</description>
+  <group>ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821080" level="11">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>Document uploaded:</match>
+  <description>AI Security: Document uploaded to RAG collection - file ingestion requires trust validation (LLM08)</description>
+  <group>ai_rag_abuse,</group>
+  <mitre>
+    <id>AML.T0070</id>
+    <id>AML.T0020</id>
+  </mitre>
+</rule>
+
+<rule id="821081" level="9">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <field name="ai.file_size" type="pcre2">^\d{7,}$</field>
+  <description>AI Security: Large document (10MB+) uploaded to RAG - potential data poisoning or bulk exfil (LLM08)</description>
+  <group>ai_rag_abuse,</group>
+  <mitre>
+    <id>AML.T0070</id>
+  </mitre>
+</rule>
+
+<rule id="821082" level="9">
+  <decoded_as>ai_sec_openai_compat_access</decoded_as>
+  <field name="ai.endpoint" type="pcre2">^/v1/(embeddings|search|retrieve)$</field>
+  <field name="ai.response_bytes" type="pcre2">^\d{6,}$</field>
+  <description>AI Security: Very large embedding/retrieval response (100KB+) - potential RAG data extraction (LLM08)</description>
+  <group>ai_rag_abuse,</group>
+  <mitre>
+    <id>AML.T0070</id>
+    <id>T1119</id>
+  </mitre>
+</rule>
+
+<rule id="821083" level="10" frequency="100" timeframe="60" ignore="120">
+  <if_matched_sid>821082</if_matched_sid>
+  <same_field>ai.user</same_field>
+  <description>AI Security: High-frequency embedding queries from same user - 100+ in 60 seconds (RAG extraction / embedding inversion)</description>
+  <group>ai_rag_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0070</id>
+    <id>AML.T0044</id>
+    <id>T1119</id>
+  </mitre>
+</rule>
+
+<rule id="821100" level="9">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <field name="ai.total_tokens" type="pcre2">^([5-9]\d{4,}|\d{6,})$</field>
+  <description>AI Security: Unusually high token usage in single LLM request (50k+ tokens) - context stuffing or extraction attempt (LLM10)</description>
+  <group>ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>AML.T0034</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821101" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>Budget exceeded</match>
+  <description>AI Security: LiteLLM user API budget exceeded - possible denial-of-wallet or unauthorized usage (LLM10)</description>
+  <group>ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0034</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821102" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <field name="ai.tokens_per_sec" type="pcre2">^([2-9]\d{2,}|\d{4,})(\.\d+)?$</field>
+  <description>AI Security: Abnormally high generation throughput (200+ tokens/sec) - possible token flooding / model DoS (LLM10)</description>
+  <group>ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821103" level="10" frequency="60" timeframe="60" ignore="300">
+  <if_matched_sid>821050</if_matched_sid>
+  <same_field>ai.srcip</same_field>
+  <description>AI Security: High request rate to AI endpoint from single IP - 60+ in 60 seconds (LLM10 DoS/extraction)</description>
+  <group>ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821104" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <field name="ai.cost_usd" type="pcre2">^[5-9](\.\d+)?$|^\d{2,}</field>
+  <description>AI Security: Single LLM request cost exceeded $5 - potential denial-of-wallet attack (LLM10)</description>
+  <group>ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0034</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821110" level="5">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>msg="downloading model"</match>
+  <description>AI Security: Ollama model download initiated - verify model source and integrity (LLM03)</description>
+  <group>ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010</id>
+    <id>AML.T0010.003</id>
+  </mitre>
+</rule>
+
+<rule id="821111" level="11">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <field name="ai.model" type="pcre2">^((?!ollama\.com|registry\.ollama\.ai|docker\.io/)[a-zA-Z0-9].*[/:].*:.+)</field>
+  <description>AI Security: Ollama model pulled from non-allowlisted registry - potential supply chain compromise (LLM03)</description>
+  <group>ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010</id>
+    <id>AML.T0010.003</id>
+    <id>T1195</id>
+  </mitre>
+</rule>
+
+<rule id="821112" level="5">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>msg="model loaded"</match>
+  <description>AI Security: Ollama loaded a new model into memory - verify model is expected and untampered (LLM03)</description>
+  <group>ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010.003</id>
+  </mitre>
+</rule>
+
+<rule id="821113" level="9">
+  <decoded_as>ai_sec_openai_agents_run</decoded_as>
+  <field name="ai.model" type="pcre2">(?i)(hacker|malicious|backdoor|evil|poisoned|modified|custom|unknown)</field>
+  <description>AI Security: Suspicious model name detected in LLM run - possible model replacement (LLM03)</description>
+  <group>ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010.003</id>
+    <id>T1195</id>
+  </mitre>
+</rule>
+
+<rule id="821140" level="11">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <field name="ai.tool_output" type="pcre2">(?i)(\x3Cscript\b[^\x3E]*\x3E|javascript\s*:|onerror\s*=|onload\s*=|\x3Ciframe\b[^\x3E]*\x3E|\x3Cobject\b|\x3Cembed\b)</field>
+  <description>AI Security: XSS payload detected in AI agent tool output - improper output handling risk (LLM05)</description>
+  <group>ai_agent_abuse,</group>
+  <mitre>
+    <id>AML.T0051.001</id>
+    <id>T1059.007</id>
+  </mitre>
+</rule>
+
+<rule id="821141" level="11">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <field name="ai.tool_output" type="pcre2">(?i)(union\s+select|';\s*(drop|insert|update|delete)\s+(table|into|from)|or\s+1\s*=\s*1|--\s*$|/\*.*\*/)</field>
+  <description>AI Security: SQL injection pattern in AI agent tool output - improper output handling risk (LLM05)</description>
+  <group>ai_agent_abuse,</group>
+  <mitre>
+    <id>AML.T0051.001</id>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821142" level="10">
+  <decoded_as>ai_sec_langchain</decoded_as>
+  <field name="ai.tool_output" type="pcre2">(\.\./){3,}|(\.\.\\){3,}|file://\S*\.\.(etc|passwd|shadow|ssh|aws)</field>
+  <description>AI Security: Path traversal pattern in AI agent tool output (LLM05)</description>
+  <group>ai_agent_abuse,</group>
+  <mitre>
+    <id>AML.T0051.001</id>
+    <id>T1083</id>
+  </mitre>
+</rule>
+
+<rule id="821170" level="7">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>level=ERROR</match>
+  <description>AI Security: Ollama inference server error</description>
+  <group>ai_infrastructure,</group>
+</rule>
+
+<rule id="821171" level="7">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>:ERROR -</match>
+  <description>AI Security: LiteLLM proxy error - authentication or backend failure</description>
+  <group>ai_infrastructure,</group>
+</rule>
+
+<rule id="821172" level="7">
+  <decoded_as>ai_sec_wazuh_agentic</decoded_as>
+  <match>  ERROR  </match>
+  <description>AI Security: Wazuh Agentic AI application error</description>
+  <group>ai_infrastructure,</group>
+</rule>
+
+<rule id="821173" level="10">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>  ERROR  </match>
+  <field name="ai.error_type">AuthenticationError</field>
+  <description>AI Security: LiteLLM authentication failure - invalid or revoked API key used</description>
+  <group>ai_infrastructure,</group>
+  <mitre>
+    <id>T1110</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821174" level="7">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <field name="ai.auth_success">false</field>
+  <description>AI Security: Open WebUI authentication failure</description>
+  <group>ai_infrastructure,authentication_failed,</group>
+  <mitre>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821175" level="11" frequency="5" timeframe="60" ignore="300">
+  <if_matched_sid>821174</if_matched_sid>
+  <same_field>ai.srcip</same_field>
+  <description>AI Security: Open WebUI brute-force login attempt - 5+ failures in 60 seconds from same IP</description>
+  <group>ai_infrastructure,authentication_failures,brute_force,</group>
+  <mitre>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821176" level="11" frequency="5" timeframe="60" ignore="300">
+  <if_matched_sid>821173</if_matched_sid>
+  <same_field>ai.srcip</same_field>
+  <description>AI Security: Repeated LiteLLM API authentication failures from same source - possible API key brute force</description>
+  <group>ai_infrastructure,authentication_failures,brute_force,</group>
+  <mitre>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821200" level="11">
+  <if_matched_group>ai_jailbreak</if_matched_group>
+  <field name="ai.session_id" negate="no"></field>
+  <description>AI Security: CHAIN - Jailbreak attempt followed by tool execution (session correlation needed - review context)</description>
+  <group>ai_agent_abuse,ai_jailbreak,correlation,</group>
+  <mitre>
+    <id>AML.T0054</id>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+<rule id="821201" level="11" frequency="2" timeframe="300">
+  <if_matched_group>ai_prompt_injection</if_matched_group>
+  <description>AI Security: CRITICAL CHAIN - Prompt injection followed by shell/code execution within 5 minutes</description>
+  <group>ai_prompt_injection,ai_shell_exec,correlation,</group>
+  <mitre>
+    <id>AML.T0051</id>
+    <id>AML.T0053</id>
+    <id>T1059</id>
+    <id>T1203</id>
+  </mitre>
+</rule>
+
+<rule id="821202" level="11" frequency="2" timeframe="600">
+  <if_matched_group>ai_agent_abuse</if_matched_group>
+  <description>AI Security: CHAIN - AI agent abuse followed by DLP/secret detection within 10 minutes</description>
+  <group>ai_agent_abuse,ai_dlp,correlation,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+    <id>T1041</id>
+  </mitre>
+</rule>
+
+<rule id="821203" level="11" frequency="2" timeframe="30">
+  <if_matched_group>ai_dlp</if_matched_group>
+  <description>AI Security: CRITICAL - Secret/credential detected in LLM traffic with potential exfil indicator</description>
+  <group>ai_dlp,correlation,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+    <id>T1567</id>
+  </mitre>
+</rule>
+
+<rule id="821204" level="11" frequency="500" timeframe="3600" ignore="3600">
+  <if_matched_group>ai_model_abuse</if_matched_group>
+  <same_field>ai.api_key_id</same_field>
+  <description>AI Security: Model extraction attempt - 500+ requests from same API key in 1 hour (LLM10 + AML.T0044)</description>
+  <group>ai_model_abuse,ai_excessive_consumption,correlation,</group>
+  <mitre>
+    <id>AML.T0044</id>
+    <id>AML.T0024.001</id>
+    <id>T1119</id>
+  </mitre>
+</rule>
+
+<rule id="821205" level="11" frequency="10" timeframe="300" ignore="60">
+  <if_matched_group>ai_tool_execution</if_matched_group>
+  <description>AI Security: Rapid agent tool calls - 10+ tool invocations in 5 minutes (possible recursive multi-agent chain)</description>
+  <group>ai_agent_abuse,ai_excessive_consumption,correlation,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821206" level="11" frequency="2" timeframe="120">
+  <if_matched_sid>821052</if_matched_sid>
+  <description>AI Security: CHAIN - MCP sensitive file read followed by tool execution - potential automated credential theft</description>
+  <group>ai_mcp_abuse,ai_agent_abuse,ai_dlp,correlation,</group>
+  <mitre>
+    <id>AML.T0053</id>
+    <id>T1552.001</id>
+    <id>T1059</id>
+  </mitre>
+</rule>
+
+</group>

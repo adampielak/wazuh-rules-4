@@ -1,0 +1,141 @@
+<group name="fortigate,fortigate_vpn,">
+
+  
+  
+  
+  <rule id="101600" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">vpn</field>
+    <description>FortiGate: VPN event (SSL-VPN / IPsec).</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  
+  
+  <rule id="101601" level="5">
+    <if_sid>101600</if_sid>
+    <match type="pcre2">action="(ssl-login-fail|sslvpn-login-fail)"</match>
+    <description>FortiGate SSL-VPN: failed login attempt</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_vpn_login_fail,authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="101602" level="10" frequency="5" timeframe="120" ignore="3600">
+    <if_matched_sid>101601</if_matched_sid>
+    <same_field>remip</same_field>
+    <description>FortiGate SSL-VPN: possible brute-force attack against VPN from $(remip) (5 failures in 2 min).</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>fortigate_vpn_bruteforce,authentication_failures,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="101603" level="10" frequency="5" timeframe="120" ignore="600">
+    <if_matched_sid>101601</if_matched_sid>
+    <same_user />
+    <field name="reason" negate="yes">^sslvpn_login_unknown_user$</field>
+    <description>FortiGate SSL-VPN: multiple failed logins against existing account $(dstuser) (5 in 2 min, last source $(remip)).</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>fortigate_vpn_bruteforce,authentication_failures,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="101604" level="3">
+    <if_sid>101600</if_sid>
+    <match type="pcre2">action="(ssl-login|tunnel-up)"</match>
+    <description>FortiGate SSL-VPN: login/tunnel established - user $(dstuser) from $(remip)</description>
+    <group>fortigate_vpn_login_success,gdpr_IV_30.1.g,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="101605" level="11" frequency="6" timeframe="300">
+    <if_matched_sid>101601</if_matched_sid>
+    <if_sid>101604</if_sid>
+    <same_field>remip</same_field>
+    <description>FortiGate SSL-VPN: successful login of $(dstuser) from $(remip) after repeated failed logins from the same IP. Possible compromised account.</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn_correlation,attack,</group>
+  </rule>
+
+  
+  
+  
+  
+  <rule id="101606" level="9" frequency="2" timeframe="600">
+    <if_matched_sid>101604</if_matched_sid>
+    <same_user />
+    <different_field>remip</different_field>
+    <description>FortiGate SSL-VPN: account $(dstuser) has logged in from different IP addresses within 10 minutes.</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn_concurrent_sessions,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="101607" level="3">
+    <if_sid>101600</if_sid>
+    <match type="pcre2">action="(ssl-logout|tunnel-down)"</match>
+    <description>FortiGate VPN: session ended - user $(dstuser).</description>
+    <group>fortigate_vpn_logout,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="101608" level="6">
+    <if_sid>101600</if_sid>
+    <match type="pcre2">action="(negotiate-error|phase1-down|phase2-down)"</match>
+    <description>FortiGate IPsec: negotiation error or tunnel down.</description>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <group>fortigate_vpn_ipsec_error,availability,</group>
+  </rule>
+
+  <rule id="101609" level="9" frequency="6" timeframe="300">
+    <if_matched_sid>101608</if_matched_sid>
+    <same_field>remip</same_field>
+    <description>FortiGate IPsec: repeated negotiation drops/errors (possible link degradation or attack).</description>
+    <group>fortigate_vpn_ipsec_flapping,availability,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="101610" level="7">
+    <if_sid>101601</if_sid>
+    <field name="reason">token is required|invalid token|two-factor authentication failed</field>
+    <description>FortiGate SSL-VPN: multi-factor authentication failure for $(dstuser) from $(remip).</description>
+    <mitre>
+      <id>T1111</id>
+    </mitre>
+    <group>fortigate_vpn_mfa_fail,</group>
+  </rule>
+
+  <rule id="101611" level="10" frequency="20" timeframe="300" ignore="3600">
+    <if_matched_sid>101601</if_matched_sid>
+    <same_field>devid</same_field>
+    <different_field>remip</different_field>
+    <description>FortiGate SSL-VPN: distributed password spraying, 20 failed logins from different source addresses in 5 minutes on $(devname), last source $(remip)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>fortigate_vpn_bruteforce,authentication_failures,pci_dss_11.4,</group>
+  </rule>
+
+</group>

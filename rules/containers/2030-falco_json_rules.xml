@@ -1,0 +1,92 @@
+<group name="syslog,falco,">
+  <rule id="75000" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="output_fields.wazuh_integration">falco</field>
+    <field name="hostname" type="pcre2" negate="yes">^example-lab</field>
+    <description>Falco: run-time security logs.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75001" level="4">
+    <if_sid>75000</if_sid>
+    <field name="priority">Info</field>
+    <description>Falco: $(output) (priority Info)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75002" level="6">
+    <if_sid>75000</if_sid>
+    <field name="priority">Notice</field>
+    <description>Falco: $(output) (priority Notice)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75010" level="2">
+    <if_sid>75002</if_sid>
+    <field name="rule">^Run shell untrusted$</field>
+    <field name="hostname" type="pcre2">^example-web01$|^example-web02$|^example-web03$</field>
+    <field name="output_fields.proc.pexe">^/usr/sbin/apache2$</field>
+    <field name="output_fields.user.name">^www-data$</field>
+    <field name="output_fields.proc.cmdline">^sh -c -- head -n1 /etc/example-release$</field>
+    <description>Falco: known release file check by apache2 on $(hostname) - not alerted</description>
+    <group>falco_known_benign,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75011" level="8" frequency="500" timeframe="60" ignore="300">
+    <if_matched_sid>75010</if_matched_sid>
+    <same_field>hostname</same_field>
+    <description>Falco: release file check rate on $(hostname) far above baseline - possible web request flood or abuse</description>
+    <group>falco_event,falco_anomaly,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="630000" level="11">
+    <if_sid>75002</if_sid>
+    <field name="rule">^Run shell untrusted$|^Run shell in container$|^Spawned Shell$</field>
+    <field name="output_fields.proc.pname" type="pcre2">^(?:apache2|httpd|php-fpm|php-cgi)</field>
+    <field name="output_fields.proc.cmdline" negate="yes">^sh -c -- head -n1 /etc/example-release$</field>
+    <description>Falco: web server process spawned a shell on $(hostname) - possible web shell</description>
+    <group>falco_event,falco_shell,php2shell_exec,</group>
+    <mitre>
+      <id>T1059.004</id>
+      <id>T1505.003</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75003" level="8">
+    <if_sid>75000</if_sid>
+    <field name="priority">Warning</field>
+    <description>Falco: $(output) (priority Warning)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75004" level="10">
+    <if_sid>75000</if_sid>
+    <field name="priority">Error</field>
+    <description>Falco: $(output) (priority Error)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75005" level="12">
+    <if_sid>75000</if_sid>
+    <field name="priority">Critical</field>
+    <description>Falco: $(output) (priority Critical)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75006" level="14">
+    <if_sid>75000</if_sid>
+    <field name="priority">Alert</field>
+    <description>Falco: $(output) (priority Alert)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="75007" level="16">
+    <if_sid>75000</if_sid>
+    <field name="priority">Emergency</field>
+    <description>Falco: $(output) (priority Emergency)</description>
+    <options>no_full_log</options>
+  </rule>
+</group>

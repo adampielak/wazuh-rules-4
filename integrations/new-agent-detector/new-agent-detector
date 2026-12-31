@@ -1,0 +1,11 @@
+#!/bin/sh
+# Wodle entrypoint: export every var from the env file (a bare `. file` only
+# sets shell vars, not env vars, so the Python detector would fall back to its
+# CHANGE_ME default -> 401) then exec the detector.
+set -e
+ENV_FILE="/var/ossec/etc/new-agent-detector.env"
+set -a
+[ -r "$ENV_FILE" ] && . "$ENV_FILE"
+set +a
+DIR=$(dirname "$0")
+exec /var/ossec/framework/python/bin/python3 "$DIR/new_agent_detector.py" "$@"

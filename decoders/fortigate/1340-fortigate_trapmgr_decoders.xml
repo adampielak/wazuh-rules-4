@@ -1,0 +1,72 @@
+
+
+<decoder name="fortigate_hw_trapmgr">
+    <prematch>TRAPMGR[</prematch>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>(\S+) TRAPMGR</regex>
+    <order>srcip_extended</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>-(\d+) TRAPMGR</regex>
+    <order>stack_member</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex type="pcre2">(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?=-\d+ TRAPMGR)</regex>
+    <order>srcip</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex offset="after_parent">(\d+)</regex>
+    <order>process_id</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>(\w+ \d+ \d+:\d+:\d+) \S+ TRAPMGR</regex>
+    <order>device_timestamp</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>\) (\d+) %%</regex>
+    <order>event_code</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>Aggregate link (\d+) is (\w+)</regex>
+    <order>link_number, link_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>Link (\d+/\d+/\d+) is (\w+)</regex>
+    <order>link_port, link_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>Port (\d+/\d+/\d+) STP state is (\w+)</regex>
+    <order>stp_port, stp_state</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>Link on (\S+) is (\w+)</regex>
+    <order>interface, link_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_trapmgr_fields">
+    <parent>fortigate_hw_trapmgr</parent>
+    <regex>(\S+) is transitioned from the (\w+) state to the (\w+) state</regex>
+    <order>interface, old_state, new_state</order>
+</decoder>
+

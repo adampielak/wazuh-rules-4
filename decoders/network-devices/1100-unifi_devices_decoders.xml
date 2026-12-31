@@ -1,0 +1,87 @@
+
+
+<decoder name="unifi-ap">
+    <prematch type="pcre2">^[UB]\w+,\w+,v.+: |[0-9a-f]{12},U(?:AP|\d+)-\S+: (?!dropbear\[)</prematch>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2">^([UB]\w+),(\w+),v(\S+): </regex>
+   <order>ap.model,ap.mac,ap.fwver</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2">^([0-9a-f]{12}),(U(?:AP|\d+)-\S+)-(\d\S+): (\S+):?\[?</regex>
+   <order>ap.mac,ap.model,ap.fwver</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2"> EVENT_STA_IP \w+: (\S+) \/ (.+)$</regex>
+   <order>station.mac,station.ip</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2">(\w+)(?:\[\d+\])?: (\w+): STA (\S+) ?\S+ \S+: (.+)</regex>
+   <order>program_name,iface,station.mac,status</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2">: (\w+)\[\w+\]: \S+ \S+ (\w{4}): (\S+)</regex>
+   <order>program_name,iface,station.mac</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2">: (\w+): \S+ \S+ (\S+)$</regex>
+   <order>program_name,station.mac</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2">"mac":"(\w+:\w+:\w+:\w+:\w+:\w+)",</regex>
+   <order>station.mac</order>
+</decoder>
+
+<decoder name="unifi-ap">
+   <parent>unifi-ap</parent>
+   <regex type="pcre2"> mac (\S+) </regex>
+   <order>station.mac</order>
+</decoder>
+
+<decoder name="unifi-switch">
+   <prematch type="pcre2">^[0-9a-f]{12},US\w?-</prematch>
+</decoder>
+
+<decoder name="unifi-switch">
+   <parent>unifi-switch</parent>
+   <regex type="pcre2">^([0-9a-f]{12}),(USW?\S+)-(\d\S+): (\w+)?: (\w+):?\[?</regex>
+   <order>switch.mac,switch.model,switch.fwver,switch.program,switch.program_type</order>
+</decoder>
+
+<decoder name="unifi-switch">
+   <parent>unifi-switch</parent>
+   <regex type="pcre2" offset="after_regex">Port \((\d+)\) inst\(\d+\) role changing from (\w+) to (\w+)$</regex>
+   <order>port_id,from_state,to_state</order>
+</decoder>
+
+<decoder name="unifi-switch">
+   <parent>unifi-switch</parent>
+   <regex type="pcre2" offset="after_regex">Link Down: 0/(\d+)$</regex>
+   <order>port_id</order>
+</decoder>
+
+<decoder name="unifi-switch">
+   <parent>unifi-switch</parent>
+   <regex type="pcre2" offset="after_regex">Link Up: 0/(\d+)$</regex>
+   <order>port_id</order>
+</decoder>
+
+<decoder name="unifi-switch">
+   <program_name>^syslog$|^switch$|^dropbear$</program_name>
+   <regex type="pcre2">^(\.*):</regex>
+   <order>switch.program</order>
+</decoder>

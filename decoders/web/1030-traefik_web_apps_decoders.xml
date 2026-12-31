@@ -1,0 +1,11 @@
+<decoder name="traefik-json-access">
+  <type>web-log</type>
+  <prematch type="pcre2">^traefik: \{"log":"\d+\.\d+\.\d+\.\d+ \S+ \S+ \[[^\]]+\] \\"[A-Z]+ \S+ HTTP/[\d.]+\\" \d+ </prematch>
+</decoder>
+
+<decoder name="traefik-json-access-fields">
+  <type>web-log</type>
+  <parent>traefik-json-access</parent>
+  <regex type="pcre2">^traefik: \{"log":"(\d+\.\d+\.\d+\.\d+) \S+ \S+ \[([^\]]+)\] \\"([A-Z]+) (\S+) HTTP/[\d.]+\\" (\d+) </regex>
+  <order>srcip, date_time, protocol, url, id</order>
+</decoder>

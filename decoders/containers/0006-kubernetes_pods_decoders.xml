@@ -1,0 +1,21 @@
+<decoder name="k8s-container-log">
+  <prematch type="pcre2"> (stdout|stderr) [FP] </prematch>
+</decoder>
+
+<decoder name="k8s-container-log">
+  <parent>k8s-container-log</parent>
+  <regex type="pcre2">(INFO|WARN|WARNING|ERROR|DEBUG|FATAL|LEVEL\(-\d+\))</regex>
+  <order>log_level</order>
+</decoder>
+
+<decoder name="k8s-container-log">
+  <parent>k8s-container-log</parent>
+  <regex type="pcre2"> (I|W|E|F)\d{4} </regex>
+  <order>log_level</order>
+</decoder>
+
+<decoder name="k8s-container-log">
+  <parent>k8s-container-log</parent>
+  <regex type="pcre2">\{"level":"(debug|info|warn|warning|error|fatal)"</regex>
+  <order>log_level</order>
+</decoder>

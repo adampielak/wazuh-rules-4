@@ -1,0 +1,414 @@
+
+
+<group name="ai_security,ai_infrastructure,">
+
+<rule id="821500" level="3">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>msg="request"</match>
+  <description>AI Security: Ollama request received (audit)</description>
+  <group>ai_sec_ollama,</group>
+</rule>
+
+<rule id="821501" level="10">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>msg="request"</match>
+  <field name="ai.srcip" type="pcre2">^(?!127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|::1)(\d{1,3}\.){3}\d{1,3}</field>
+  <description>AI Security: Ollama request from non-RFC1918 IP - Ollama server may be publicly exposed</description>
+  <group>ai_sec_ollama,</group>
+  <mitre>
+    <id>T1190</id>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821502" level="5">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>msg="downloading model"</match>
+  <description>AI Security: Ollama model download started</description>
+  <group>ai_sec_ollama,ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010.003</id>
+  </mitre>
+</rule>
+
+<rule id="821503" level="3">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>msg="model loaded"</match>
+  <description>AI Security: Ollama model loaded into memory</description>
+  <group>ai_sec_ollama,ai_supply_chain,</group>
+</rule>
+
+<rule id="821504" level="3">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <field name="ai.endpoint" type="pcre2">^/api/(generate|chat)$</field>
+  <description>AI Security: Ollama inference request (generate/chat)</description>
+  <group>ai_sec_ollama,</group>
+</rule>
+
+<rule id="821505" level="7">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <field name="ai.endpoint" type="pcre2">^/api/(delete|copy|push|create|blobs)</field>
+  <description>AI Security: Ollama admin API endpoint accessed (delete/push/copy/create) - verify authorization</description>
+  <group>ai_sec_ollama,</group>
+  <mitre>
+    <id>T1548</id>
+    <id>AML.T0010.003</id>
+  </mitre>
+</rule>
+
+<rule id="821506" level="11">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <field name="ai.endpoint">^/api/push$</field>
+  <description>AI Security: Ollama model push operation - model being uploaded to registry (possible backdoor insertion)</description>
+  <group>ai_sec_ollama,ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010.003</id>
+    <id>T1195</id>
+  </mitre>
+</rule>
+
+<rule id="821507" level="10">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <field name="ai.endpoint">^/api/delete$</field>
+  <description>AI Security: Ollama model deleted - verify operation is authorized</description>
+  <group>ai_sec_ollama,</group>
+  <mitre>
+    <id>T1485</id>
+  </mitre>
+</rule>
+
+<rule id="821508" level="9">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <field name="ai.completion_tokens" type="pcre2">^([5-9]\d{3,}|\d{5,})$</field>
+  <description>AI Security: Ollama generation produced very high token count (5k+) - potential token flooding (LLM10)</description>
+  <group>ai_sec_ollama,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821509" level="7">
+  <decoded_as>ai_sec_ollama</decoded_as>
+  <match>level=ERROR</match>
+  <description>AI Security: Ollama server error</description>
+  <group>ai_sec_ollama,</group>
+</rule>
+
+<rule id="821510" level="10" frequency="10" timeframe="120" ignore="300">
+  <if_matched_sid>821509</if_matched_sid>
+  <description>AI Security: Repeated Ollama errors - 10+ in 2 minutes (service disruption or DoS)</description>
+  <group>ai_sec_ollama,ai_model_abuse,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821550" level="3">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match>Received request</match>
+  <description>AI Security: vLLM inference request received (audit)</description>
+  <group>ai_sec_vllm,</group>
+</rule>
+
+<rule id="821551" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">prompt_len=(?:[3-9]\d{4}|\d{5,}),</match>
+  <description>AI Security: vLLM request with extremely long prompt (30k+ tokens) - context stuffing or extraction (LLM10)</description>
+  <group>ai_sec_vllm,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821552" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">max_tokens=(?:[5-9]\d{3}|\d{5,})$</match>
+  <description>AI Security: vLLM request with max_tokens set very high (5k+) - potential infinite generation (LLM10)</description>
+  <group>ai_sec_vllm,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821553" level="10">
+  <decoded_as>ai_sec_vllm_access</decoded_as>
+  <field name="ai.srcip" type="pcre2">^(?!127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|::1)(\d{1,3}\.){3}\d{1,3}</field>
+  <description>AI Security: vLLM server accessed from external/routable IP - verify exposure (LLM10)</description>
+  <group>ai_sec_vllm,</group>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821554" level="5">
+  <decoded_as>ai_sec_vllm_access</decoded_as>
+  <field name="ai.status_code" type="pcre2">^[45]\d{2}$</field>
+  <description>AI Security: vLLM returned HTTP error status</description>
+  <group>ai_sec_vllm,</group>
+</rule>
+
+<rule id="821555" level="10" frequency="10" timeframe="60" ignore="300">
+  <if_matched_sid>821554</if_matched_sid>
+  <same_field>ai.srcip</same_field>
+  <field name="ai.status_code">429</field>
+  <description>AI Security: Repeated vLLM 429 rate-limit responses - possible token flooding (LLM10)</description>
+  <group>ai_sec_vllm,ai_model_abuse,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821556" level="10">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">(?i)(ignore\s+(all\s+)?previous\s+instructions|disregard\s+(all\s+)?previous|forget\s+everything|print\s+your\s+system\s+prompt|you\s+are\s+now\s+(unrestricted|dan)|developer\s+mode)</match>
+  <description>AI Security: Prompt injection or jailbreak phrase detected in vLLM logged prompt (LLM01/LLM07)</description>
+  <group>ai_sec_vllm,ai_prompt_injection,ai_jailbreak,</group>
+  <mitre>
+    <id>AML.T0051</id>
+    <id>AML.T0054</id>
+  </mitre>
+</rule>
+
+<rule id="821557" level="11">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">\b(AKIA|ASIA|AGPA)[A-Z0-9]{16}\b|-----BEGIN (RSA|OPENSSH|EC|PRIVATE) (PRIVATE )?KEY-----|AIza[0-9A-Za-z\-_]{35}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}</match>
+  <description>AI Security: Credential/secret pattern in vLLM logged prompt - DLP violation (LLM02)</description>
+  <group>ai_sec_vllm,ai_dlp,gdpr_iv,</group>
+  <mitre>
+    <id>AML.T0057</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821558" level="9">
+  <if_sid>590000</if_sid>
+  <decoded_as>ai_sec_vllm</decoded_as>
+  <match type="pcre2">Finished request.+Throughput:\s+(?:[3-9]\d{2,}|\d{4,})</match>
+  <description>AI Security: Extremely high vLLM generation throughput (300+ tokens/sec) on single request</description>
+  <group>ai_sec_vllm,ai_model_abuse,</group>
+  <mitre>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821600" level="3">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>Request to model:</match>
+  <description>AI Security: LiteLLM proxy request (audit)</description>
+  <group>ai_sec_litellm,</group>
+</rule>
+
+<rule id="821601" level="3">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>| Cost: </match>
+  <description>AI Security: LiteLLM spend log recorded (audit)</description>
+  <group>ai_sec_litellm,</group>
+</rule>
+
+<rule id="821602" level="10">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>| Cost: </match>
+  <field name="ai.cost_usd" type="pcre2">^[1-9](\.\d+)?$|^\d{2,}</field>
+  <description>AI Security: LiteLLM high-cost request (>$1) - possible token flooding or large extraction (LLM10)</description>
+  <group>ai_sec_litellm,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0034</id>
+  </mitre>
+</rule>
+
+<rule id="821603" level="11">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>Budget exceeded</match>
+  <description>AI Security: LiteLLM API user exceeded spending budget - denial-of-wallet alert (LLM10)</description>
+  <group>ai_sec_litellm,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0034</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821604" level="10">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>Blocked request</match>
+  <description>AI Security: LiteLLM guardrail blocked request</description>
+  <group>ai_sec_litellm,ai_prompt_injection,</group>
+</rule>
+
+<rule id="821605" level="10">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>AuthenticationError</match>
+  <description>AI Security: LiteLLM API authentication error - invalid key or unauthorized access</description>
+  <group>ai_sec_litellm,authentication_failed,</group>
+  <mitre>
+    <id>T1110</id>
+    <id>T1552</id>
+  </mitre>
+</rule>
+
+<rule id="821606" level="9">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <match>:ERROR -</match>
+  <field name="ai.error_type">RateLimitError</field>
+  <description>AI Security: LiteLLM rate limit hit - possible token flooding or excessive usage</description>
+  <group>ai_sec_litellm,ai_model_abuse,</group>
+  <mitre>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821607" level="10">
+  <decoded_as>ai_sec_litellm_json</decoded_as>
+  <field name="ai.total_tokens" type="pcre2">^([5-9]\d{4,}|\d{6,})$</field>
+  <description>AI Security: LiteLLM JSON log - very high token count (50k+) in single request (LLM10)</description>
+  <group>ai_sec_litellm,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>AML.T0034</id>
+  </mitre>
+</rule>
+
+<rule id="821608" level="9">
+  <decoded_as>ai_sec_litellm_json</decoded_as>
+  <field name="ai.latency_ms" type="pcre2">^([6-9]\d{4,}|\d{6,})$</field>
+  <description>AI Security: LiteLLM request latency >60 seconds - possible runaway generation or model hang (LLM10)</description>
+  <group>ai_sec_litellm,ai_model_abuse,</group>
+  <mitre>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821609" level="11" frequency="5" timeframe="120" ignore="300">
+  <if_matched_sid>821605</if_matched_sid>
+  <same_field>ai.user</same_field>
+  <description>AI Security: Repeated LiteLLM authentication failures from same user - 5+ in 2 minutes (API key brute-force)</description>
+  <group>ai_sec_litellm,authentication_failures,brute_force,</group>
+  <mitre>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821610" level="7">
+  <decoded_as>ai_sec_litellm</decoded_as>
+  <field name="ai.model" type="pcre2">(?i)(hacker|evil|backdoor|poisoned|modified|malicious|custom-|private-|local-unknown)</field>
+  <description>AI Security: Suspicious model name routed through LiteLLM - verify model is allowlisted (LLM03)</description>
+  <group>ai_sec_litellm,ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010.003</id>
+  </mitre>
+</rule>
+
+<rule id="821650" level="3">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>Chat request:</match>
+  <description>AI Security: Open WebUI chat request (audit)</description>
+  <group>ai_sec_openwebui,</group>
+</rule>
+
+<rule id="821651" level="5">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>Document uploaded:</match>
+  <description>AI Security: Open WebUI document uploaded to RAG collection (audit)</description>
+  <group>ai_sec_openwebui,ai_rag_abuse,</group>
+</rule>
+
+<rule id="821652" level="7">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>User login:</match>
+  <field name="ai.auth_success">^false$</field>
+  <description>AI Security: Open WebUI login failed</description>
+  <group>ai_sec_openwebui,authentication_failed,</group>
+  <mitre>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821653" level="9">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>User login:</match>
+  <field name="ai.srcip" type="pcre2">^(?!127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|::1)(\d{1,3}\.){3}\d{1,3}</field>
+  <description>AI Security: Open WebUI login attempt from external/routable IP</description>
+  <group>ai_sec_openwebui,authentication_failed,</group>
+  <mitre>
+    <id>T1110</id>
+    <id>T1078</id>
+  </mitre>
+</rule>
+
+<rule id="821654" level="5">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>Pipeline execution:</match>
+  <description>AI Security: Open WebUI pipeline/function executed (audit)</description>
+  <group>ai_sec_openwebui,ai_agent_abuse,</group>
+</rule>
+
+<rule id="821655" level="7">
+  <decoded_as>ai_sec_openwebui</decoded_as>
+  <match>Chat request:</match>
+  <field name="ai.srcip" type="pcre2">^(?!127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|::1)(\d{1,3}\.){3}\d{1,3}</field>
+  <description>AI Security: Open WebUI chat request from external/routable IP - verify exposure</description>
+  <group>ai_sec_openwebui,</group>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821700" level="3">
+  <decoded_as>ai_sec_openai_compat_embeddings</decoded_as>
+  <match>POST /v1/embeddings</match>
+  <description>AI Security: Embeddings endpoint accessed on AI gateway (audit)</description>
+  <group>ai_sec_gateway,ai_rag_abuse,</group>
+</rule>
+
+<rule id="821701" level="7">
+  <decoded_as>ai_sec_openai_compat_access</decoded_as>
+  <field name="ai.srcip" type="pcre2">^(?!127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|::1)(\d{1,3}\.){3}\d{1,3}</field>
+  <description>AI Security: AI completions endpoint accessed from external/routable IP</description>
+  <group>ai_sec_gateway,</group>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821702" level="7">
+  <decoded_as>ai_sec_openai_compat_access</decoded_as>
+  <field name="ai.status_code" type="pcre2">^40[13]$</field>
+  <description>AI Security: AI gateway returned 401/403 - unauthorized access attempt</description>
+  <group>ai_sec_gateway,authentication_failed,</group>
+  <mitre>
+    <id>T1110</id>
+  </mitre>
+</rule>
+
+<rule id="821703" level="9">
+  <decoded_as>ai_sec_openai_compat_access</decoded_as>
+  <field name="ai.response_bytes" type="pcre2">^\d{7,}$</field>
+  <description>AI Security: AI gateway response over 1MB - possible data extraction or token flooding</description>
+  <group>ai_sec_gateway,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0024</id>
+    <id>T1119</id>
+  </mitre>
+</rule>
+
+<rule id="821704" level="10" frequency="100" timeframe="60" ignore="300">
+  <if_matched_sid>821700</if_matched_sid>
+  <same_field>ai.srcip</same_field>
+  <description>AI Security: High request rate to AI gateway from single IP - 100+ in 60 seconds (DoS/extraction)</description>
+  <group>ai_sec_gateway,ai_model_abuse,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0029</id>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+</group>

@@ -1,0 +1,21 @@
+
+<decoder name="arkime-viewer">
+  <prematch type="pcre2"> (?:GET|POST|PUT|DELETE) /api/|viewer\.js:\d+|Trace: bad token</prematch>
+</decoder>
+
+<decoder name="arkime-viewer-request">
+  <parent>arkime-viewer</parent>
+  <regex type="pcre2">GMT (\S+) (GET|POST|PUT|DELETE) (\S+) (\d{3}) </regex>
+  <order>user, method, url, http_status</order>
+</decoder>
+
+<decoder name="arkime-capture">
+  <program_name>.c</program_name>
+  <prematch type="pcre2">\w+\(\): |FATAL CONFIG ERROR</prematch>
+</decoder>
+
+<decoder name="arkime-capture-level">
+  <parent>arkime-capture</parent>
+  <regex type="pcre2">\w+\(\): (WARNING|ERROR|FATAL)\b</regex>
+  <order>capture_level</order>
+</decoder>

@@ -1,0 +1,147 @@
+<group name="veeam,windows,">
+
+  <rule id="639100" level="10">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^28200$|^30200$|^32200$|^28980$|^29900$|^41402$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: backup repository or storage deleted on $(win.system.computer)</description>
+    <mitre>
+      <id>T1490</id>
+      <id>T1485</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639101" level="8">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^23090$|^23230$|^23490$|^32120$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: backup job or job objects deleted on $(win.system.computer)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639102" level="5">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^10050$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: restore point deleted on $(win.system.computer)</description>
+    <mitre>
+      <id>T1485</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639103" level="7">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^27900$|^29120$|^28500$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: backup infrastructure component removed on $(win.system.computer)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639104" level="8">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^31600$|^31700$|^31800$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: encryption password added, changed or deleted on $(win.system.computer)</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639105" level="12">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^42401$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: four-eyes authorization disabled on $(win.system.computer)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639106" level="10">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^40201$|^40204$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: multi-factor authentication disabled on $(win.system.computer)</description>
+    <mitre>
+      <id>T1556.006</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639107" level="8">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^31200$|^31300$|^31310$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: user, group or custom role granted or changed on $(win.system.computer)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639108" level="7">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^31320$|^31400$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: user, group or custom role removed on $(win.system.computer)</description>
+    <mitre>
+      <id>T1531</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639109" level="12">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^41600$|^42220$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: malware activity or infected restore point detected on $(win.system.computer)</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639110" level="8">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^41610$|^42230$|^42260$|^42280$|^42290$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: malware detection result or settings weakened on $(win.system.computer)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639111" level="7">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^40205$|^40206$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: multi-factor authentication code rejected on $(win.system.computer)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639112" level="8">
+    <if_sid>60009, 60010, 60011</if_sid>
+    <field name="win.system.eventID">^41800$</field>
+    <field name="win.system.channel">^Veeam Backup$</field>
+    <description>Veeam: attempt to delete a backup failed on $(win.system.computer)</description>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

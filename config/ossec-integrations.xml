@@ -1,0 +1,47 @@
+<!-- Paste only the blocks you need into <ossec_config>. Every hook_url is a placeholder. -->
+
+<integration>
+  <name>custom-teams</name>
+  <hook_url>https://example.api.powerplatform.com/CHANGE_ME</hook_url>
+  <level>12</level>
+  <alert_format>json</alert_format>
+</integration>
+
+<!-- Rules worth a message even below that level. -->
+
+<integration>
+  <name>custom-teams</name>
+  <hook_url>https://example.api.powerplatform.com/CHANGE_ME</hook_url>
+  <rule_id>44611,500131</rule_id>
+  <alert_format>json</alert_format>
+</integration>
+
+<integration>
+  <name>custom-impossible_traveler</name>
+  <rule_id>121001</rule_id>
+  <alert_format>json</alert_format>
+</integration>
+
+<integration>
+  <name>custom-ai-triage</name>
+  <hook_url>https://llm.example.com/v1/chat/completions</hook_url>
+  <api_key>CHANGE_ME</api_key>
+  <level>7</level>
+  <timeout>30</timeout>
+  <retries>5</retries>
+  <alert_format>json</alert_format>
+</integration>
+
+<integration>
+  <name>custom-misp</name>
+  <hook_url>https://misp.example.com</hook_url>
+  <level>10</level>
+  <alert_format>json</alert_format>
+</integration>
+
+<integration>
+  <name>custom-alertmanager</name>
+  <hook_url>http://alertmanager.example.com:9093</hook_url>
+  <level>12</level>
+  <alert_format>json</alert_format>
+</integration>

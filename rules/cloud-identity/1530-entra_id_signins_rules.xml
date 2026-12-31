@@ -1,0 +1,210 @@
+<group name="custom-signIns-rules,authentication,entra,office365,azure">
+
+  <rule id="121001" level="3">
+    <decoded_as>custom-signIns-decoder</decoded_as>
+    <field name="Situation">^Success$</field>
+    <description>Microsoft Entra ID: Successful sign-in for user $(srcuser)</description>
+    <group>entraid,authentication,authentication_success,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121002" level="5">
+    <decoded_as>custom-signIns-decoder</decoded_as>
+    <field name="Situation">^Failed$</field>
+    <description>Microsoft Entra ID: Failed sign-in for user $(srcuser)</description>
+    <group>entraid,authentication,authentication_failed,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121005" level="3">
+    <decoded_as>custom-signIns-decoder</decoded_as>
+    <field name="Situation">^Interrupted$</field>
+    <description>Microsoft Entra ID: Sign-in interrupted for additional authentication, user $(srcuser)</description>
+    <group>entraid,authentication,authentication_interrupted,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121021" level="5">
+    <if_sid>121002</if_sid>
+    <field name="errorCode" type="pcre2">^(?:50126|50034)$</field>
+    <description>Microsoft Entra ID: Sign-in failed, invalid username or password for user $(srcuser) from $(srcip)</description>
+    <group>entraid,authentication,authentication_failed,invalid_login,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121022" level="7">
+    <if_sid>121002</if_sid>
+    <field name="errorCode">^50053$</field>
+    <description>Microsoft Entra ID: Account locked by smart lockout, user $(srcuser) from $(srcip)</description>
+    <group>entraid,authentication,authentication_failed,account_lockout,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121023" level="8">
+    <if_sid>121002</if_sid>
+    <field name="errorCode">^50057$</field>
+    <description>Microsoft Entra ID: Sign-in attempt to disabled account $(srcuser) from $(srcip)</description>
+    <group>entraid,authentication,authentication_failed,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121024" level="6">
+    <if_sid>121002</if_sid>
+    <field name="errorCode" type="pcre2">^(?:53003|530032|530035|53000|53004)$</field>
+    <description>Microsoft Entra ID: Sign-in blocked by Conditional Access or security policy, user $(srcuser) from $(srcip)</description>
+    <group>entraid,authentication,authentication_failed,conditional_access,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121029" level="6">
+    <if_sid>121002</if_sid>
+    <field name="errorCode">^500121$</field>
+    <description>Microsoft Entra ID: MFA challenge failed or denied by user $(srcuser) from $(srcip)</description>
+    <group>entraid,authentication,authentication_failed,mfa_denied,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121039" level="6">
+    <if_sid>121002</if_sid>
+    <field name="AuthDetail" type="pcre2">(?i)mfa denied|declined|fraud</field>
+    <description>Microsoft Entra ID: MFA challenge denied by user $(srcuser) from $(srcip)</description>
+    <group>entraid,authentication,authentication_failed,mfa_denied,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121003" level="10" frequency="5" timeframe="3600" ignore="120">
+    <if_matched_sid>121021</if_matched_sid>
+    <same_srcuser />
+    <description>Microsoft Entra ID: Multiple failed sign-ins for user $(srcuser)</description>
+    <group>entraid,authentication,authentication_failed,brute_force,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121007" level="10" frequency="3" timeframe="14400" ignore="1800">
+    <if_matched_sid>121021</if_matched_sid>
+    <same_srcuser />
+    <different_srcip />
+    <description>Microsoft Entra ID: Failed sign-ins for user $(srcuser) from multiple IP addresses within 4 hours</description>
+    <group>entraid,authentication,authentication_failed,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121025" level="12" frequency="10" timeframe="3600" ignore="600">
+    <if_matched_sid>121021</if_matched_sid>
+    <same_srcip />
+    <different_srcuser />
+    <description>Microsoft Entra ID: Password spray, failed sign-ins for many users from IP $(srcip)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>entraid,authentication,authentication_failed,password_spray,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121026" level="12" frequency="3" timeframe="3600" ignore="600">
+    <if_matched_sid>121022</if_matched_sid>
+    <same_srcip />
+    <different_srcuser />
+    <description>Microsoft Entra ID: Smart lockout of multiple users from IP $(srcip)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>entraid,authentication,authentication_failed,password_spray,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121030" level="12" frequency="3" timeframe="1800" ignore="600">
+    <if_matched_group>mfa_denied</if_matched_group>
+    <same_srcuser />
+    <description>Microsoft Entra ID: Repeated MFA denials for user $(srcuser), possible MFA fatigue attack</description>
+    <mitre>
+      <id>T1621</id>
+    </mitre>
+    <group>entraid,authentication,authentication_failed,mfa_fatigue,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121031" level="14" timeframe="1800">
+    <if_sid>121001</if_sid>
+    <if_matched_sid>121030</if_matched_sid>
+    <same_srcuser />
+    <description>Microsoft Entra ID: Successful sign-in for user $(srcuser) after repeated MFA denials</description>
+    <mitre>
+      <id>T1621</id>
+    </mitre>
+    <group>entraid,authentication,authentication_success,mfa_fatigue,correlation,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121036" level="13">
+    <if_sid>121001</if_sid>
+    <field name="RiskLevel">^high$</field>
+    <description>Microsoft Entra ID: High risk sign-in for user $(srcuser) from $(srcip), risk events: $(RiskEvents)</description>
+    <group>entraid,authentication,authentication_success,risky_signin,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121012" level="13">
+    <if_sid>121001</if_sid>
+    <match>User=administrator@example.onmicrosoft.com Situation=</match>
+    <description>Microsoft Entra ID: Successful sign-in for administrator@example.onmicrosoft.com from IP $(srcip), country: $(country_name)</description>
+    <group>entraid,authentication,authentication_success,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121004" level="12" timeframe="3600">
+    <if_sid>121001</if_sid>
+    <if_matched_sid>121003</if_matched_sid>
+    <same_srcuser />
+    <description>Microsoft Entra ID: Successful sign-in for user $(srcuser) after multiple failures</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>entraid,authentication,authentication_success,brute_force,correlation,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121034" level="11">
+    <if_sid>121001</if_sid>
+    <field name="ImpossibleTravel">^yes$</field>
+    <description>Microsoft Entra ID: Impossible travel for user $(srcuser), $(PrevCountry) to $(country_name), $(TravelKm) km at $(TravelKmh) km/h</description>
+    <mitre>
+      <id>T1078.004</id>
+    </mitre>
+    <group>entraid,authentication,authentication_success,impossible_travel,geo_alert,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121037" level="12">
+    <if_sid>121001</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>Microsoft Entra ID: Successful sign-in for user $(srcuser) from blocklisted IP $(srcip)</description>
+    <group>entraid,authentication,authentication_success,threat_intel,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121008" level="11">
+    <if_sid>121001</if_sid>
+    <field name="country_name" type="pcre2">^(?!XX$).+</field>
+    <list field="entra_user" lookup="not_match_key">etc/lists/trusted_users</list>
+    <list field="entra_user" lookup="not_match_key">etc/lists/entra_ignored_users</list>
+    <description>Microsoft Entra ID: Untrusted user $(srcuser) signed in from IP $(srcip) outside the home country, country: $(country_name)</description>
+    <info type="link">https://portal.azure.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/~/SignIns/</info>
+    <group>entraid,authentication,authentication_success,geo_alert,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121035" level="10">
+    <if_sid>121001</if_sid>
+    <field name="RiskEvents" type="pcre2">^(?!none$)[A-Za-z]</field>
+    <description>Microsoft Entra ID: Sign-in with risk events for user $(srcuser) from $(srcip): $(RiskEvents)</description>
+    <group>entraid,authentication,authentication_success,risky_signin,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121032" level="8">
+    <if_sid>121001</if_sid>
+    <field name="clientAppUsed" type="pcre2">(?i)^(?:Exchange ActiveSync|IMAP|MAPI|SMTP|POP|Other clients)</field>
+    <description>Microsoft Entra ID: Legacy authentication sign-in for user $(srcuser) via $(clientAppUsed)</description>
+    <mitre>
+      <id>T1078.004</id>
+    </mitre>
+    <group>entraid,authentication,authentication_success,legacy_auth,compliance,office365,entra,azure</group>
+  </rule>
+
+  <rule id="121011" level="8">
+    <if_sid>121001</if_sid>
+    <field name="country_name" type="pcre2">^(?!XX$).+</field>
+    <list field="entra_user" lookup="match_key">etc/lists/trusted_users</list>
+    <list field="entra_user" lookup="not_match_key">etc/lists/entra_ignored_users</list>
+    <description>Microsoft Entra ID: Trusted user $(srcuser) signed in from IP $(srcip) outside the home country, country: $(country_name)</description>
+    <group>entraid,authentication,authentication_success,geo_alert,alert_mail,office365,entra,azure</group>
+    <options>alert_by_email</options>
+  </rule>
+
+  <rule id="121050" level="8">
+    <decoded_as>custom-signIns-decoder</decoded_as>
+    <regex type="pcre2" negate="yes">EntraIDSignIns=OK\s</regex>
+    <description>Microsoft Entra ID: Sign-in log collector error, sign-in monitoring may be incomplete</description>
+    <group>entraid,entra,azure,collector_error</group>
+  </rule>
+
+</group>

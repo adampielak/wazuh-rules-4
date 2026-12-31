@@ -1,0 +1,140 @@
+
+<group name="cape,cape_sandbox,suricata,">
+
+  
+  <rule id="100820" level="0">
+    <if_sid>86600</if_sid>
+    <field name="cape_task_id">\.+</field>
+    <description>CAPE sandbox: Suricata event from detonation (task $(cape_task_id))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100821" level="10">
+    <if_sid>100820</if_sid>
+    <field name="event_type">^alert$</field>
+    <description>CAPE sandbox: Suricata alert during detonation (task $(cape_task_id)) - $(alert.signature)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100822" level="12">
+    <if_sid>100821</if_sid>
+    <field name="alert.severity">^1$</field>
+    <description>CAPE sandbox: Suricata CRITICAL alert (sev 1) in task $(cape_task_id) - $(alert.signature)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100823" level="5">
+    <if_sid>100820</if_sid>
+    <field name="event_type">^dns$</field>
+    <field name="dns.type">^query$</field>
+    <description>CAPE sandbox: sample queried DNS for $(dns.rrname) (task $(cape_task_id))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100824" level="5">
+    <if_sid>100820</if_sid>
+    <field name="event_type">^tls$</field>
+    <description>CAPE sandbox: sample established TLS to $(tls.sni) (task $(cape_task_id))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100825" level="6">
+    <if_sid>100820</if_sid>
+    <field name="event_type">^http$</field>
+    <description>CAPE sandbox: sample HTTP request to $(http.hostname)$(http.url) (task $(cape_task_id))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100826" level="7">
+    <if_sid>100820</if_sid>
+    <field name="event_type">^fileinfo$</field>
+    <description>CAPE sandbox: file extracted from sample network traffic (task $(cape_task_id))</description>
+    <options>no_full_log</options>
+  </rule>
+
+</group>
+
+<group name="cape,cape_app,">
+
+  
+  <rule id="100830" level="0">
+    <decoded_as>cape</decoded_as>
+    <description>CAPE: application log ($(cape_module))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100831" level="0">
+    <decoded_as>cape-task</decoded_as>
+    <description>CAPE: log from task #$(cape_task_id)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100832" level="0">
+    <decoded_as>cape-task-status</decoded_as>
+    <description>CAPE: task $(cape_task_id) status changed to $(cape_task_status)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100833" level="10">
+    <if_sid>100832</if_sid>
+    <field name="cape_task_status">^failed_analysis$|^failed_processing$</field>
+    <description>CAPE: analysis #$(cape_task_id) FAILED ($(cape_task_status)) - sandbox needs attention</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100834" level="12">
+    <if_sid>100830,100831</if_sid>
+    <match type="pcre2">CuckooDeadMachine|is dead!</match>
+    <description>CAPE CRITICAL: analysis machine dead - all detonations will fail</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100835" level="12">
+    <if_sid>100830,100831</if_sid>
+    <match type="pcre2">Unable to restore snapshot</match>
+    <description>CAPE CRITICAL: unable to restore guest snapshot (check nested KVM)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100836" level="10">
+    <if_sid>100830</if_sid>
+    <match type="pcre2">Not enough free disk space</match>
+    <description>CAPE: disk space exhausted - scheduler is NOT starting analyses</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100837" level="7">
+    <if_sid>100830,100831</if_sid>
+    <field name="cape_level">^ERROR$|^CRITICAL$</field>
+    <description>CAPE: $(cape_level) in module $(cape_module)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100838" level="0">
+    <if_sid>100837</if_sid>
+    <field name="cape_module">virustotal</field>
+    <description>CAPE: VirusTotal missing API key (known noise, suppressed)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100839" level="3">
+    <if_sid>100832</if_sid>
+    <field name="cape_task_status">^reported$</field>
+    <description>CAPE: analysis #$(cape_task_id) completed (reported)</description>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

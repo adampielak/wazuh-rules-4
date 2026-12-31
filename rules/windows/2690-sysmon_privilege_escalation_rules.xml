@@ -1,0 +1,33 @@
+<group name="windows,sysmon,privilege_escalation,">
+
+  <rule id="639500" level="8">
+    <if_sid>92307</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Services\\+[^\\]+\\+ImagePath$</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)^[A-Z]:(?:(?!\.exe)[^"])* (?:(?!\.exe)[^"])*\.exe(?:\s|$)</field>
+    <description>Sysmon: service registered with an unquoted executable path containing spaces</description>
+    <mitre>
+      <id>T1574.009</id>
+    </mitre>
+  </rule>
+
+  <rule id="639501" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Software\\+Policies\\+Microsoft\\+Windows\\+Installer\\+AlwaysInstallElevated$</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)^DWORD \(0x00000001\)$</field>
+    <description>Sysmon: AlwaysInstallElevated policy enabled</description>
+    <mitre>
+      <id>T1548.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="639502" level="12" frequency="2" timeframe="600">
+    <if_matched_sid>639501</if_matched_sid>
+    <same_field>win.system.computer</same_field>
+    <different_field>win.eventdata.targetObject</different_field>
+    <description>Sysmon: AlwaysInstallElevated enabled in two registry paths on $(win.system.computer)</description>
+    <mitre>
+      <id>T1548.002</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -1,0 +1,96 @@
+<group name="bmc,ipmi,">
+
+  <rule id="616000" level="2">
+    <decoded_as>json</decoded_as>
+    <field name="bmc_hostname" type="pcre2">\S</field>
+    <description>BMC: Syslog event from $(ident) on $(node_name)</description>
+  </rule>
+
+  <rule id="616001" level="2">
+    <if_sid>1002</if_sid>
+    <decoded_as>json</decoded_as>
+    <field name="bmc_hostname" type="pcre2">\S</field>
+    <description>BMC: Error event from $(ident) on $(node_name)</description>
+  </rule>
+
+  <rule id="616002" level="3">
+    <if_sid>616000,616001</if_sid>
+    <field name="ident">^spx_restservice$</field>
+    <field name="message" type="pcre2">IPMI Session established successfully</field>
+    <description>BMC: IPMI session established on $(node_name)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="616003" level="5">
+    <if_sid>616000,616001</if_sid>
+    <field name="ident">^spx_restservice$</field>
+    <field name="message" type="pcre2">Privilege level for this session is 4$</field>
+    <description>BMC: IPMI session with Administrator privilege on $(node_name)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="616004" level="5">
+    <if_sid>616000,616001</if_sid>
+    <field name="ident">^spx_restservice$</field>
+    <field name="message" type="pcre2">https Login from IP:\S+ user:\S+</field>
+    <description>BMC: HTTPS web interface login on $(node_name): $(message)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="616005" level="3">
+    <if_sid>616000,616001</if_sid>
+    <field name="ident">^spx_restservice$</field>
+    <field name="message" type="pcre2">^\[\d+ : \d+ CRITICAL\]</field>
+    <description>BMC: Critical service message on $(node_name): $(message)</description>
+  </rule>
+
+</group>
+
+<group name="bmc,redfish,">
+
+  <rule id="616010" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="event_source">^redfish$</field>
+    <description>Redfish: Event from BMC on $(node_name)</description>
+  </rule>
+
+
+  <rule id="616012" level="3">
+    <if_sid>616010</if_sid>
+    <regex type="pcre2">"MessageId":"EventLog\.\d+\.\d+\.Alert".*"Message":"SubmitTestEvent Action has been triggered"|"Message":"SubmitTestEvent Action has been triggered".*"MessageId":"EventLog\.\d+\.\d+\.Alert"</regex>
+    <description>Redfish: Test event submitted on $(node_name)</description>
+  </rule>
+
+  <rule id="616013" level="7">
+    <if_sid>616010</if_sid>
+    <regex type="pcre2">"Severity":\s*"Warning"</regex>
+    <description>Redfish: Warning severity event on $(node_name)</description>
+    <group>bmc_hardware,</group>
+  </rule>
+
+  <rule id="616014" level="10">
+    <if_sid>616010</if_sid>
+    <regex type="pcre2">"Severity":\s*"Critical"</regex>
+    <description>Redfish: Critical severity event on $(node_name)</description>
+    <group>bmc_hardware,</group>
+  </rule>
+
+</group>
+
+<group name="bmc,">
+
+  <rule id="616020" level="0">
+    <decoded_as>bmc-rfc5424-syslog</decoded_as>
+    <description>BMC: RFC 5424 syslog copy from $(ident) on $(node_name), duplicate of the agent path</description>
+  </rule>
+
+</group>

@@ -1,0 +1,63 @@
+<decoder name="kyverno-controller">
+  <prematch type="pcre2">"policy"\s*:\s*"[^"]+"|"msg"\s*:\s*"(?:admission request denied|blocked|resource violated policy|policy applied|background scan|generate rule|mutate rule|cleanup rule)"</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
+
+<decoder name="kyverno-controller-action">
+  <parent>kyverno-controller</parent>
+  <regex type="pcre2">"action"\s*:\s*"(enforce|audit|generate|mutate|skip)"</regex>
+  <order>kyverno.action</order>
+</decoder>
+
+<decoder name="kyverno-controller-result">
+  <parent>kyverno-controller</parent>
+  <regex type="pcre2">"result"\s*:\s*"(pass|fail|warn|error|skip)"</regex>
+  <order>kyverno.result</order>
+</decoder>
+
+<decoder name="kyverno-controller-policy">
+  <parent>kyverno-controller</parent>
+  <regex type="pcre2">"policy"\s*:\s*"([^"]+)"</regex>
+  <order>kyverno.policy</order>
+</decoder>
+
+<decoder name="kyverno-controller-rule">
+  <parent>kyverno-controller</parent>
+  <regex type="pcre2">"rule"\s*:\s*"([^"]+)"</regex>
+  <order>kyverno.rule</order>
+</decoder>
+
+<decoder name="kyverno-controller-namespace">
+  <parent>kyverno-controller</parent>
+  <regex type="pcre2">"namespace"\s*:\s*"([^"]+)"</regex>
+  <order>kyverno.namespace</order>
+</decoder>
+
+<decoder name="kyverno-controller-resource">
+  <parent>kyverno-controller</parent>
+  <regex type="pcre2">"kind"\s*:\s*"([^"]+)".*?"name"\s*:\s*"([^"]+)"</regex>
+  <order>kyverno.resource_kind, kyverno.resource_name</order>
+</decoder>
+
+<decoder name="kyverno-k8s-event">
+  <prematch type="pcre2">(?:^|[^A-Za-z])Policy(?:Violation|Skipped|Error|Exception)</prematch>
+  <regex type="pcre2">(\w+)\s+PolicyViolation\s+(\S+)\s+Policy\s+([^,]+),\s+Rule\s+(\S+):\s+(.*)</regex>
+  <order>kyverno.severity, kyverno.resource_ref, kyverno.policy, kyverno.rule, kyverno.message</order>
+</decoder>
+
+<decoder name="kyverno-admission-text">
+  <prematch type="pcre2">^(?!\s*\d{1,3}(?:\.\d{1,3}){3}[.:]\d+ |.*queries: info: )[\s\S]*?(?:kyverno.*(?:denied|blocked|violated|policy.*fail)|resource violated policy)</prematch>
+  <regex type="pcre2">policy=([^\s,]+).*rule=([^\s,]+).*namespace=([^\s,]+)</regex>
+  <order>kyverno.policy, kyverno.rule, kyverno.namespace</order>
+</decoder>
+
+<decoder name="kyverno-policy-report">
+  <prematch type="pcre2">"kind"\s*:\s*"(?:PolicyReport|ClusterPolicyReport)"</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
+
+<decoder name="kyverno-policy-report-result">
+  <parent>kyverno-policy-report</parent>
+  <regex type="pcre2">"result"\s*:\s*"(fail|pass|warn|error|skip)".*?"policy"\s*:\s*"([^"]+)"</regex>
+  <order>kyverno.result, kyverno.policy</order>
+</decoder>

@@ -1,0 +1,659 @@
+<group name="fortigate,fortigate_oob_escalation,">
+  <rule id="622001" level="14">
+    <if_sid>101201</if_sid>
+    <field name="vd">^oob$</field>
+    <list field="user" lookup="match_key">etc/lists/fortigate-admins</list>
+    <regex type="pcre2" negate="yes">(?:^|\s)method="?(?:http|telnet)"?(?:\s|$)</regex>
+    <srcip negate="yes">0.0.0.0/8</srcip>
+    <srcip negate="yes">10.0.0.0/8</srcip>
+    <srcip negate="yes">100.64.0.0/10</srcip>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <srcip negate="yes">169.254.0.0/16</srcip>
+    <srcip negate="yes">172.16.0.0/12</srcip>
+    <srcip negate="yes">192.0.0.0/24</srcip>
+    <srcip negate="yes">192.168.0.0/16</srcip>
+    <srcip negate="yes">198.18.0.0/15</srcip>
+    <srcip negate="yes">224.0.0.0/4</srcip>
+    <srcip negate="yes">240.0.0.0/4</srcip>
+    <srcip negate="yes">::1/128</srcip>
+    <srcip negate="yes">::ffff:0:0/96</srcip>
+    <srcip negate="yes">100::/64</srcip>
+    <srcip negate="yes">fc00::/7</srcip>
+    <srcip negate="yes">fe80::/10</srcip>
+    <srcip negate="yes">fec0::/10</srcip>
+    <srcip negate="yes">ff00::/8</srcip>
+    <description>FortiGate: OOB admin login successful for $(dstuser) from public address $(srcip) via $(method)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_login_success,fortigate_oob,gdpr_IV_30.1.g,pci_dss_10.2.5,fortigate_oob_public_login,</group>
+  </rule>
+
+  <rule id="622002" level="12">
+    <if_sid>101201</if_sid>
+    <field name="vd">^oob$</field>
+    <list field="user" lookup="match_key">etc/lists/fortigate-admins</list>
+    <regex type="pcre2" negate="yes">(?:^|\s)method="?(?:http|telnet)"?(?:\s|$)</regex>
+    <description>FortiGate: OOB admin login successful for $(dstuser) from $(srcip) via $(method)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_login_success,fortigate_oob,gdpr_IV_30.1.g,pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="622003" level="14">
+    <if_sid>101204</if_sid>
+    <field name="vd">^oob$</field>
+    <regex type="pcre2" negate="yes">(?:^|\s)method="?(?:http|telnet)"?(?:\s|$)</regex>
+    <srcip negate="yes">0.0.0.0/8</srcip>
+    <srcip negate="yes">10.0.0.0/8</srcip>
+    <srcip negate="yes">100.64.0.0/10</srcip>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <srcip negate="yes">169.254.0.0/16</srcip>
+    <srcip negate="yes">172.16.0.0/12</srcip>
+    <srcip negate="yes">192.0.0.0/24</srcip>
+    <srcip negate="yes">192.168.0.0/16</srcip>
+    <srcip negate="yes">198.18.0.0/15</srcip>
+    <srcip negate="yes">224.0.0.0/4</srcip>
+    <srcip negate="yes">240.0.0.0/4</srcip>
+    <srcip negate="yes">::1/128</srcip>
+    <srcip negate="yes">::ffff:0:0/96</srcip>
+    <srcip negate="yes">100::/64</srcip>
+    <srcip negate="yes">fc00::/7</srcip>
+    <srcip negate="yes">fe80::/10</srcip>
+    <srcip negate="yes">fec0::/10</srcip>
+    <srcip negate="yes">ff00::/8</srcip>
+    <description>FortiGate: OOB admin login of account $(dstuser), not in the authorized administrators list, from public address $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_unauthorized_account,attack,fortigate_oob,fortigate_oob_public_login,</group>
+  </rule>
+
+  <rule id="622004" level="12">
+    <if_sid>101204</if_sid>
+    <field name="vd">^oob$</field>
+    <regex type="pcre2" negate="yes">(?:^|\s)method="?(?:http|telnet)"?(?:\s|$)</regex>
+    <description>FortiGate: OOB admin login of account $(dstuser), not in the authorized administrators list, from $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_unauthorized_account,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622005" level="14">
+    <if_sid>101205</if_sid>
+    <field name="vd">^oob$</field>
+    <srcip negate="yes">0.0.0.0/8</srcip>
+    <srcip negate="yes">10.0.0.0/8</srcip>
+    <srcip negate="yes">100.64.0.0/10</srcip>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <srcip negate="yes">169.254.0.0/16</srcip>
+    <srcip negate="yes">172.16.0.0/12</srcip>
+    <srcip negate="yes">192.0.0.0/24</srcip>
+    <srcip negate="yes">192.168.0.0/16</srcip>
+    <srcip negate="yes">198.18.0.0/15</srcip>
+    <srcip negate="yes">224.0.0.0/4</srcip>
+    <srcip negate="yes">240.0.0.0/4</srcip>
+    <srcip negate="yes">::1/128</srcip>
+    <srcip negate="yes">::ffff:0:0/96</srcip>
+    <srcip negate="yes">100::/64</srcip>
+    <srcip negate="yes">fc00::/7</srcip>
+    <srcip negate="yes">fe80::/10</srcip>
+    <srcip negate="yes">fec0::/10</srcip>
+    <srcip negate="yes">ff00::/8</srcip>
+    <description>FortiGate: OOB admin login over insecure method $(method) for $(dstuser) from public address $(srcip)</description>
+    <mitre>
+      <id>T1040</id>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_insecure_protocol,fortigate_oob,pci_dss_2.3,fortigate_oob_public_login,</group>
+  </rule>
+
+  <rule id="622006" level="12">
+    <if_sid>101205</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB admin login over insecure method $(method) for $(dstuser) from $(srcip)</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_insecure_protocol,fortigate_oob,pci_dss_2.3,</group>
+  </rule>
+
+  <rule id="622007" level="14">
+    <if_sid>101212</if_sid>
+    <field name="vd">^oob$</field>
+    <srcip negate="yes">0.0.0.0/8</srcip>
+    <srcip negate="yes">10.0.0.0/8</srcip>
+    <srcip negate="yes">100.64.0.0/10</srcip>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <srcip negate="yes">169.254.0.0/16</srcip>
+    <srcip negate="yes">172.16.0.0/12</srcip>
+    <srcip negate="yes">192.0.0.0/24</srcip>
+    <srcip negate="yes">192.168.0.0/16</srcip>
+    <srcip negate="yes">198.18.0.0/15</srcip>
+    <srcip negate="yes">224.0.0.0/4</srcip>
+    <srcip negate="yes">240.0.0.0/4</srcip>
+    <srcip negate="yes">::1/128</srcip>
+    <srcip negate="yes">::ffff:0:0/96</srcip>
+    <srcip negate="yes">100::/64</srcip>
+    <srcip negate="yes">fc00::/7</srcip>
+    <srcip negate="yes">fe80::/10</srcip>
+    <srcip negate="yes">fec0::/10</srcip>
+    <srcip negate="yes">ff00::/8</srcip>
+    <description>FortiGate: OOB admin login of unauthorized account $(dstuser) over insecure method $(method) from public address $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1040</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_unauthorized_account,fortigate_admin_insecure_protocol,attack,fortigate_oob,pci_dss_2.3,fortigate_oob_public_login,</group>
+  </rule>
+
+  <rule id="622008" level="12">
+    <if_sid>101212</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB admin login of unauthorized account $(dstuser) over insecure method $(method) from $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1040</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_unauthorized_account,fortigate_admin_insecure_protocol,attack,fortigate_oob,pci_dss_2.3,</group>
+  </rule>
+
+  <rule id="622010" level="12">
+    <if_sid>101206</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB configuration change by $(dstuser) - $(msg)</description>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_config_change,fortigate_oob,pci_dss_10.2.7,</group>
+  </rule>
+
+  <rule id="622011" level="12">
+    <if_sid>101305</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB factory reset or configuration wipe - $(msg)</description>
+    <mitre>
+      <id>T1485</id>
+    </mitre>
+    <group>fortigate_system,fortigate_system_factory_reset,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622020" level="10">
+    <if_sid>101202</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB admin login failed for $(dstuser) from $(srcip) via $(method)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_login_fail,authentication_failed,fortigate_oob,pci_dss_10.2.4,</group>
+  </rule>
+
+  <rule id="622021" level="10">
+    <if_sid>101209</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB admin login disabled after repeated failures on $(devname)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_admin,fortigate_admin_login_disabled,authentication_failed,fortigate_oob,pci_dss_10.2.4,</group>
+  </rule>
+
+  <rule id="622022" level="10">
+    <if_sid>101601</if_sid>
+    <field name="vd">^oob$</field>
+    <regex type="pcre2" negate="yes">(?:^|\s)reason="(?:token is required|invalid token|two-factor authentication failed)"</regex>
+    <description>FortiGate: OOB VPN login failed for $(dstuser) from $(remip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_login_fail,authentication_failed,fortigate_oob,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="622023" level="10">
+    <if_sid>101610</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB VPN multi-factor authentication failure for $(dstuser) from $(remip)</description>
+    <mitre>
+      <id>T1111</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_mfa_fail,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622024" level="14">
+    <if_sid>101604</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="remip" type="pcre2">^(?!(?:0|10|127)\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.168\.|198\.1[89]\.|(?:22[4-9]|2[3-5]\d)\.|(?i:::1?$|::ffff:|100::|f[cd][0-9a-f]{2}:|fe[89a-f][0-9a-f]:|ff[0-9a-f]{2}:))[0-9A-Fa-f:.]+$</field>
+    <match type="pcre2">(?:^|\s)action="?ssl-login"?(?:\s|$)|(?:^|\s)tunneltype="?ssl-|(?:^|\s)xauthuser="?(?!N/A")[^"\s]+|(?:^|\s)assignip="?(?!0\.0\.0\.0(?:"|\s|$))[0-9A-Fa-f:.]+|(?:^|\s)fctuid="?(?!N/A")[^"\s]+</match>
+    <description>FortiGate: OOB VPN login successful for $(dstuser) from public address $(remip)</description>
+    <mitre>
+      <id>T1133</id>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_login_success,fortigate_oob,fortigate_oob_public_login,gdpr_IV_30.1.g,</group>
+  </rule>
+
+  <rule id="622025" level="14" frequency="6" timeframe="300">
+    <if_matched_group>fortigate_vpn_login_fail</if_matched_group>
+    <if_sid>622024</if_sid>
+    <same_field>remip</same_field>
+    <description>FortiGate: OOB VPN login successful for $(dstuser) from public address $(remip) after repeated failed logins from the same address</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_correlation,attack,fortigate_oob,fortigate_oob_public_login,</group>
+  </rule>
+
+  <rule id="622028" level="12" frequency="6" timeframe="300">
+    <if_matched_group>fortigate_vpn_login_fail</if_matched_group>
+    <if_sid>101604</if_sid>
+    <field name="vd">^oob$</field>
+    <same_field>remip</same_field>
+    <description>FortiGate: OOB VPN login successful for $(dstuser) from $(remip) after repeated failed logins from the same address</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_correlation,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622029" level="10">
+    <if_sid>101604</if_sid>
+    <field name="vd">^oob$</field>
+    <action>tunnel-up</action>
+    <field name="tunneltype">^ipsec</field>
+    <field name="remip" type="pcre2">^(?!(?:0|10|127)\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.168\.|198\.1[89]\.|(?:22[4-9]|2[3-5]\d)\.|(?i:::1?$|::ffff:|100::|f[cd][0-9a-f]{2}:|fe[89a-f][0-9a-f]:|ff[0-9a-f]{2}:))[0-9A-Fa-f:.]+$</field>
+    <match type="pcre2" negate="yes">(?:^|\s)action="?ssl-login"?(?:\s|$)|(?:^|\s)tunneltype="?ssl-|(?:^|\s)xauthuser="?(?!N/A")[^"\s]+|(?:^|\s)assignip="?(?!0\.0\.0\.0(?:"|\s|$))[0-9A-Fa-f:.]+|(?:^|\s)fctuid="?(?!N/A")[^"\s]+</match>
+    <description>FortiGate: OOB IPsec site-to-site tunnel up with public peer $(remip)</description>
+    <mitre>
+      <id>T1133</id>
+    </mitre>
+    <group>fortigate_vpn,gdpr_IV_30.1.g,fortigate_vpn_tunnel_up,fortigate_oob,fortigate_oob_public_tunnel,</group>
+  </rule>
+
+  <rule id="622031" level="10">
+    <if_sid>101604</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="remip" type="pcre2" negate="yes">^(?!(?:0|10|127)\.|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.0\.0\.|192\.168\.|198\.1[89]\.|(?:22[4-9]|2[3-5]\d)\.|(?i:::1?$|::ffff:|100::|f[cd][0-9a-f]{2}:|fe[89a-f][0-9a-f]:|ff[0-9a-f]{2}:))[0-9A-Fa-f:.]+$</field>
+    <match type="pcre2">(?:^|\s)action="?ssl-login"?(?:\s|$)|(?:^|\s)tunneltype="?ssl-|(?:^|\s)xauthuser="?(?!N/A")[^"\s]+|(?:^|\s)assignip="?(?!0\.0\.0\.0(?:"|\s|$))[0-9A-Fa-f:.]+|(?:^|\s)fctuid="?(?!N/A")[^"\s]+</match>
+    <description>FortiGate: OOB VPN login successful for $(dstuser) from non-public address $(remip)</description>
+    <mitre>
+      <id>T1133</id>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_login_success,fortigate_oob,gdpr_IV_30.1.g,</group>
+  </rule>
+
+  <rule id="622026" level="14" frequency="2" timeframe="600">
+    <if_matched_group>fortigate_vpn_login_success</if_matched_group>
+    <if_sid>622024</if_sid>
+    <same_user />
+    <different_field>remip</different_field>
+    <description>FortiGate: OOB VPN account $(dstuser) logged in from several addresses within 10 minutes, last from public address $(remip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_concurrent_sessions,fortigate_oob,fortigate_oob_public_login,</group>
+  </rule>
+
+  <rule id="622027" level="10" frequency="2" timeframe="600">
+    <if_matched_group>fortigate_vpn_login_success</if_matched_group>
+    <if_sid>622031</if_sid>
+    <same_user />
+    <different_field>remip</different_field>
+    <description>FortiGate: OOB VPN account $(dstuser) logged in from several addresses within 10 minutes, last from $(remip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_concurrent_sessions,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622030" level="10">
+    <if_sid>103503</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB multiple denied connections from $(srcip) in a short time, possible scan</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1046</id>
+    </mitre>
+    <group>fortigate_firewall,fortigate_firewall_scan,recon,fortigate_oob,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="622032" level="10" timeframe="300">
+    <if_matched_group>fortigate_firewall_scan</if_matched_group>
+    <if_sid>103501</if_sid>
+    <field name="vd">^oob$</field>
+    <same_srcip />
+    <description>FortiGate: OOB connection allowed from $(srcip) after a previous scan pattern</description>
+    <mitre>
+      <id>T1046</id>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_firewall,fortigate_firewall_correlation,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622033" level="10">
+    <if_sid>618006</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB WAF event with norma SDK default User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex,artex_ua,web_scan,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622034" level="10">
+    <if_sid>618007</if_sid>
+    <field name="vd">^oob$</field>
+    <regex type="pcre2" negate="yes">(?:^|\s)action="?accept"?(?:\s|$)</regex>
+    <description>FortiGate: OOB traffic to ARTEX default port $(dstport) from $(srcip) to $(dstip), action $(action)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex,artex_port,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622035" level="10">
+    <if_sid>618008</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB connection allowed to ARTEX default port $(dstport) from $(srcip) to $(dstip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex,artex_port,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622036" level="10">
+    <if_sid>600010</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB WAF signature $(msg) blocked from $(srcip) to $(url)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_waf,fortigate_waf_attack_blocked,attack,fortigate_oob,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="622037" level="10">
+    <if_sid>600020</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB WAF high-severity signature $(msg) from $(srcip), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_waf,fortigate_waf_high,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622040" level="12" frequency="4" timeframe="180">
+    <if_matched_group>fortigate_admin_login_fail</if_matched_group>
+    <field name="vd">^oob$</field>
+    <same_srcip />
+    <description>FortiGate: OOB possible brute-force attack against the administration interface from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1110.001</id>
+    </mitre>
+    <group>fortigate_admin,pci_dss_11.4,fortigate_admin_bruteforce,authentication_failures,attack,fortigate_oob,pci_dss_10.2.4,</group>
+  </rule>
+
+  <rule id="622041" level="11" frequency="5" timeframe="120" ignore="3600">
+    <if_matched_group>fortigate_vpn_login_fail</if_matched_group>
+    <field name="vd">^oob$</field>
+    <same_field>remip</same_field>
+    <description>FortiGate: OOB possible VPN brute-force attack from $(remip), 5 failed logins in 2 minutes</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1110.001</id>
+    </mitre>
+    <group>fortigate_vpn,pci_dss_11.4,fortigate_vpn_bruteforce,authentication_failures,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622042" level="11" frequency="5" timeframe="120" ignore="600">
+    <if_matched_group>fortigate_vpn_login_fail</if_matched_group>
+    <field name="vd">^oob$</field>
+    <same_user />
+    <regex type="pcre2" negate="yes">(?:^|\s)reason="?sslvpn_login_unknown_user"?(?:\s|$)</regex>
+    <description>FortiGate: OOB multiple failed VPN logins against existing account $(dstuser), last source $(remip)</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1110.003</id>
+    </mitre>
+    <group>fortigate_vpn,fortigate_vpn_bruteforce,authentication_failures,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622043" level="11" frequency="20" timeframe="300" ignore="3600">
+    <if_matched_group>fortigate_vpn_login_fail</if_matched_group>
+    <field name="vd">^oob$</field>
+    <same_field>devid</same_field>
+    <different_field>remip</different_field>
+    <description>FortiGate: OOB distributed VPN password spraying, 20 failed logins from different source addresses in 5 minutes on $(devname), last source $(remip)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>fortigate_vpn,pci_dss_11.4,fortigate_vpn_bruteforce,authentication_failures,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622044" level="14" timeframe="600">
+    <if_matched_group>fortigate_firewall_scan</if_matched_group>
+    <if_sid>180700</if_sid>
+    <field name="vd">^oob$</field>
+    <same_srcip />
+    <description>FortiGate: OOB port scan from $(srcip) followed by an IPS signature, recon and exploitation pattern</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_correlation,fortigate_correlation_recon_exploit,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622045" level="15" timeframe="600">
+    <if_matched_group>fortigate_admin_unauthorized_account</if_matched_group>
+    <if_sid>101206</if_sid>
+    <field name="vd">^oob$</field>
+    <same_user />
+    <same_field>devid</same_field>
+    <description>FortiGate: OOB unauthorized administrative account $(dstuser) logged in and changed the configuration</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1562</id>
+    </mitre>
+    <group>fortigate_correlation,fortigate_correlation_rogue_admin,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622046" level="10" frequency="5" timeframe="600">
+    <if_matched_group>fortigate_waf_attack_blocked</if_matched_group>
+    <field name="vd">^oob$</field>
+    <field name="agent" type="pcre2" negate="yes">^Mozilla/5\.0</field>
+    <same_field>agent</same_field>
+    <different_srcip />
+    <description>FortiGate: OOB WAF blocked attack signature events with one non-browser User-Agent from 5 source addresses within 600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1090</id>
+    </mitre>
+    <group>artex,artex_waf_rotation,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622047" level="10" frequency="5" timeframe="600">
+    <if_matched_group>fortigate_waf_high</if_matched_group>
+    <field name="vd">^oob$</field>
+    <field name="agent" type="pcre2" negate="yes">^Mozilla/5\.0</field>
+    <same_field>agent</same_field>
+    <different_srcip />
+    <description>FortiGate: OOB WAF high severity signature events with one non-browser User-Agent from 5 source addresses within 600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1090</id>
+    </mitre>
+    <group>artex,artex_waf_rotation,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622050" level="10">
+    <if_sid>180701</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB IPS low severity signature $(attack) from $(srcip) to $(dstip), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips,fortigate_ips_low,attack,fortigate_oob,fortigate_oob_ips,</group>
+  </rule>
+
+  <rule id="622051" level="10">
+    <if_sid>180702</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB IPS medium severity signature $(attack) from $(srcip) to $(dstip), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips,fortigate_ips_medium,attack,fortigate_oob,fortigate_oob_ips,</group>
+  </rule>
+
+  <rule id="622052" level="10">
+    <if_sid>180706</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB IPS signature $(attack) blocked from $(srcip) to $(dstip), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips,fortigate_ips_blocked,attack,fortigate_oob,fortigate_oob_ips,</group>
+  </rule>
+
+  <rule id="622053" level="10">
+    <if_sid>180700</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="severity" negate="yes">low|information|medium|high|critical</field>
+    <match type="pcre2" negate="yes">action="(dropped|blocked|reset|clear_session)"</match>
+    <description>FortiGate: OOB IPS event $(attack) from $(srcip) to $(dstip), severity $(severity), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips,fortigate_ips_event,attack,fortigate_oob,fortigate_oob_ips,</group>
+  </rule>
+
+  <rule id="622054" level="10">
+    <if_sid>120801</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="logid" type="pcre2">^\d{5}(?:0819[2-5]|0820[2-5]|0821[2-9]|0822[0-3]|08448|0845[0-2])$</field>
+    <description>FortiGate: OOB antivirus detected $(virus) in $(filename) from $(srcip) to $(dstip), action $(action)</description>
+    <mitre>
+      <id>T1204</id>
+      <id>T1105</id>
+    </mitre>
+    <group>fortigate_antivirus,fortigate_av_detection,attack,fortigate_oob,pci_dss_5.1,</group>
+  </rule>
+
+  <rule id="622055" level="10">
+    <if_sid>100902</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB web filter high risk category $(catdesc) for $(hostname) from $(srcip), action $(action)</description>
+    <mitre>
+      <id>T1566.002</id>
+      <id>T1071</id>
+    </mitre>
+    <group>fortigate_webfilter,fortigate_webfilter_highrisk,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622056" level="10">
+    <if_sid>100901</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="logid" type="pcre2">^\d{5}(?:1364[89]|1365[0-3])$</field>
+    <description>FortiGate: OOB web filter antiphishing match for $(hostname) from $(srcip), action $(action)</description>
+    <mitre>
+      <id>T1566.002</id>
+    </mitre>
+    <group>fortigate_webfilter,fortigate_webfilter_block,fortigate_webfilter_antiphishing,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622057" level="10">
+    <if_sid>101000</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="logid" type="pcre2">^\d{5}5460[01]$</field>
+    <description>FortiGate: OOB DNS filter botnet C&amp;C lookup $(qname) from $(srcip), action $(action)</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <group>fortigate_dns,fortigate_dns_botnet,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622058" level="10">
+    <if_sid>101000</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="logid" type="pcre2">^\d{5}54803$</field>
+    <field name="catdesc">Malicious Websites|Phishing|Spam URLs|Botnet|Command and Control</field>
+    <description>FortiGate: OOB DNS filter high risk category $(catdesc) for $(qname) from $(srcip), action $(action)</description>
+    <mitre>
+      <id>T1071.004</id>
+      <id>T1566.002</id>
+    </mitre>
+    <group>fortigate_dns,fortigate_dns_highrisk,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622059" level="10">
+    <if_sid>600030</if_sid>
+    <field name="vd">^oob$</field>
+    <description>FortiGate: OOB WAF signature $(msg) from $(srcip) to $(url), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_waf,fortigate_waf_signature,attack,fortigate_oob,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="622060" level="10">
+    <if_sid>500104</if_sid>
+    <field name="vd">^oob$</field>
+    <field name="subtype">^waf$</field>
+    <field name="logid" type="pcre2">^\d{5}(?:3025[1-3]|30255|3025[78]|30261)$</field>
+    <description>FortiGate: OOB WAF $(eventtype) violation from $(srcip) to $(url), action $(action)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>syslog,firewall,fortigate_waf_violation,attack,fortigate_oob,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="622061" level="11" frequency="5" timeframe="180">
+    <if_matched_group>fortigate_oob_ips</if_matched_group>
+    <field name="vd">^oob$</field>
+    <same_srcip />
+    <description>FortiGate: OOB IPS events from $(srcip) 5 times within 180 seconds, possible vulnerability scan</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips,fortigate_ips_scanning,recon,fortigate_oob,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="622062" level="11" frequency="3" timeframe="300">
+    <if_matched_group>fortigate_oob_ips</if_matched_group>
+    <field name="vd">^oob$</field>
+    <same_field>attack</same_field>
+    <same_dstip />
+    <description>FortiGate: OOB IPS attack $(attack) against $(dstip) 3 times within 300 seconds</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips,fortigate_ips_persistent_attack,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622063" level="11" frequency="3" timeframe="600">
+    <if_matched_sid>622054</if_matched_sid>
+    <field name="vd">^oob$</field>
+    <same_dstip />
+    <description>FortiGate: OOB antivirus detections against $(dstip) 3 times within 600 seconds</description>
+    <mitre>
+      <id>T1204</id>
+    </mitre>
+    <group>fortigate_antivirus,fortigate_av_repeated,attack,fortigate_oob,</group>
+  </rule>
+
+  <rule id="622064" level="11" frequency="4" timeframe="300">
+    <if_matched_sid>622055</if_matched_sid>
+    <field name="vd">^oob$</field>
+    <same_srcip />
+    <description>FortiGate: OOB web filter high risk category requests from $(srcip) 4 times within 300 seconds</description>
+    <mitre>
+      <id>T1566</id>
+    </mitre>
+    <group>fortigate_webfilter,fortigate_webfilter_correlation,attack,fortigate_oob,</group>
+  </rule>
+</group>

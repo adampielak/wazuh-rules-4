@@ -1,0 +1,71 @@
+
+<group name="kubernetes,k3s,container_logs,">
+
+  
+  <rule id="232750" level="0">
+    <decoded_as>k3s-container</decoded_as>
+    <description>K3s: container log line on $(hostname)</description>
+    <group>k3s_container_line,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232751" level="0">
+    <if_sid>232750</if_sid>
+    <program_name>^stderr$</program_name>
+    <description>K3s: container stderr on $(hostname)</description>
+    <group>k3s_container_stderr,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232752" level="3">
+    <if_sid>232750</if_sid>
+    <field name="cri_msg" type="pcre2">^W\d{4} </field>
+    <description>k3s container WARNING: $(cri_msg)</description>
+    <group>k3s_container_warning,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232753" level="6">
+    <if_sid>232750</if_sid>
+    <field name="cri_msg" type="pcre2">^E\d{4} </field>
+    <description>k3s container ERROR: $(cri_msg)</description>
+    <group>k3s_container_error,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232754" level="9">
+    <if_sid>232750</if_sid>
+    <field name="cri_msg" type="pcre2">^F\d{4} </field>
+    <description>k3s container FATAL: $(cri_msg)</description>
+    <group>k3s_container_fatal,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232760" level="7">
+    <if_sid>232750</if_sid>
+    <field name="cri_msg" type="pcre2">(?i)(permission denied|forbidden|unauthorized|authentication fail|invalid token|access denied)</field>
+    <description>k3s container: auth/permission failure - $(cri_msg)</description>
+    <group>k3s_container_authz,authentication_failures,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="232761" level="8">
+    <if_sid>232750</if_sid>
+    <field name="cri_msg" type="pcre2">(?i)(panic:|segfault|OOMKilled|out of memory|CrashLoopBackOff|failed to pull image)</field>
+    <description>k3s container: crash/resource failure - $(cri_msg)</description>
+    <group>k3s_container_crash,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

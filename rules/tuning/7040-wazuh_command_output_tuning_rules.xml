@@ -1,0 +1,16 @@
+<group name="ossec,">
+  <rule id="530100" level="0">
+    <if_sid>530</if_sid>
+    <match>^ossec: output: 'df -P': </match>
+    <regex negate="yes">100%</regex>
+    <description>Wazuh Command Monitoring: df -P filesystem usage below 100% suppressed (periodic capacity snapshot, full partitions handled by rule 531)</description>
+    <group>process_monitor,</group>
+  </rule>
+
+  <rule id="530101" level="0">
+    <if_sid>530</if_sid>
+    <match>^ossec: output: 'df -h': </match>
+    <description>Wazuh Command Monitoring: df -h filesystem usage line suppressed (periodic capacity snapshot, duplicate of df -P)</description>
+    <group>process_monitor,</group>
+  </rule>
+</group>

@@ -1,0 +1,22 @@
+<group name="dovecot,">
+    <rule id="640000" level="3">
+        <if_sid>9700</if_sid>
+        <match>-login: Logged in: user=</match>
+        <regex negate="yes" type="pcre2">, secured,</regex>
+        <description>Dovecot: successful mailbox login from the network</description>
+        <mitre>
+            <id>T1078</id>
+        </mitre>
+        <group>dovecot_login_success,</group>
+    </rule>
+
+    <rule id="640001" level="5">
+        <if_sid>9705</if_sid>
+        <match>-login: Login aborted: </match>
+        <description>Dovecot: failed mailbox login</description>
+        <mitre>
+            <id>T1110</id>
+        </mitre>
+        <group>invalid_login,authentication_failed,dovecot_login_failed,pci_dss_10.2.4,pci_dss_10.2.5,gpg13_7.1,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    </rule>
+</group>

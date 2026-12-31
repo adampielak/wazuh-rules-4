@@ -1,0 +1,59 @@
+<group name="syscheck,ssh_privkey,credential_access,">
+
+  
+  <rule id="119910" level="11">
+    <if_sid>554</if_sid>
+    <field name="file">/root/.ssh/id_rsa$</field>
+    <description>SSH: private key id_rsa modified or created in /root/.ssh</description>
+    <mitre>
+      <id>T1552.004</id>
+    </mitre>
+    <group>credential_access,ssh_privkey,pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,tsc_CC7.2,</group>
+  </rule>
+
+  
+  <rule id="119911" level="11">
+    <if_sid>554</if_sid>
+    <field name="file">/home/\S+/\.ssh/id_rsa$</field>
+    <description>SSH: private key id_rsa modified or created in $(file)</description>
+    <mitre>
+      <id>T1552.004</id>
+    </mitre>
+    <group>credential_access,ssh_privkey,pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,tsc_CC7.2,</group>
+  </rule>
+
+  
+  <rule id="119912" level="11">
+    <if_sid>554</if_sid>
+    <field name="file">/var/lib/\S+/\.ssh/id_rsa$</field>
+    <description>SSH: private key id_rsa modified or created in service account dir $(file)</description>
+    <mitre>
+      <id>T1552.004</id>
+    </mitre>
+    <group>credential_access,ssh_privkey,pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,tsc_CC7.2,</group>
+  </rule>
+
+  
+  <rule id="119913" level="11">
+    <if_sid>553</if_sid>
+    <field name="file">\.ssh/id_rsa$</field>
+    <description>SSH: private key id_rsa deleted from $(file) - possible exfil cleanup</description>
+    <mitre>
+      <id>T1552.004</id>
+      <id>T1070.004</id>
+    </mitre>
+    <group>credential_access,ssh_privkey,pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,tsc_CC7.2,</group>
+  </rule>
+
+  
+  <rule id="119914" level="11">
+    <if_sid>80700, 92600</if_sid>
+    <field name="audit.key">ssh_privkey_read</field>
+    <description>SSH: private key id_rsa read access detected (audit) - user: $(audit.auid)</description>
+    <mitre>
+      <id>T1552.004</id>
+    </mitre>
+    <group>credential_access,ssh_privkey,pci_dss_10.6.1,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.14,tsc_CC7.2,</group>
+  </rule>
+
+</group>

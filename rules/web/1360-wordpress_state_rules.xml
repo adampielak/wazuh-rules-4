@@ -1,0 +1,481 @@
+<group name="wordpress_state,">
+  <rule id="609000" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="source">^wp-state-monitor$</field>
+    <description>WordPress state monitor: collector event received</description>
+    <group>wordpress_state,</group>
+  </rule>
+
+  <rule id="609001" level="7">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_USER_CREATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: user account created (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609020" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_USER_CREATED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: user account created during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609002" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_USER_DELETED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: user account deleted (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609021" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_USER_DELETED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: user account deleted during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_account,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609003" level="10">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_ROLE_CHANGED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: user role changed (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609022" level="6">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_ROLE_CHANGED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: user role changed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609004" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_ADMIN_CREATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: administrator account created (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609023" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_ADMIN_CREATED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: administrator account created during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609005" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PRIVILEGE_ESCALATION$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: user privilege escalation detected (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609024" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PRIVILEGE_ESCALATION$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: user privilege escalation detected during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609006" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_ADDED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: plugin added (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609025" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_ADDED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: plugin added during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609007" level="5">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_REMOVED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: plugin removed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609026" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_REMOVED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: plugin removed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609008" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_ACTIVATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: plugin activated (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609027" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_ACTIVATED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: plugin activated during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609009" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_UPDATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: plugin version changed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609028" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_UPDATED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: plugin version changed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609010" level="5">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_THEME_CHANGED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: theme changed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609029" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_THEME_CHANGED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: theme changed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609011" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_CORE_UPDATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: core version changed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609030" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_CORE_UPDATED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: core version changed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609012" level="5">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_CORE_OUTDATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: core version is outdated (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609031" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_CORE_OUTDATED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: core version is outdated during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609013" level="10">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_VULNERABLE_COMPONENT$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: component flagged as vulnerable (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_vulnerability,</group>
+  </rule>
+
+  <rule id="609032" level="6">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_VULNERABLE_COMPONENT$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: component flagged as vulnerable during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_vulnerability,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609014" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_INTEGRITY_FAILURE$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: integrity check failed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_integrity,</group>
+  </rule>
+
+  <rule id="609033" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_INTEGRITY_FAILURE$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: integrity check failed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_integrity,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609015" level="10">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_CONFIG_CHANGED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: critical configuration changed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_config,</group>
+  </rule>
+
+  <rule id="609034" level="6">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_CONFIG_CHANGED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: critical configuration changed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_config,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609016" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_SUSPICIOUS_FILE$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: suspicious file detected (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_integrity,</group>
+  </rule>
+
+  <rule id="609035" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_SUSPICIOUS_FILE$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: suspicious file detected during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_integrity,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609017" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_UNEXPECTED_CRON_CHANGE$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: scheduled task set changed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_config,</group>
+  </rule>
+
+  <rule id="609036" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_UNEXPECTED_CRON_CHANGE$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: scheduled task set changed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_config,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609018" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_MONITORING_FAILED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: monitoring check failed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_health,</group>
+  </rule>
+
+  <rule id="609037" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_MONITORING_FAILED$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: monitoring check failed during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_health,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609019" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_BASELINE_DRIFT$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: state differs from approved baseline (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_config,</group>
+  </rule>
+
+  <rule id="609038" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_BASELINE_DRIFT$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: state differs from approved baseline during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_config,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609039" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_ADMIN_REMOVED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: administrator account removed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609040" level="10">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_ADMIN_CHANGED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: administrator account attributes changed (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609041" level="10">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_APP_PASSWORD_ADDED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: application password added (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609042" level="6">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_APP_PASSWORD_REMOVED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: application password removed (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609043" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_BULK_USER_CREATION$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: bulk user creation detected (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609044" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_SUPERADMIN_CHANGED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: super administrator set changed (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,</group>
+  </rule>
+
+  <rule id="609045" level="6">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_PLUGIN_DEACTIVATED$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: plugin deactivated (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_inventory,</group>
+  </rule>
+
+  <rule id="609046" level="3">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_MONITORING_HEARTBEAT$</field>
+    <match>"collection_status":"COMPLETE"</match>
+    <description>WordPress state monitor: collector heartbeat, collection ok (site $(site_id))</description>
+    <group>wordpress_state,wordpress_health,wordpress_heartbeat,</group>
+  </rule>
+
+  <rule id="609049" level="4">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type" type="pcre2">^WORDPRESS_(?:ADMIN_REMOVED|ADMIN_CHANGED|APP_PASSWORD_ADDED|APP_PASSWORD_REMOVED|BULK_USER_CREATION|SUPERADMIN_CHANGED|PLUGIN_DEACTIVATED)$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: account or plugin state change during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <group>wordpress_state,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609050" level="12">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_IOC_ACCOUNT_PRESENT$</field>
+    <match>"maintenance_window":false</match>
+    <description>WordPress state monitor: account matching a known incident indicator is present (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,wordpress_ioc,</group>
+  </rule>
+
+  <rule id="609051" level="8">
+    <if_sid>609000</if_sid>
+    <field name="wp_event_type">^WORDPRESS_IOC_ACCOUNT_PRESENT$</field>
+    <match>"maintenance_window":true</match>
+    <description>WordPress state monitor: account matching a known incident indicator is present during a declared maintenance window (site $(site_id), object $(object_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_account,wordpress_ioc,wordpress_maintenance,</group>
+  </rule>
+
+  <rule id="609072" level="11">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)^(?!.*/wp-content/).*/wp-(?:admin|includes)/</field>
+    <description>WordPress: core file added or modified under wp-admin or wp-includes ($(file))</description>
+    <group>syscheck,wordpress_state,wordpress_fim,</group>
+  </rule>
+
+  <rule id="609073" level="11">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)/wp-content/(?:db|object-cache|advanced-cache|sunrise|maintenance)\.php$</field>
+    <description>WordPress: drop-in file added or modified in wp-content ($(file))</description>
+    <group>syscheck,wordpress_state,wordpress_fim,</group>
+  </rule>
+
+  <rule id="609074" level="12">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)/wp-content/(?:uploads|mu-plugins)/.*(?:\.(?:phtml|pht|phar|phps|php[3-8])|/\.user\.ini)$</field>
+    <description>WordPress: PHP-capable file with a non-.php extension or .user.ini added or modified under uploads or mu-plugins ($(file))</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,wordpress_state,wordpress_fim,</group>
+  </rule>
+
+  <rule id="609075" level="8">
+    <if_sid>553</if_sid>
+    <field name="file" type="pcre2">(?i)/(?:wp-config\.php|\.htaccess)$|/wp-content/(?:mu-plugins/[^/]+\.php|themes/[^/]+/(?:functions|404)\.php)$</field>
+    <description>WordPress: critical WordPress file deleted ($(file))</description>
+    <group>syscheck,wordpress_state,wordpress_fim,</group>
+  </rule>
+
+  <rule id="609090" level="12" frequency="2" timeframe="3600">
+    <if_sid>609016</if_sid>
+    <if_matched_sid>609004</if_matched_sid>
+    <same_field>site_id</same_field>
+    <description>WordPress state monitor: suspicious file detected after administrator account creation on the same site (site $(site_id))</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>wordpress_state,wordpress_correlation,</group>
+  </rule>
+</group>

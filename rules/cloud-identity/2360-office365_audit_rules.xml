@@ -1,0 +1,1456 @@
+<group name="office365,">
+  <rule id="108000" level="3">
+    <location>office365</location>
+    <description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+    <options>no_full_log</options>
+  </rule>
+<rule id="108001" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UserLoggedIn$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1078</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108002" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Update group.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1484</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108003" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Update user.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1484</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108004" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Delete group.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1484</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108005" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Add user.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1136</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108006" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Add member to group.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108007" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Add registered owner to device.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108008" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Add registered users to device.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108009" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Change user password.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108010" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ReportingAccessed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1083</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108011" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^FileVisited$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1083</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108012" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^TeamsSessionStarted$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108013" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Update device.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108014" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MemberRemoved$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108015" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^TeamSettingChanged$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1484</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108016" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ViewReport$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1083</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108017" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ThreadViewed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1083</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108018" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^LaunchPowerApp$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108019" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ListForms$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1083</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108020" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^FileDownloaded$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1105</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108021" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^FileCreated$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1204</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108022" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Add device.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108023" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^EditForm$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1565</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108024" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ViewForm$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1083</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108025" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MemberAdded$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1069</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108026" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ExportForm$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1567</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108027" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageCreation$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1114</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108028" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageUpdated$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1114</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108029" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UserSubmissionTriage$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1566</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108030" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageCreatedHasLink$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1189</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108031" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^CreateResponse$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1114</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108032" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MeetingDetail$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108033" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^PreviewForm$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1567</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108034" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ViewRuntimeForm$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1567</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108035" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MeetingParticipantDetail$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108036" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageUpdatedNotification$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108037" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^SubscribedToMessages$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108038" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^RunEmailSubscription$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108039" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^AnalyzedByExternalApplication$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108040" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^AppInstalled$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1518</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108041" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^AuthorizeCustomTag$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1078</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108042" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Change user license.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108043" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ConnectFromExternalApplication$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1518</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108044" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^CreateDataset$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108045" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^CreateGatewayClusterDatasource$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1518</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108046" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^CreateReport$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108047" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^CustomFieldOrLookupTableModified$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1518</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108048" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^DeleteDataset$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1564</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108049" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^DeleteReport$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1564</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108050" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^DlpRuleMatch$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108051" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^DLPRuleUndo$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108052" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^DownloadReport$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108053" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^EditDataset$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108054" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^EditFlow$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108055" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^EditForm$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108056" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ExportArtifact$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108057" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ExportReport$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108058" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GenerateDataflowSasToken$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108059" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GenerateScreenshot$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108060" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetAllGatewayClusterDatasources$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108061" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Get-ComplianceSearchAction$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108062" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Get-CSSimpleUrlConfiguration$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108063" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Get-CsTeamsUpgradeOverridePolicy$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108064" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetGatewayClusterDatasourceStatus$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108065" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetGatewayClusters$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108066" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetGatewayClusterStatus$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108067" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetGatewayClusterSupportedDatasources$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108068" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetGatewayRegions$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108069" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Get-QuarantineMessage$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108070" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Get-QuarantineMessageHeader$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108071" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetSnapshots$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108072" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetWorkspaces$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108073" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Import$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108074" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^InsightGenerated$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108075" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MemberRoleChanged$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1098</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108076" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageDeleted$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1564</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108077" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageEditedHasLink$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1114</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108078" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^MessageHostedContentRead$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108079" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ProjectAccessed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108080" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ProjectCheckedIn$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108081" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ProjectCheckedOut$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108082" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ProjectPublished$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108083" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^PublishPowerApp$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108084" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^QuarantineViewMessageHeader$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1114</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108085" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^RefreshDataset$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108086" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^SearchDataInsightsSubscription$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108087" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^SearchMtpRoleInfo$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108088" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^SearchMtpStatus$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108089" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^SetScheduledRefresh$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108090" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamEditUserSettings$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1078</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108091" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamInvokeChannelView$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108092" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamInvokeGetTranscript$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108093" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamInvokeVideoSetLink$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108094" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamInvokeVideoThumbnailUpload$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108095" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamInvokeVideoUpload$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108096" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^StreamInvokeVideoView$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108097" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^TabUpdated$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108098" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^TeamCreated$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1078</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108099" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Update StsRefreshTokenValidFrom Timestamp.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108100" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UpdateApp$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1137</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108101" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UpdatedUserMyAnalyticsSettings$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1078</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108102" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UpdateFormSetting$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108103" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UpdatePowerApp$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108104" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ViewDashboard$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108105" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ViewedSearchExported$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108106" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^ViewResponse$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108107" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^HeartBeat$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1538</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108108" level="12">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Delete user.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1531</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108109" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^DeleteDatasetRows$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108110" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Device no longer compliant.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1552</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108111" level="12">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Disable account.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1531</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108112" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UserSubmission$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1114</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108113" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^AlertEntityGenerated$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1562</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108114" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^AlertTriggered$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1562</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108115" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^BindMonikersToDatasources$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108116" level="10">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Delete device.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1531</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108117" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GenerateCustomVisualAADAccessToken$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108118" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^GetSummaryLink$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108119" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^OptInForPPUTrial$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108120" level="3">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^OptInForProTrial$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1213</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108121" level="13">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^Remove users strong authentication phone app detail.$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1552</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108122" level="5">
+<if_sid>108000</if_sid>
+<field name="office365.Operation">^UserLoginFailed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1078</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+
+<rule id="108123" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^IdsLocked$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108124" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^UserStrongAuthClientAuthNRequiredInterrupt$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108125" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^DeviceAuthenticationFailed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108126" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^PasswordResetRegistrationRequiredInterrupt$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108127" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^SsoArtifactExpiredDueToConditionalAccess$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108128" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^AuthenticationFailedSasError$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108129" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^UserStrongAuthClientAuthNRequired$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1552</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108130" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^InvalidGrantDeviceNotFound$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108131" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^MisconfiguredApplicationWithReasonsListed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1526</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108132" level="10">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^SsoArtifactRevoked$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108133" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^SsoUserAccountNotFoundInResourceTenant$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108134" level="10">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^UserDisabled$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108135" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^FlowTokenExpired$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108136" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^UserStrongAuthEnrollmentRequiredInterrupt$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1552</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108137" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^MessagePromptInterrupt$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1552</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108138" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^InvalidReplyTo$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1539</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108139" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^MissingSigningKeyCertificateNotConfigured$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1539</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108140" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^NotAllowedTenantRestrictedTenant$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108141" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^DeviceAuthenticationRequired$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108142" level="10">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^PassThroughUserMfaError$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108143" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^UserStrongAuthEnrollmentRequired$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1621</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108144" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^BrokerAppNotInstalledDeviceAuthenticationFailed$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108145" level="10">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^DeviceIsDisabled$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1606</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108146" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^AdminConsentRequired$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108147" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^GuestUserInPendingState$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108148" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^InvalidResourceServicePrincipalNotFound$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108149" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^RequestExceededGatewayTimeout$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108150" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^TriggerBrowserCapabilitiesInterrupt$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1539</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108151" level="5">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^FreshTokenNeeded$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+<rule id="108152" level="10">
+<if_sid>108122</if_sid>
+<field name="office365.LogonError">^UnauthorizedClientDoesNotMatchRequest$</field>
+<description>Office 365: $(office365.Workload) $(office365.Operation) operation.</description>
+<mitre>
+<id>T1087</id>
+</mitre>
+<options>no_full_log</options>
+</rule>
+
+<rule id="108153" level="12">
+<if_sid>91531</if_sid>
+<field name="office365.Operation" type="pcre2">^(New-InboxRule|Set-InboxRule|UpdateInboxRules)$</field>
+<field name="office365.Parameters" type="pcre2">"Name":\s*"(ForwardTo|RedirectTo|ForwardAsAttachmentTo)"</field>
+<description>Office 365: Mail forwarding rule created/changed for $(office365.UserId) - possible BEC</description>
+<mitre>
+<id>T1114.003</id>
+</mitre>
+<options>no_full_log</options>
+<group>Exchange,BEC,</group>
+</rule>
+
+<rule id="108154" level="12">
+<if_sid>91531</if_sid>
+<field name="office365.Operation">^UpdateInboxRules$</field>
+<field name="office365.OperationProperties" type="pcre2">(ForwardToRecipientsAction|RedirectToRecipientsAction|ForwardAsAttachmentToRecipientsAction)</field>
+<description>Office 365: Mail forwarding rule created/changed via Outlook client for $(office365.UserId) - possible BEC</description>
+<mitre>
+<id>T1114.003</id>
+</mitre>
+<options>no_full_log</options>
+<group>Exchange,BEC,</group>
+</rule>
+
+<rule id="108155" level="12">
+<if_sid>91531</if_sid>
+<field name="office365.Operation">^Set-Mailbox$</field>
+<field name="office365.Parameters" type="pcre2">"Name":\s*"ForwardingSmtpAddress"</field>
+<description>Office 365: Mailbox-level forwarding configured for $(office365.UserId) - possible BEC</description>
+<mitre>
+<id>T1114.003</id>
+</mitre>
+<options>no_full_log</options>
+<group>Exchange,BEC,</group>
+</rule>
+
+<rule id="108156" level="10" frequency="30" timeframe="120" ignore="60">
+<if_matched_sid>91702</if_matched_sid>
+<same_field>office365.UserId</same_field>
+<description>Office 365: Early warning - $(office365.UserId) downloaded 30+ files in 120s</description>
+<mitre>
+<id>T1213.002</id>
+</mitre>
+<options>no_full_log</options>
+<group>OneDrive,SharePoint,</group>
+</rule>
+
+<rule id="108157" level="12">
+<if_sid>91711</if_sid>
+<field name="office365.ModifiedPropertiess" type="pcre2">"NewValue":\s*"(Global Administrator|Company Administrator)"</field>
+<description>Office 365: User $(office365.UserId) granted Global Administrator role</description>
+<mitre>
+<id>T1098.003</id>
+</mitre>
+<options>no_full_log</options>
+<group>AzureActiveDirectory,privilege_escalation,</group>
+</rule>
+
+<rule id="108158" level="10">
+<if_sid>91531</if_sid>
+<field name="office365.Operation">^Consent to application\.$</field>
+<description>Office 365: OAuth application consent granted by $(office365.UserId) for app $(office365.ObjectId)</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+<group>AzureActiveDirectory,oauth,</group>
+</rule>
+
+<rule id="108159" level="12">
+<if_sid>108158</if_sid>
+<field name="office365.ModifiedPropertiess" type="pcre2">"ConsentContext\.IsAdminConsent"[^}]*"NewValue":\s*"True"|"NewValue":\s*"True"[^}]*"ConsentContext\.IsAdminConsent"</field>
+<description>Office 365: Admin-level OAuth consent granted by $(office365.UserId) for app $(office365.ObjectId) - review scopes</description>
+<mitre>
+<id>T1528</id>
+</mitre>
+<options>no_full_log</options>
+<group>AzureActiveDirectory,oauth,</group>
+</rule>
+</group>

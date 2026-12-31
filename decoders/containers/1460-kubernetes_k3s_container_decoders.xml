@@ -1,0 +1,10 @@
+
+<decoder name="k3s-container">
+  <prematch type="pcre2">^[FP] </prematch>
+</decoder>
+
+<decoder name="k3s-container-line">
+  <parent>k3s-container</parent>
+  <regex type="pcre2">^[FP] (.*)$</regex>
+  <order>cri_msg</order>
+</decoder>

@@ -1,0 +1,57 @@
+<var name="IDS_FREQ">10</var>
+
+<group name="ids,">
+  <rule id="20100" level="8">
+    <category>ids</category>
+    <if_fts></if_fts>
+    <description>IDS: First time this IDS alert is generated.</description>
+    <group>fts,</group>
+  </rule>
+
+  <rule id="20101" level="6">
+    <category>ids</category>
+    <check_if_ignored>srcip, id</check_if_ignored>
+    <description>IDS: event $(id).</description>
+  </rule>
+
+  <rule id="20102" level="0">
+    <if_sid>20100, 20101</if_sid>
+    <decoded_as>snort</decoded_as>
+    <id>^1:1852:|^1:368:|^1:384:|^1:366:|^1:402:|^1:408:|^1:1365:|</id>
+    <id>^1:480:|^1:399:|^1:2925:</id>
+    <description>Snort: excluded IDS signatures 1:1852, 1:368, 1:384, 1:366, 1:402, 1:408, 1:1365, 1:480, 1:399 and 1:2925</description>
+  </rule>
+
+  <rule id="20152" level="10" frequency="$IDS_FREQ" timeframe="120" ignore="90">
+    <if_matched_sid>20101</if_matched_sid>
+    <same_id />
+    <check_if_ignored>id</check_if_ignored>
+    <description>IDS: Multiple IDS alerts for same id.</description>
+    <group>pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,</group>
+  </rule>
+
+  <rule id="20151" level="10" frequency="$IDS_FREQ" timeframe="120" ignore="90">
+    <if_matched_sid>20101</if_matched_sid>
+    <same_source_ip />
+    <check_if_ignored>srcip, id</check_if_ignored>
+    <description>IDS: Multiple IDS events from same source ip.</description>
+    <group>pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,</group>
+  </rule>
+
+  <rule id="20161" level="11" frequency="5" timeframe="3800">
+    <if_matched_sid>20151</if_matched_sid>
+    <same_source_ip />
+    <same_id />
+    <ignore>srcip, id</ignore>
+    <description>IDS: Multiple IDS events from same source ip (ignoring now this srcip and id).</description>
+    <group>pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="20162" level="11" frequency="5" timeframe="3800">
+    <if_matched_sid>20152</if_matched_sid>
+    <same_id />
+    <ignore>id</ignore>
+    <description>IDS: Multiple IDS alerts for same id (ignoring now this id).</description>
+    <group>pci_dss_10.6.1,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+</group>

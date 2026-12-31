@@ -1,0 +1,66 @@
+<group name="tacacs,tacacs_ng,">
+    <rule id="629150" level="0">
+        <decoded_as>tac_plus-ng</decoded_as>
+        <description>TACACS+: tac_plus-ng log record</description>
+    </rule>
+
+    <rule id="629151" level="3">
+        <if_sid>629150</if_sid>
+        <action type="pcre2">^(?:start|stop|update)$</action>
+        <description>TACACS+: tac_plus-ng accounting record for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_acct_record,</group>
+    </rule>
+
+    <rule id="629152" level="3">
+        <if_sid>629150</if_sid>
+        <field name="tacacs.result">^permit$</field>
+        <description>TACACS+: tac_plus-ng authorization permitted for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_authz,</group>
+    </rule>
+
+    <rule id="629153" level="5">
+        <if_sid>629150</if_sid>
+        <field name="tacacs.result">^deny$</field>
+        <description>TACACS+: tac_plus-ng authorization denied for $(dstuser) on NAS $(tacacs.nas)</description>
+        <group>tacacs_authz,access_denied,</group>
+        <mitre>
+            <id>T1078</id>
+        </mitre>
+    </rule>
+
+    <rule id="629154" level="2">
+        <if_sid>629153</if_sid>
+        <regex type="pcre2">\t\t\t\tdeny\t</regex>
+        <description>TACACS+: tac_plus-ng authorization lookup without terminal and client address denied, kept in archives only</description>
+    </rule>
+
+    <rule id="629155" level="3">
+        <if_sid>629150</if_sid>
+        <field name="tacacs.result">^succeeded$</field>
+        <description>TACACS+: tac_plus-ng authentication succeeded for $(dstuser) from NAS $(tacacs.nas)</description>
+        <group>authentication_success,</group>
+        <mitre>
+            <id>T1078</id>
+        </mitre>
+    </rule>
+
+    <rule id="629156" level="5">
+        <if_sid>629150</if_sid>
+        <field name="tacacs.result" type="pcre2">^(?:failed|denied|error)$</field>
+        <description>TACACS+: tac_plus-ng authentication failed for $(dstuser) from NAS $(tacacs.nas)</description>
+        <group>authentication_failed,</group>
+        <mitre>
+            <id>T1110</id>
+        </mitre>
+    </rule>
+
+    <rule id="629157" level="10" frequency="5" timeframe="180">
+        <if_matched_sid>629156</if_matched_sid>
+        <same_field>tacacs.nas</same_field>
+        <description>TACACS+: Repeated tac_plus-ng authentication failures from NAS $(tacacs.nas)</description>
+        <group>authentication_failures,</group>
+        <mitre>
+            <id>T1110</id>
+        </mitre>
+    </rule>
+</group>

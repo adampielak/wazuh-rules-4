@@ -1,0 +1,93 @@
+<decoder name="keycloak-master">
+  <prematch>org.keycloak.events</prematch>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>type="(\S+)", </regex>
+  <order>type</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>operationType="(\S+)", </regex>
+  <order>operationType</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>resourceType="(\S+)", </regex>
+  <order>resourceType</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>resourcePath="(\S+)"</regex>
+  <order>resourcePath</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>realmId="(\S+)", </regex>
+  <order>realmId</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>realmName="(\S+)", </regex>
+  <order>realmName</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>clientId="(\S+)", </regex>
+  <order>clientId</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>userId="(\S+)", </regex>
+  <order>userId</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>ipAddress="(\S+)", </regex>
+  <order>ipAddress</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>error="(\S+)", </regex>
+  <order>error</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>auth_method="(\S+)", </regex>
+  <order>auth_method</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>grant_type="(\S+)", </regex>
+  <order>grant_type</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>client_auth_method="(\S+)"</regex>
+  <order>client_auth_method</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>username="(\S+)"</regex>
+  <order>username</order>
+</decoder>
+
+<decoder name="keycloak-childs">
+  <parent>keycloak-master</parent>
+  <regex>scope="(\.+)",</regex>
+  <order>scope</order>
+</decoder>

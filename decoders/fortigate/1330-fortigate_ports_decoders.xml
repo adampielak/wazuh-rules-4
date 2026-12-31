@@ -1,0 +1,48 @@
+
+
+<decoder name="fortigate_hw_ports">
+    <prematch>ports:</prematch>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex>(\S+) (\d+) ports:</regex>
+    <order>srcip, event_code</order>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex offset="after_parent">\s+port (\d+) is now (\S+)</regex>
+    <order>port_number, port_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex offset="after_parent">\s+trunk (\S+) is now (\S+)</regex>
+    <order>trunk_name, trunk_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex offset="after_parent">\s+port (\d+) in (\S+) is now (\S+)</regex>
+    <order>port_number, trunk_name, port_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex>(\w+ \d+ \d+:\d+:\d+) \S+ \d+ ports:</regex>
+    <order>device_timestamp</order>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex offset="after_parent">\s+(\S+): port (\S+) is now (\S+)</regex>
+    <order>switch_name, port_number, port_status</order>
+</decoder>
+
+<decoder name="fortigate_hw_ports_fields">
+    <parent>fortigate_hw_ports</parent>
+    <regex offset="after_parent">\s+(\S+): port (\S+) is Blocked by (\S+)</regex>
+    <order>switch_name, port_number, blocking_protocol</order>
+</decoder>
+

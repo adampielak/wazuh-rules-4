@@ -1,0 +1,76 @@
+<decoder name="calico-felix">
+  <prematch type="pcre2">\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ \[(?:INFO|WARNING|ERROR|FATAL|DEBUG|WARN|CRITICAL)\]\[\d+\] felix/</prematch>
+  <regex type="pcre2">\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ \[(\w+)\]\[(\d+)\] (\S+)(?: \d+)?: (.*)</regex>
+  <order>calico.level, calico.pid, calico.source_file, calico.message</order>
+</decoder>
+
+<decoder name="calico-felix-action">
+  <parent>calico-felix</parent>
+  <regex type="pcre2">action=(allow|deny|DROP|ACCEPT|RETURN)\b</regex>
+  <order>calico.action</order>
+</decoder>
+
+<decoder name="calico-felix-ips">
+  <parent>calico-felix</parent>
+  <regex type="pcre2">src[_]?ip=([0-9a-f:.]+).*dst[_]?ip=([0-9a-f:.]+)</regex>
+  <order>calico.src_ip, calico.dst_ip</order>
+</decoder>
+
+<decoder name="calico-felix-proto">
+  <parent>calico-felix</parent>
+  <regex type="pcre2">proto=(tcp|udp|icmp|sctp).*dport=(\d+)</regex>
+  <order>calico.proto, calico.dport</order>
+</decoder>
+
+<decoder name="calico-felix-policy">
+  <parent>calico-felix</parent>
+  <regex type="pcre2">policy[_\s]?(?:name)?=([^\s,]+)</regex>
+  <order>calico.policy</order>
+</decoder>
+
+<decoder name="calico-felix-endpoint">
+  <parent>calico-felix</parent>
+  <regex type="pcre2">endpoint=([^\s,]+)</regex>
+  <order>calico.endpoint</order>
+</decoder>
+
+<decoder name="calico-felix-json">
+  <prematch type="pcre2">"msg"\s*:\s*"[^"]*(?:policy|endpoint|dataplane|BGP|route|iptable|ipset|Felix|calico)[^"]*"</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
+
+<decoder name="calico-felix-json-action">
+  <parent>calico-felix-json</parent>
+  <regex type="pcre2">"action"\s*:\s*"(allow|deny|DROP|ACCEPT)"</regex>
+  <order>calico.action</order>
+</decoder>
+
+<decoder name="calico-felix-json-ips">
+  <parent>calico-felix-json</parent>
+  <regex type="pcre2">"src_ip"\s*:\s*"([^"]+)".*?"dst_ip"\s*:\s*"([^"]+)"</regex>
+  <order>calico.src_ip, calico.dst_ip</order>
+</decoder>
+
+<decoder name="calico-bgp">
+  <prematch type="pcre2">\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \x3C(?:INFO|ERR|WARN|DEBUG|TRACE)\x3E Peer\s</prematch>
+  <regex type="pcre2">\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \x3C(\w+)\x3E (Peer\s+[\d.a-f:]+)\s+(.*)</regex>
+  <order>calico.bgp_level, calico.bgp_peer, calico.bgp_message</order>
+</decoder>
+
+<decoder name="calico-iptables-drop">
+  <prematch type="pcre2">\[calico-(?:DROP|packet-from-workload-drop|packet-to-workload-drop|FORWARD)\]</prematch>
+  <regex type="pcre2">\[calico-([\w-]+)\] IN=(\S*) OUT=(\S*) (?:[^\s]+ )?SRC=([0-9a-f:.]+) DST=([0-9a-f:.]+) .*PROTO=(\w+)</regex>
+  <order>calico.chain, calico.in_iface, calico.out_iface, calico.src_ip, calico.dst_ip, calico.proto</order>
+</decoder>
+
+<decoder name="calico-iptables-drop-port">
+  <parent>calico-iptables-drop</parent>
+  <regex type="pcre2">DPT=(\d+)</regex>
+  <order>calico.dport</order>
+</decoder>
+
+<decoder name="calico-typha">
+  <prematch type="pcre2">\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ \[(?:INFO|WARNING|ERROR|FATAL|DEBUG)\]\[\d+\] typha/</prematch>
+  <regex type="pcre2">\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ \[(\w+)\]\[(\d+)\] typha/(\S+)(?: \d+)?: (.*)</regex>
+  <order>calico.level, calico.pid, calico.source_file, calico.message</order>
+</decoder>

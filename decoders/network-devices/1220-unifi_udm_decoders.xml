@@ -1,0 +1,76 @@
+<decoder name="unifi_udm_lan_in">
+  <prematch type="pcre2">\[LAN_IN-D-.*\] DESCR=\\\".*\\" IN=.* OUT=.* MAC=.* SRC=.* DST=.* LEN=.* TOS=.* PREC=.* TTL=.* ID=.* DF PROTO=.*</prematch>
+  <regex type="pcre2">\[LAN_IN-D-(.*)\] DESCR=\\\"(.*)\\" IN=(.*) OUT=(.*) MAC=(.*) SRC=(.*) DST=(.*) LEN=(.*) TOS=(.*) PREC=(.*) TTL=(.*) ID=(.*) DF PROTO=(.*) TYPE</regex>
+  <order>lan_in_rule, description, in, out, mac, source, destination, length, tos, prec, ttl, id, protocol</order>
+</decoder>
+
+<decoder name="unifi_udm_lan_out">
+  <prematch type="pcre2">\[LAN_OUT-D-.*\] DESCR=\\\".*\\" IN=.* OUT=.* MAC=.* SRC=.* DST=.* LEN=.* TOS=.* PREC=.* TTL=.* ID=.* DF PROTO=.*</prematch>
+  <regex type="pcre2">\[LAN_OUT-D-(.*)\] DESCR=\\\"(.*)\\" IN=(.*) OUT=(.*) MAC=(.*) SRC=(.*) DST=(.*) LEN=(.*) TOS=(.*) PREC=(.*) TTL=(.*) ID=(.*) DF PROTO=(.*) TYPE</regex>
+  <order>lan_out_rule, description, in, out, mac, source, destination, length, tos, prec, ttl, id, protocol</order>
+</decoder>
+
+<decoder name="unifi_udm_wan_in">
+  <prematch type="pcre2">\[WAN_IN-D-.*\] DESCR=\\\".*\\" IN=.* OUT=.* MAC=.* SRC=.* DST=.* LEN=.* TOS=.* PREC=.* TTL=.* ID=.* DF PROTO=.*</prematch>
+  <regex type="pcre2">\[WAN_IN-D-(.*)\] DESCR=\\\"(.*)\\" IN=(.*) OUT=(.*) MAC=(.*) SRC=(.*) DST=(.*) LEN=(.*) TOS=(.*) PREC=(.*) TTL=(.*) ID=(.*) DF PROTO=(.*) TYPE</regex>
+  <order>wan_in_rule, description, in, out, mac, source, destination, length, tos, prec, ttl, id, protocol</order>
+</decoder>
+
+<decoder name="unifi_udm_wan_out">
+  <prematch type="pcre2">\[WAN_OUT-D-.*\] DESCR=\\\".*\\" IN=.* OUT=.* MAC=.* SRC=.* DST=.* LEN=.* TOS=.* PREC=.* TTL=.* ID=.* DF PROTO=.*</prematch>
+  <regex type="pcre2">\[WAN_OUT-D-(.*)\] DESCR=\\\"(.*)\\" IN=(.*) OUT=(.*) MAC=(.*) SRC=(.*) DST=(.*) LEN=(.*) TOS=(.*) PREC=(.*) TTL=(.*) ID=(.*) DF PROTO=(.*) TYPE</regex>
+  <order>wan_out_rule, description, in, out, mac, source, destination, length, tos, prec, ttl, id, protocol</order>
+</decoder>
+
+<decoder name="unifi_udm_generic">
+  <prematch type="pcre2">UDMPro </prematch>
+  <regex type="pcre2">UDMPro (.*)</regex>
+  <order>udm_generic_data</order>
+</decoder>
+
+<decoder name="unifi_controller">
+  <prematch type="pcre2">CEF:1\|Ubiquiti\|UniFi Network\|</prematch>
+</decoder>
+
+<decoder name="unifi_controller_fields">
+    <parent>unifi_controller</parent>
+    <regex offset="after_parent" type="pcre2">admin_ip=(\d+.\d+.\d+.\d+)</regex>
+    <order>admin_ip</order>
+</decoder>
+
+<decoder name="unifi_controller_fields">
+    <parent>unifi_controller</parent>
+    <regex offset="after_parent" type="pcre2">.*\|.*\|(.*) opened UniFi Network</regex>
+    <order>admin_user_logon</order>
+</decoder>
+
+<decoder name="unifi_controller_fields">
+    <parent>unifi_controller</parent>
+    <regex offset="after_parent" type="pcre2">.*\|admin_activity-.*\|(.*) (paused|removed|created) (.*) (PORT_FORWARD).\|.*pfwd_interface=\[([^\]]+)].*fwd=\[(\d+.\d+.\d+.\d+).*destination_ip=\[(\d+.\d+.\d+.\d+).*src=\[([^\]]+)].*proto=\[([^\]]+)].*dst_port=\[([^\]]+)].* name=.*fwd_port=\[([^\]]+)]</regex>
+    <order>admin_name,pf_status,pf_name,pf,wan,pf_src_ip,pf_dest_ip,_any_something,pf_protocol, pf_src_port,pf_dest_port</order>
+</decoder>
+
+<decoder name="unifi_controller_fields">
+    <parent>unifi_controller</parent>
+    <regex offset="after_parent" type="pcre2">(.*)\|.*\|.*\|(Low|Medium|High)\|</regex>
+    <order>version,severity</order>
+</decoder>
+
+<decoder name="unifi_controller_fields">
+    <parent>unifi_controller</parent>
+    <regex offset="after_parent" type="pcre2">.*\|(.*_.*)-.*\|</regex>
+    <order>event_type</order>
+</decoder>
+
+<decoder name="ubiquiti-crond">
+  <program_name>^crond$</program_name>
+</decoder>
+<decoder name="ubiquiti-dbus">
+  <program_name>^dbus-daemon$</program_name>
+</decoder>
+<decoder name="ubiquiti-dnsmasq-dhcp">
+  <program_name>^dnsmasq-dhcp$</program_name>
+</decoder>
+<decoder name="ubiquiti-ulogd">
+  <program_name>^ulogd$</program_name>
+</decoder>

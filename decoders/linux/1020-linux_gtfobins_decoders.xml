@@ -1,0 +1,11 @@
+
+
+<decoder name="gtfobins">
+  <prematch>\w+\s+\d+\s+\d+\p\d+\s+\d+\p\d+\s+</prematch>
+</decoder>
+
+<decoder name="gtfobins-child">
+  <parent>gtfobins</parent>
+  <regex>^(\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d.\d\d\d\d\d\d)\s+(\w+)\s+(\d+)\s+(\d+\p\d+)\s+(\d+\p\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\w+\p*)\s+(\.+)\s+(\d+:\d+\p*\d*)\s+(\.+)</regex>
+  <order>timestamp,username,pid,cpu,mem,vsz,rss,tt,stat,started,time,command</order>
+</decoder>

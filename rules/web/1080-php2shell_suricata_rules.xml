@@ -1,0 +1,23 @@
+<group name="local,php2shell,suricata,">
+
+  <rule id="100884" level="8">
+    <if_sid>86601, 182005</if_sid>
+    <field name="alert.signature_id">^3000650$</field>
+    <description>Suricata: PHP_SESSION_UPLOAD_PROGRESS in an HTTP POST body ($(alert.signature))</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>suricata,attack,php2shell_attempt,</group>
+  </rule>
+
+  <rule id="100885" level="4">
+    <if_sid>86601, 182005</if_sid>
+    <field name="alert.signature_id" type="pcre2">^(?:3000651|3000652)$</field>
+    <description>Suricata: Potentially affected PHP version advertised by a server ($(alert.signature))</description>
+    <mitre>
+      <id>T1592.002</id>
+    </mitre>
+    <group>suricata,recon,php2shell_reconnaissance,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,53 @@
+
+
+<decoder name="ai_infer_vllm_direct">
+  <prematch>^INFO:  +[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+ - "POST /v1/</prematch>
+</decoder>
+
+<decoder name="ai_infer_vllm_direct_parsed">
+  <parent>ai_infer_vllm_direct</parent>
+  <prematch>- "POST /v1/</prematch>
+  <regex type="pcre2" offset="after_prematch">- "POST (/v1/\S+) HTTP/[\d.]+" (\d+) (\w+)</regex>
+  <order>ai.endpoint, ai.status_code, ai.status_text</order>
+</decoder>
+
+<decoder name="ai_infer_kourier">
+  <prematch>] "POST /v1/chat/completions HTTP/</prematch>
+</decoder>
+
+<decoder name="ai_infer_kourier_nr">
+  <parent>ai_infer_kourier</parent>
+  <prematch> NR 0 0 0 - </prematch>
+  <regex type="pcre2" offset="after_prematch">\"([^\"]+)\" \"([^\"]+)\" \"([^\"]+)\" \"([^\"]+)\"</regex>
+  <order>ai.srcip, ai.user_agent, ai.request_id, ai.model</order>
+</decoder>
+
+<decoder name="ai_infer_kourier_full">
+  <parent>ai_infer_kourier</parent>
+  <prematch>HTTP/1</prematch>
+  <regex type="pcre2" offset="after_prematch">\S+\" (\d+) - (\d+) (\d+) (\d+) (\d+) \S+ \"([^\"]+)\" \"([^\"]+)\" \"([^\"]+)\" \"([^\"]+)\"</regex>
+  <order>ai.status_code, ai.req_bytes, ai.resp_bytes, ai.duration_ms, ai.upstream_duration_ms, ai.user_agent, ai.request_id, ai.model, ai.upstream_ip</order>
+</decoder>
+
+<decoder name="ai_infer_nginx_proxy">
+  <prematch>^127.0.0.1 - - </prematch>
+</decoder>
+
+<decoder name="ai_infer_nginx_proxy_parsed">
+  <parent>ai_infer_nginx_proxy</parent>
+  <prematch>POST /v1/</prematch>
+  <regex type="pcre2" offset="after_prematch">POST (/v1/\S+) HTTP/\S+" (\d+) (\d+) \S+ "(\S+)" (\d+) ([\d.]+) </regex>
+  <order>ai.endpoint, ai.status_code, ai.resp_bytes, ai.user_agent, ai.resp_ms_int, ai.duration</order>
+</decoder>
+
+<decoder name="ai_infer_runai_backend">
+  <prematch>{"level":</prematch>
+  <regex>"method":"(\w+)","path":"(/api/v[12]/workloads/[^"]*infer\S+)","[^"]*"status_code":([0-9]+),"duration":([0-9.]+)</regex>
+  <order>ai.method, ai.endpoint, ai.status_code, ai.duration</order>
+</decoder>
+
+<decoder name="ai_infer_model_unavailable">
+  <prematch>POST /v1/chat/completions</prematch>
+  <regex>"POST (/v1/\S+) HTTP/[0-9.]{1,3}" (404) NR 0 0 0 \S+ "([^"]*)" "[^"]*" "(\S+)"</regex>
+  <order>ai.endpoint, ai.status_code, ai.user_agent, ai.model</order>
+</decoder>

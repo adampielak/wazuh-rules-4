@@ -1,0 +1,151 @@
+<group name="fortigate,fortigate_ips,">
+
+  
+  
+  
+  <rule id="180700" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">ips</field>
+    <description>FortiGate: IPS event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  
+  
+  <rule id="180701" level="4">
+    <if_sid>180700</if_sid>
+    <field name="severity">low|information</field>
+    <description>FortiGate IPS: low-severity signature $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips_low,</group>
+  </rule>
+
+  <rule id="180702" level="7">
+    <if_sid>180700</if_sid>
+    <field name="severity">medium</field>
+    <description>FortiGate IPS: medium-severity signature $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips_medium,</group>
+  </rule>
+
+  <rule id="180703" level="10">
+    <if_sid>180700</if_sid>
+    <field name="severity">high</field>
+    <description>FortiGate IPS: high-severity signature $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1210</id>
+    </mitre>
+    <group>fortigate_ips_high,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="180704" level="11">
+    <if_sid>180700</if_sid>
+    <field name="severity">critical</field>
+    <description>FortiGate IPS: CRITICAL signature $(srcip) -> $(dstip). Requires immediate attention.</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1210</id>
+    </mitre>
+    <group>fortigate_ips_critical,pci_dss_11.4,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="180705" level="11">
+    <if_sid>180703,180704</if_sid>
+    <match type="pcre2">action="(pass|detected|monitored)"</match>
+    <description>FortiGate IPS: high/critical severity attack was NOT blocked $(srcip) -> $(dstip). Review exposure.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips_not_blocked,attack,</group>
+  </rule>
+
+  <rule id="180706" level="6">
+    <if_sid>180700</if_sid>
+    <match type="pcre2">action="(dropped|blocked|reset|clear_session)"</match>
+    <description>FortiGate IPS: attack blocked successfully $(srcip) -> $(dstip).</description>
+    <group>fortigate_ips_blocked,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="180707" level="11" frequency="5" timeframe="180">
+    <if_matched_sid>180700</if_matched_sid>
+    <same_srcip />
+    <description>FortiGate IPS: 5+ distinct IPS signatures fired from $(srcip) in 3 min. Possible vulnerability scan / exploit kit.</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips_scanning,recon,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="180708" level="11" frequency="3" timeframe="300">
+    <if_matched_sid>180700</if_matched_sid>
+    <same_field>attack</same_field>
+    <same_dstip />
+    <description>FortiGate IPS: the same attack repeats 3+ times against $(dstip). Possible persistent exploitation attempt.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips_persistent_attack,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="180709" level="11">
+    <if_sid>180700</if_sid>
+    <field name="attack" type="pcre2">(?i)(sql.?injection|xss|cross.site.scripting|rce|remote.code.execution|command.injection|directory.traversal|path.traversal)</field>
+    <description>FortiGate IPS: web application exploitation pattern detected $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059</id>
+    </mitre>
+    <group>fortigate_ips_webattack,attack,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="180710" level="11">
+    <if_sid>180700</if_sid>
+    <field name="attack" type="pcre2">(?i)(brute.?force|credential)</field>
+    <description>FortiGate IPS: brute-force/credential pattern detected by IPS $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_ips_bruteforce,</group>
+  </rule>
+
+  <rule id="180711" level="11">
+    <if_sid>180700</if_sid>
+    <field name="attack" type="pcre2">(?i)(backdoor|c2|command.and.control|botnet|trojan)</field>
+    <description>FortiGate IPS: possible C2/backdoor traffic detected $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1071</id>
+      <id>T1105</id>
+    </mitre>
+    <group>fortigate_ips_c2,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="180712" level="11">
+    <if_sid>180703,180704</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/fortigate-ioc</list>
+    <description>FortiGate IPS: high/critical severity attack from IOC-listed IP against $(dstip).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_ips_ioc_match,threat_intel,attack,</group>
+  </rule>
+
+</group>

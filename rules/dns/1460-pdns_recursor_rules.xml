@@ -1,0 +1,20 @@
+<group name="dns,pdns_recursor,syslog,">
+    <rule id="637000" level="0">
+        <decoded_as>pdns-recursor</decoded_as>
+        <description>PowerDNS Recursor: structured log message</description>
+    </rule>
+
+    <rule id="637001" level="0">
+        <if_sid>637000</if_sid>
+        <field name="msg">^Question answered from packet cache$</field>
+        <description>PowerDNS Recursor: query answered from the packet cache</description>
+    </rule>
+
+    <rule id="637010" level="8">
+        <if_sid>637000, 637001</if_sid>
+        <field name="msg" type="pcre2">^Question( answered from packet cache)?$</field>
+        <list field="qname" lookup="match_key">etc/lists/malicious-ioc/malicious-domains</list>
+        <description>PowerDNS Recursor: client $(srcip) queried IOC-listed domain $(qname) ($(qtype))</description>
+        <group>ioc_domain,threat_intel,</group>
+    </rule>
+</group>

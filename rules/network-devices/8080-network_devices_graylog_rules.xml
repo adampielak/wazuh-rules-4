@@ -1,0 +1,333 @@
+<group name="cisco_ios,network_graylog,">
+
+  <rule id="623000" level="3">
+    <if_sid>110020</if_sid>
+    <match>%SYS-5-CONFIG_I: </match>
+    <description>Cisco IOS: Running configuration changed</description>
+    <group>config_changed,</group>
+  </rule>
+
+  <rule id="623001" level="5">
+    <if_sid>110020</if_sid>
+    <match>%SYS-5-RESTART: |%SNMP-5-COLDSTART: </match>
+    <description>Cisco IOS: Device restarted</description>
+    <group>system_restart,</group>
+  </rule>
+
+  <rule id="623002" level="3">
+    <if_sid>110020</if_sid>
+    <match type="pcre2">%SSH-5-SSH2_SESSION: .* Failed$</match>
+    <description>Cisco IOS: SSH session negotiation failed</description>
+    <group>sshd,</group>
+  </rule>
+
+</group>
+
+<group name="hpe_procurve,network_graylog,">
+
+  <rule id="623010" level="0">
+    <decoded_as>hpe-procurve</decoded_as>
+    <description>HPE ProCurve: Messages grouped</description>
+  </rule>
+
+  <rule id="623011" level="5">
+    <if_sid>623010</if_sid>
+    <match>snmp:  SNMP Security access violation from </match>
+    <description>HPE ProCurve: SNMP request with an invalid community or credentials rejected</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,snmp,</group>
+  </rule>
+
+  <rule id="623012" level="10" frequency="30" timeframe="60" ignore="600">
+    <if_matched_sid>623011</if_matched_sid>
+    <same_srcip />
+    <description>HPE ProCurve: Burst of rejected SNMP requests from one source</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,snmp,</group>
+  </rule>
+
+  <rule id="623013" level="3">
+    <if_sid>623010</if_sid>
+    <match>mgr:  SME SSH from </match>
+    <description>HPE ProCurve: SSH management session opened</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="623014" level="8">
+    <if_sid>623010</if_sid>
+    <match>auth:  Invalid user name/password on </match>
+    <description>HPE ProCurve: Management login failed</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="623015" level="10" frequency="8" timeframe="120" ignore="600">
+    <if_matched_sid>623014</if_matched_sid>
+    <same_field>device_ip</same_field>
+    <description>HPE ProCurve: Repeated management login failures on one switch</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="623016" level="4">
+    <if_sid>623010</if_sid>
+    <match>stp:  CST Root changed from </match>
+    <description>HPE ProCurve: Spanning tree root bridge changed</description>
+    <group>network,</group>
+  </rule>
+
+  <rule id="623017" level="7">
+    <if_sid>623010</if_sid>
+    <match>chassis:  Power Supply failure</match>
+    <description>HPE ProCurve: Power supply failure</description>
+    <group>hardware,</group>
+  </rule>
+
+  <rule id="623018" level="3">
+    <if_sid>623010</if_sid>
+    <match>chassis:  Power Supply OK</match>
+    <description>HPE ProCurve: Power supply recovered</description>
+    <group>hardware,</group>
+  </rule>
+
+  <rule id="623019" level="3">
+    <if_sid>623010</if_sid>
+    <match type="pcre2">ports:  (port \S+ (in \S+ )?is now off-line|trunk \S+ is now inactive)</match>
+    <description>HPE ProCurve: Port or trunk went down</description>
+    <group>network,</group>
+  </rule>
+
+  <rule id="623020" level="4">
+    <if_sid>623010</if_sid>
+    <match type="pcre2">lacp:  Port \S+ is blocked - error condition</match>
+    <description>HPE ProCurve: LACP port blocked on an error condition</description>
+    <group>network,</group>
+  </rule>
+
+  <rule id="623021" level="2">
+    <if_sid>623010</if_sid>
+    <match type="pcre2">FFI:  port \S+-Excessive|FFI:  port \S+-High collision|tftp:  \S+ error:|tftp:  Connection to \S+ failed</match>
+    <description>HPE ProCurve: Port error counters or TFTP transfer error reported</description>
+    <group>network,</group>
+  </rule>
+
+</group>
+
+<group name="generic_switch,network_graylog,">
+
+  <rule id="623030" level="0">
+    <decoded_as>generic-switch</decoded_as>
+    <description>Switch: Messages grouped</description>
+  </rule>
+
+  <rule id="623031" level="3">
+    <if_sid>623030</if_sid>
+    <match type="pcre2">:SSH: User \S+ login successfully from </match>
+    <description>Switch: SSH login succeeded</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="623032" level="3">
+    <if_sid>623030</if_sid>
+    <match>Write running-config to current startup-config successful</match>
+    <description>Switch: Running configuration saved to startup configuration</description>
+    <group>config_changed,</group>
+  </rule>
+
+  <rule id="623033" level="5">
+    <if_sid>623030</if_sid>
+    <match>System cold restart</match>
+    <description>Switch: Device restarted</description>
+    <group>system_restart,</group>
+  </rule>
+
+  <rule id="623034" level="3">
+    <if_sid>623030</if_sid>
+    <match type="pcre2">%LINEPROTO-5-UPDOWN: Line protocol on Interface \S+ changed state to DOWN</match>
+    <description>Switch: Interface line protocol went down</description>
+    <group>network,</group>
+  </rule>
+
+</group>
+
+<group name="nvidia_onyx,network_graylog,">
+
+  <rule id="623040" level="0">
+    <decoded_as>nvidia-onyx-welf</decoded_as>
+    <description>NVIDIA Onyx: Messages grouped</description>
+  </rule>
+
+  <rule id="623041" level="3">
+    <if_sid>623040</if_sid>
+    <match> logged in via ssh</match>
+    <description>NVIDIA Onyx: SSH login succeeded</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="623042" level="5">
+    <if_sid>623040</if_sid>
+    <match type="pcre2">msg="login: FAILED LOGIN |msg="login: pam_unix\(login:auth\): bad username|msg="\w+(\[\d+\])?: pam_unix\(\w+:auth\): authentication failure</match>
+    <description>NVIDIA Onyx: Login failed</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="623043" level="2">
+    <if_sid>623040</if_sid>
+    <match>[sched.ERR]: </match>
+    <description>NVIDIA Onyx: Scheduler job error</description>
+    <group>service_availability,</group>
+  </rule>
+
+  <rule id="623044" level="5" frequency="50" timeframe="300" ignore="3600">
+    <if_matched_sid>623043</if_matched_sid>
+    <same_field>device</same_field>
+    <description>NVIDIA Onyx: Burst of scheduler job errors, resource exhaustion likely</description>
+    <group>service_availability,</group>
+  </rule>
+
+  <rule id="623045" level="2">
+    <if_sid>623040</if_sid>
+    <match type="pcre2">\[portd\.NOTICE\]: Interface IB \S+ changed state to DOWN</match>
+    <description>NVIDIA Onyx: InfiniBand interface went down</description>
+    <group>network,</group>
+  </rule>
+
+  <rule id="623046" level="5" frequency="10" timeframe="600" ignore="1800">
+    <if_matched_sid>623045</if_matched_sid>
+    <same_field>device</same_field>
+    <description>NVIDIA Onyx: InfiniBand interfaces going down repeatedly</description>
+    <group>network,</group>
+  </rule>
+
+  <rule id="623047" level="4">
+    <if_sid>623040</if_sid>
+    <match>sxd_kernel: Health-Check issue found: </match>
+    <description>NVIDIA Onyx: Switch ASIC health check issue found</description>
+    <group>hardware,</group>
+  </rule>
+
+  <rule id="623048" level="2">
+    <if_sid>623040</if_sid>
+    <match type="pcre2">\.(ERR|CRIT|ALERT|EMERG)\]: |(?i)\b(error|failed|failure)\b</match>
+    <description>NVIDIA Onyx: Error reported</description>
+  </rule>
+
+</group>
+
+<group name="nvidia_ufm,network_graylog,">
+
+  <rule id="623050" level="0">
+    <decoded_as>nvidia-ufm</decoded_as>
+    <description>NVIDIA UFM: Messages grouped</description>
+  </rule>
+
+  <rule id="623051" level="7">
+    <if_sid>623050</if_sid>
+    <program_name>eventlog</program_name>
+    <match>CRITICAL - </match>
+    <description>NVIDIA UFM: Critical fabric event</description>
+    <group>infiniband,</group>
+  </rule>
+
+  <rule id="623053" level="3">
+    <if_sid>623050</if_sid>
+    <program_name>authentication_service</program_name>
+    <match> has successfully logged in</match>
+    <description>NVIDIA UFM: User logged in</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="623054" level="2">
+    <if_sid>623050</if_sid>
+    <program_name>ufm</program_name>
+    <match>ERROR - </match>
+    <description>NVIDIA UFM: Error reported</description>
+    <group>infiniband,</group>
+  </rule>
+
+</group>
+
+<group name="cumulus,network_graylog,">
+
+  <rule id="623060" level="5">
+    <if_sid>170042</if_sid>
+    <hostname type="pcre2">^example-leaf-</hostname>
+    <match type="pcre2">^(Failed \S+ for |Invalid user )</match>
+    <description>Cumulus Linux: SSH login failed from a private address</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failed,sshd,</group>
+  </rule>
+
+  <rule id="623061" level="10" frequency="8" timeframe="120" ignore="600">
+    <if_matched_sid>623060</if_matched_sid>
+    <same_srcip />
+    <description>Cumulus Linux: SSH brute force from a private address</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,sshd,</group>
+  </rule>
+
+  <rule id="623062" level="3">
+    <if_sid>170042</if_sid>
+    <hostname type="pcre2">^example-leaf-</hostname>
+    <match type="pcre2">^Accepted \S+ for </match>
+    <user negate="yes" type="pcre2">^svc-config-archive$</user>
+    <description>Cumulus Linux: SSH login succeeded</description>
+    <group>authentication_success,sshd,</group>
+  </rule>
+
+  <rule id="623063" level="2">
+    <decoded_as>kernel</decoded_as>
+    <match>IPTables-Dropped-</match>
+    <description>Cumulus Linux: Packet dropped by the switch control plane ACL</description>
+    <group>firewall_drop,</group>
+  </rule>
+
+  <rule id="623064" level="6" frequency="20" timeframe="60" ignore="600">
+    <if_matched_sid>623063</if_matched_sid>
+    <same_srcip />
+    <description>Cumulus Linux: Many packets from one source dropped by the switch control plane ACL</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>firewall_drop,multiple_drops,</group>
+  </rule>
+
+  <rule id="623065" level="2">
+    <if_sid>1002</if_sid>
+    <match type="pcre2">audisp-tacplus: error sending accounting record|pam_tacplus\(\S+\): _pam_account: error sending </match>
+    <description>Cumulus Linux: TACACS+ accounting record not delivered</description>
+    <group>tacacs,</group>
+  </rule>
+
+  <rule id="623066" level="5" frequency="20" timeframe="300" ignore="21600">
+    <if_matched_sid>623065</if_matched_sid>
+    <description>Cumulus Linux: TACACS+ accounting server unreachable</description>
+    <group>tacacs,service_availability,</group>
+  </rule>
+
+  <rule id="623067" level="5">
+    <if_sid>1002</if_sid>
+    <match type="pcre2">pam_tacplus\(\S+:auth\): auth failed</match>
+    <description>Cumulus Linux: TACACS+ authentication failed</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failed,tacacs,</group>
+  </rule>
+
+</group>

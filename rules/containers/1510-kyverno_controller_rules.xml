@@ -1,0 +1,155 @@
+<group name="k8s,kyverno,kubernetes,">
+
+  <rule id="999200" level="0" noalert="1">
+    <decoded_as>kyverno-controller</decoded_as>
+    <description>Kyverno: controller log received</description>
+    <group>kyverno_base</group>
+  </rule>
+
+  <rule id="999201" level="0" noalert="1">
+    <decoded_as>kyverno-k8s-event</decoded_as>
+    <description>Kyverno: Kubernetes event received</description>
+    <group>kyverno_base</group>
+  </rule>
+
+  <rule id="999202" level="6">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*"result"\s*:\s*"fail")(?=[\s\S]*"action"\s*:\s*"audit")</regex>
+    <description>Kyverno: Policy violation detected (audit mode) - policy $(kyverno.policy), rule $(kyverno.rule), ns=$(kyverno.namespace)</description>
+    <mitre>
+      <id>T1601</id>
+    </mitre>
+    <group>kyverno_violation,kyverno_audit</group>
+  </rule>
+
+  <rule id="999203" level="10">
+    <if_sid>999202</if_sid>
+    <regex type="pcre2">"namespace"\s*:\s*"(?:kube-system|example-platform|gpu-operator|calico-system|tigera-operator)"</regex>
+    <description>Kyverno: Policy violation in CRITICAL namespace (audit) - $(kyverno.namespace)/$(kyverno.policy)</description>
+    <mitre>
+      <id>T1601</id>
+    </mitre>
+    <group>kyverno_violation,kyverno_audit,kyverno_critical_ns,alert</group>
+  </rule>
+
+  <rule id="999204" level="12" frequency="5" timeframe="300">
+    <if_matched_sid>999202</if_matched_sid>
+    <description>Kyverno: VIOLATION SPIKE - 5+ audit violations in 5 minutes</description>
+    <mitre>
+      <id>T1601</id>
+    </mitre>
+    <group>kyverno_violation,kyverno_spike,alert</group>
+  </rule>
+
+  <rule id="999205" level="8">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*"action"\s*:\s*"enforce")(?=[\s\S]*"msg"\s*:\s*"(?:admission request denied|blocked|resource violated policy|failed to apply policy)")</regex>
+    <description>Kyverno: Resource BLOCKED by enforce policy - $(kyverno.policy)/$(kyverno.rule) in $(kyverno.namespace)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kyverno_enforce,kyverno_blocked</group>
+  </rule>
+
+  <rule id="999206" level="13">
+    <if_sid>999205</if_sid>
+    <regex type="pcre2">privileged|hostNetwork|hostPID|hostPath|runAsRoot|allowPrivilegeEscalation</regex>
+    <description>Kyverno: BLOCKED privileged workload attempt - $(kyverno.resource_kind)/$(kyverno.resource_name) in $(kyverno.namespace)</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>kyverno_enforce,kyverno_blocked,kyverno_container_escape,alert</group>
+  </rule>
+
+  <rule id="999207" level="12">
+    <if_sid>999205</if_sid>
+    <regex type="pcre2">secret|token|credential|password|ServiceAccount|RBAC|ClusterRole</regex>
+    <description>Kyverno: BLOCKED secret/credential resource creation - $(kyverno.policy)/$(kyverno.rule)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>kyverno_enforce,kyverno_blocked,kyverno_credentials,alert</group>
+  </rule>
+
+  <rule id="999208" level="14">
+    <if_sid>999205</if_sid>
+    <regex type="pcre2">"namespace"\s*:\s*"(?:kube-system|example-platform|gpu-operator|calico-system|tigera-operator)"</regex>
+    <description>Kyverno: BLOCKED operation in CRITICAL namespace - $(kyverno.namespace)/$(kyverno.policy)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kyverno_enforce,kyverno_blocked,kyverno_critical_ns,alert</group>
+  </rule>
+
+  <rule id="999209" level="13" frequency="3" timeframe="120">
+    <if_matched_sid>999205</if_matched_sid>
+    <description>Kyverno: REPEATED ENFORCE BLOCKS - 3+ blocks in 2min, possible policy bypass attempt</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>kyverno_enforce,kyverno_bypass_attempt,alert</group>
+  </rule>
+
+  <rule id="999210" level="7">
+    <if_sid>999201</if_sid>
+    <regex type="pcre2">PolicyViolation</regex>
+    <description>Kyverno: PolicyViolation K8s Event - $(kyverno.resource_ref) policy=$(kyverno.policy)</description>
+    <group>kyverno_violation,kyverno_event</group>
+  </rule>
+
+  <rule id="999211" level="11">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*"level"\s*:\s*"(?:error|fatal)")(?=[\s\S]*(?:webhook|certificate|tls|admission|x509))</regex>
+    <description>Kyverno: Admission webhook error - policy enforcement may be degraded</description>
+    <group>kyverno_health,kyverno_webhook_error,alert</group>
+  </rule>
+
+  <rule id="999212" level="14">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">panic|fatal|SIGTERM|controller crashed|leader election|unable to start</regex>
+    <description>Kyverno: Controller CRASH or panic detected - policy enforcement DOWN</description>
+    <group>kyverno_health,kyverno_crash,alert</group>
+  </rule>
+
+  <rule id="999213" level="8">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">"msg"\s*:\s*"(?:background scan error|failed to create policy report|scan failed)"</regex>
+    <description>Kyverno: Background policy scan error - audit visibility degraded</description>
+    <group>kyverno_health,kyverno_scan_error</group>
+  </rule>
+
+  <rule id="999214" level="7">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">"msg"\s*:\s*"(?:failed to generate|generate rule failed|generate resource error)"</regex>
+    <description>Kyverno: Generate rule failed - policy=$(kyverno.policy)</description>
+    <group>kyverno_generate,kyverno_generate_error</group>
+  </rule>
+
+  <rule id="999215" level="8">
+    <if_sid>999200</if_sid>
+    <regex type="pcre2">"msg"\s*:\s*"(?:failed to mutate|mutate rule failed|mutation error)"</regex>
+    <description>Kyverno: Mutate rule failed - resource accepted without mutation, policy=$(kyverno.policy)</description>
+    <group>kyverno_mutate,kyverno_mutate_error</group>
+  </rule>
+
+  <rule id="999216" level="9">
+    <if_sid>999200,999201</if_sid>
+    <regex type="pcre2">PolicyException|exception.*policy|policy.*exception</regex>
+    <description>Kyverno: PolicyException applied - policy bypassed for $(kyverno.resource_name)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>kyverno_exception,kyverno_bypass,alert</group>
+  </rule>
+
+  <rule id="999217" level="13">
+    <if_sid>999216</if_sid>
+    <regex type="pcre2">"namespace"\s*:\s*"(?:kube-system|example-platform|gpu-operator|calico-system)"</regex>
+    <description>Kyverno: PolicyException in CRITICAL namespace - enforcement bypassed in $(kyverno.namespace)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>kyverno_exception,kyverno_bypass,kyverno_critical_ns,alert</group>
+  </rule>
+
+</group>

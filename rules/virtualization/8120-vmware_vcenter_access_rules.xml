@@ -1,0 +1,47 @@
+<group name="vmware,vcenter,vapi,">
+
+  <rule id="628000" level="0">
+    <if_sid>111010</if_sid>
+    <field name="process_name" type="pcre2">^(?:vapi-endpoint-access|vc-ws1a-broker)$</field>
+    <description>VMware vCenter: vAPI endpoint or Workspace ONE broker access log line</description>
+  </rule>
+
+  <rule id="628001" level="3">
+    <if_sid>628000</if_sid>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <protocol type="pcre2">^POST$</protocol>
+    <url type="pcre2">^/(?:api/session|rest/com/vmware/cis/session)$</url>
+    <id type="pcre2">^20[01]$</id>
+    <description>VMware vCenter: vAPI session created from $(srcip)</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="628002" level="5">
+    <if_sid>628000</if_sid>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <id type="pcre2">^40[13]$</id>
+    <description>VMware vCenter: vAPI request from $(srcip) rejected as unauthenticated or unauthorized</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="628003" level="10" frequency="8" timeframe="120" ignore="600">
+    <if_matched_sid>628002</if_matched_sid>
+    <same_srcip />
+    <description>VMware vCenter: repeated vAPI authentication or authorization failures from $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="628004" level="5">
+    <if_sid>628000</if_sid>
+    <srcip negate="yes">127.0.0.0/8</srcip>
+    <protocol type="pcre2">^(?:POST|PUT|PATCH|DELETE)$</protocol>
+    <id type="pcre2">^2\d\d$</id>
+    <url type="pcre2" negate="yes">^/(?:api/session|rest/com/vmware/cis/session)(?:\?|$)|[?\x26]~?action=(?:list|get|query|check|search|filter|batch-has)</url>
+    <description>VMware vCenter: vAPI change request $(protocol) $(url) from $(srcip)</description>
+    <group>config_changed,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,534 @@
+<group name="windows,ad,ultimate_ruleset,">
+
+  
+  <rule id="410001" level="5">
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.LogonType">^3$</field>
+    <field name="win.eventdata.SubjectUserName" type="pcre2" negate="yes">(SYSTEM|ANONYMOUS LOGON|NT AUTHORITY|\$)</field>
+    <description>Active Directory: Suspicious network logon (LogonType=3)</description>
+    <group>windows,auth_success</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410002" level="7">
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.Properties" type="pcre2">{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}|{19195a5b-6da0-11d0-afd3-00c04fd930c9}</field>
+    <field name="win.eventdata.SubjectUserName" type="pcre2" negate="yes">(SYSTEM|\$)</field>
+    <description>Active Directory: access with replication GUID (possible DCSync suspicion)</description>
+    <group>windows,directory_access</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410003" level="12">
+    <if_matched_sid>410001</if_matched_sid>
+    <if_matched_sid>410002</if_matched_sid>
+    <description>Active Directory: DCSync correlation (logon + DS access)</description>
+    <group>windows,correlation,dcsync</group>
+    <mitre>
+      <id>T1003.006</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410004" level="12">
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.LogonGuid">{00000000-0000-0000-0000-000000000000}</field>
+    <field name="win.eventdata.LogonType">^3$</field>
+    <description>Active Directory: Suspicious logon with Golden Ticket (null Logon GUID)</description>
+    <group>windows,correlation,golden_ticket</group>
+    <mitre>
+      <id>T1558.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410005" level="12">
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.TicketOptions">0x40810000</field>
+    <field name="win.eventdata.TicketEncryptionType">0x17</field>
+    <description>Active Directory: Suspicious Kerberos request (possible Kerberoasting)</description>
+    <group>windows,correlation,kerberoasting</group>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410006" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:Invoke-Mimikatz|sekurlsa::|lsadump::|mimikatz\.exe|FromBase64String)</field>
+    <description>Windows: Mimikatz or Base64-decoding command line</description>
+    <group>windows,correlation,mimikatz</group>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410007" level="12">
+    <if_sid>410001</if_sid>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.Image" type="pcre2">psexec.*\.exe</field>
+    <description>Active Directory: Suspicious lateral movement via PsExec</description>
+    <group>windows,correlation,lateral_movement</group>
+    <mitre>
+      <id>T1021.002</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410008" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)SharpHound[^\\]*\.exe$</field>
+    <description>Windows: SharpHound started</description>
+    <group>windows,correlation,discovery</group>
+    <mitre>
+      <id>T1482</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410009" level="12">
+    <field name="win.system.eventID">^11$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">secretsdump\.py</field>
+    <description>Active Directory: Suspicious execution of secretsdump.py (Impacket)</description>
+    <group>windows,correlation,credential_access</group>
+    <mitre>
+      <id>T1003</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410010" level="12">
+    <field name="win.system.eventID">^1$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">secretsdump\.py</field>
+    <description>Active Directory: Suspicious execution of secretsdump.py (Impacket)</description>
+    <group>windows,correlation,credential_access</group>
+    <mitre>
+      <id>T1003</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="411011" level="12">
+    <if_matched_sid>410001</if_matched_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Active Directory: Account creation or privilege escalation (AdminGroup + UserAdd) (eventID 4720)</description>
+    <group>windows,correlation,privilege_escalation</group>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="411012" level="12">
+    <if_matched_sid>410001</if_matched_sid>
+    <field name="win.system.eventID">^4728$</field>
+    <description>Active Directory: Account creation or privilege escalation (AdminGroup + UserAdd) (eventID 4728)</description>
+    <group>windows,correlation,privilege_escalation</group>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="411013" level="12">
+    <if_matched_sid>410001</if_matched_sid>
+    <field name="win.system.eventID">^4732$</field>
+    <description>Active Directory: Account creation or privilege escalation (AdminGroup + UserAdd) (eventID 4732)</description>
+    <group>windows,correlation,privilege_escalation</group>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="411014" level="12">
+    <if_matched_sid>410001</if_matched_sid>
+    <field name="win.system.eventID">^4756$</field>
+    <description>Active Directory: Account creation or privilege escalation (AdminGroup + UserAdd) (eventID 4756)</description>
+    <group>windows,correlation,privilege_escalation</group>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410012" level="12">
+    <if_sid>410001</if_sid>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">(schtasks\.exe|sc\.exe.*create)</field>
+    <description>Active Directory: Suspicious persistence via scheduled task or service (schtasks / sc)</description>
+    <group>windows,correlation,persistence</group>
+    <mitre>
+      <id>T1053.005</id>
+      <id>T1543.003</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410013" level="12">
+    <if_sid>410001</if_sid>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.Image" type="pcre2">(rundll32\.exe|mshta\.exe)</field>
+    <description>Active Directory: Potentially malicious execution via rundll32 or mshta after logon</description>
+    <group>windows,correlation,execution_bypass</group>
+    <mitre>
+      <id>T1218</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410014" level="10">
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">net\s+(user|group|localgroup)</field>
+    <description>Active Directory: Suspicious use of net user/group commands</description>
+    <group>windows,correlation,account_discovery</group>
+    <mitre>
+      <id>T1087</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410015" level="12">
+    <field name="win.system.eventID">^11$</field>
+    <field name="win.eventdata.TargetFilename" type="pcre2">(ntds\.dit|lsass\.dmp)</field>
+    <description>Active Directory: Attempted access to NTDS.dit or lsass.dmp</description>
+    <group>windows,correlation,credential_access</group>
+    <mitre>
+      <id>T1003</id>
+    </mitre>
+    <if_sid>61613</if_sid>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="410016" level="8">
+    <field name="win.system.eventID">^5140$</field>
+    <field name="win.system.eventID">^5145$</field>
+    <field name="win.eventdata.ShareName" type="pcre2">(\\\\ADMIN\$|\\\\C\$)</field>
+    <description>Active Directory: Detected access to administrative share (SMB, RDP, reconnaissance)</description>
+    <group>windows,correlation,reconnaissance</group>
+    <mitre>
+      <id>T1135</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="410017" level="12">
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">Register-ScheduledTask|New-ScheduledTaskAction</field>
+    <description>Active Directory: Persistence via PowerShell scheduled task</description>
+    <group>windows,correlation,persistence</group>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="410018" level="12">
+    <field name="win.system.eventID">^11$</field>
+    <field name="win.eventdata.TargetFilename" type="pcre2">.*\.zip$</field>
+    <description>Active Directory: Suspicious creation of zip file (potential exfiltration)</description>
+    <group>windows,correlation,exfiltration</group>
+    <mitre>
+      <id>T1560.001</id>
+    </mitre>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="410019" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\b(?:IEX|Invoke-Expression)\b.*DownloadString</field>
+    <description>Windows: PowerShell runs a downloaded string</description>
+    <group>windows,correlation,execution</group>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410020" level="12">
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.SubjectUserName" type="pcre2">admin|backup|itadmin|svc.*</field>
+    <description>Active Directory: Unusual logon from sensitive or dormant accounts (possible MFA bypass)</description>
+    <group>windows,correlation,account_abuse</group>
+    <mitre>
+      <id>T1078</id>
+      <id>T1556.004</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410021" level="10">
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">(whoami|nltest|dsquery|adfind)</field>
+    <description>Active Directory: reconnaissance via whoami, nltest, dsquery, adfind commands</description>
+    <group>windows,correlation,discovery</group>
+    <mitre>
+      <id>T1087</id>
+      <id>T1069.002</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410022" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)certutil.*\s[-/](?:decode|urlcache|split)</field>
+    <description>Windows: certutil decodes or downloads a file</description>
+    <group>windows,correlation,download,execution</group>
+    <mitre>
+      <id>T1140</id>
+      <id>T1105</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410023" level="12">
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">(wmic|winrm|Get-WmiObject|Invoke-WmiMethod|Invoke-Command)</field>
+    <description>Active Directory: Reconnaissance or persistence via WMI / WinRM</description>
+    <group>windows,correlation,remote_exec</group>
+    <mitre>
+      <id>T1047</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410025" level="12">
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.eventdata.CommandLine" type="pcre2">(gpupdate|secedit)</field>
+    <description>Active Directory: Potential persistence via group policy update</description>
+    <group>windows,correlation,persistence</group>
+    <mitre>
+      <id>T1484.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410026" level="12">
+    <if_sid>60229</if_sid>
+    <field name="win.eventdata.attributeLDAPDisplayName" type="pcre2">(?i)^nTSecurityDescriptor$</field>
+    <field name="win.eventdata.operationType" type="pcre2">^%%14674$</field>
+    <field name="win.eventdata.attributeValue" type="pcre2">(?i)(?:1131f6a[ad]-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c)</field>
+    <description>Active Directory: New ACL with replication rights set on $(win.eventdata.objectDN) by $(win.eventdata.subjectUserName), possible DCSync preparation</description>
+    <group>windows,correlation,privilege_escalation</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410027" level="12">
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.ObjectServer">^DS$</field>
+    <field name="win.eventdata.AccessMask">^0x40000$</field>
+    <field name="win.eventdata.ObjectType">19195a5b-6da0-11d0-afd3-00c04fd930c9|domainDNS</field>
+    <description>Active Directory: Modification of AD DACL (AccessMask 0x40000 on domainDNS)</description>
+    <group>windows,correlation,privilege_escalation</group>
+    <mitre>
+      <id>T1222</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410028" level="12">
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.AccessMask">^0x100$</field>
+    <field name="win.eventdata.Properties">1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c</field>
+    <field name="win.eventdata.SubjectUserName" negate="yes">\$$|^MSOL_</field>
+    <description>Active Directory: Suspicious DCSync performed by non-machine user</description>
+    <group>windows,correlation,credential_access</group>
+    <mitre>
+      <id>T1003</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410029" level="10">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\*(?:SC Scheduled Scan|UpdatMachine)$</field>
+    <description>Windows: Scheduled task with suspicious name (SC Scheduled Scan / UpdatMachine)</description>
+    <group>windows,correlation,persistence</group>
+    <mitre>
+      <id>T1112</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410030" level="12">
+    <if_sid>61138</if_sid>
+    <field name="win.eventdata.serviceName" type="pcre2">(?i)^WerFaultSvc$</field>
+    <description>Windows: Creation of suspicious WerFaultSvc service (possibly Turla)</description>
+    <group>windows,correlation,persistence</group>
+    <mitre>
+      <id>T1543</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410031" level="10">
+    <if_sid>60600, 60601, 60602</if_sid>
+    <field name="win.system.providerName" type="pcre2">(?i)^(?:Microsoft-Windows-)?Audit-CVE$</field>
+    <description>Windows: Exploit attempt against a patched vulnerability reported by an application (Audit-CVE)</description>
+    <group>windows,correlation,exploit_attempt</group>
+    <mitre>
+      <id>T1203</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410032" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="LogonSession">\.+</field>
+    <field name="UserName">\.+</field>
+    <description>Active Directory: Windows Logon Sessions - Snapshot of active sessions</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>windows_logonsessions,correlation</group>
+  </rule>
+
+  
+  <rule id="410033" level="12">
+    <if_matched_sid>410006</if_matched_sid>
+    <description>Windows: Repeated Mimikatz or Base64-decoding command lines on one host within 6 minutes</description>
+    <group>windows,correlation,execution,mimikatz</group>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1003.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  
+  <rule id="410037" level="10">
+    <field name="win.system.eventID">^22$</field>
+    <description>Active Directory: Potentially suspicious DNS request by a process</description>
+    <group>windows,correlation,exfiltration</group>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410038" level="8">
+    <field name="win.system.eventID">^17$</field>
+    <description>Active Directory: Creation of named pipe detected (local IPC potentially used by malware)</description>
+    <group>windows,correlation,ipc</group>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410039" level="8">
+    <field name="win.system.eventID">^18$</field>
+    <description>Active Directory: Connection to a named pipe detected (suspicious inter-process exchange)</description>
+    <group>windows,correlation,ipc</group>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410040" level="10">
+    <field name="win.system.eventID">^23$</field>
+    <description>Active Directory: File deletion detected (potential trace cleaning or sabotage)</description>
+    <group>windows,correlation,impact</group>
+    <mitre>
+      <id>T1107</id>
+      <id>T1485</id>
+    </mitre>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410041" level="10">
+    <field name="win.system.eventID">^24$</field>
+    <description>Active Directory: Clipboard access detected - potential exfiltration activity</description>
+    <group>windows,correlation,collection</group>
+    <mitre>
+      <id>T1115</id>
+    </mitre>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410042" level="12">
+    <field name="win.system.eventID">^25$</field>
+    <description>Active Directory: Process alteration detected - possible injection or hollowing</description>
+    <group>windows,correlation,evasion</group>
+    <mitre>
+      <id>T1055</id>
+    </mitre>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410043" level="12">
+    <field name="win.system.channel">^Security$</field>
+    <description>Active Directory: Security event logs cleared detected</description>
+    <group>windows,correlation,anti_forensics</group>
+    <mitre>
+      <id>T1070</id>
+      <id>T1107</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410044" level="12">
+    <field name="win.eventdata.logonType">^9$</field>
+    <field name="win.eventdata.logonProcessName">^seclogo$</field>
+    <field name="win.eventdata.authenticationPackageName">^Negotiate$</field>
+    <description>Active Directory: Suspicious authentication detected (possible Pass-the-Hash)</description>
+    <group>windows,correlation,credential_access</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="410045" level="8">
+    <field name="win.system.eventID">^6$</field>
+    <description>Active Directory: Kernel driver load detected (potential rootkit)</description>
+    <group>windows,correlation,evasion</group>
+    <if_sid>61600</if_sid>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

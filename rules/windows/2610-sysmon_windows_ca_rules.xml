@@ -1,0 +1,8 @@
+<group name="windows,ysmon,windows_ca,">
+  <rule id="220270" level="11">
+    <field name="win.system.eventID">^4657$</field>
+    <description>Securing PKI: Sysmon service state: "$(win.eventdata.state)"</description>
+    <options>no_full_log</options>
+    <group>sysmon_event4,</group>
+  </rule>
+</group>

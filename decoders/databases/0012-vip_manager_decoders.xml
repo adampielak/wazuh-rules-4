@@ -1,0 +1,14 @@
+
+<decoder name="vip-manager">
+  <program_name>^vip-manager$</program_name>
+  <prematch type="pcre2">^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} </prematch>
+  <regex type="pcre2">^\S+ \S+ IP address (\S+) state is (\w+), desired (\w+)</regex>
+  <order>vip_address, vip_state, vip_desired</order>
+</decoder>
+
+<decoder name="vip-manager">
+  <program_name>^vip-manager$</program_name>
+  <prematch type="pcre2">^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} </prematch>
+  <regex type="pcre2">^\S+ \S+ (.*)</regex>
+  <order>full_message</order>
+</decoder>

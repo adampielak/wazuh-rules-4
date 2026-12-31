@@ -1,0 +1,66 @@
+<group name="windows,defender_asr,">
+
+    <rule id="170700" level="0">
+    <if_sid>62101</if_sid>
+    <field name="win.system.eventID">^1121$</field>
+    <description>Windows ASR: block event.</description>
+  </rule>
+
+   <rule id="170701" level="11">
+    <if_sid>170700</if_sid>
+    <field name="win.eventdata.iD">^D1E49AAC-8F56-4280-B9BA-993A6D77406C$</field>
+    <description>Windows ASR: Attack Surface Reduction blocked process creation via PSExec or WMI: $(win.eventdata.path).</description>
+    <mitre>
+      <id>T1047</id>
+      <id>T1021.002</id>
+      <id>T1570</id>
+      <id>T1569.002</id>
+    </mitre>
+  </rule>
+
+   <rule id="170702" level="12">
+    <if_sid>170700</if_sid>
+    <field name="win.eventdata.iD">^E6DB77E5-3DF2-4CF1-B95A-636979351E5B$</field>
+    <description>Windows ASR: Attack Surface Reduction blocked the creation of a permanent WMI event subscription.</description>
+    <mitre>
+      <id>T1546.003</id>
+    </mitre>
+  </rule>
+
+    <rule id="170703" level="11">
+    <if_sid>170700</if_sid>
+    <field name="win.eventdata.iD">^C0033C00-D16D-4114-A5A0-DC9B3A7D2CEB$</field>
+    <description>Windows ASR: Attack Surface Reduction blocked execution of a copied or impersonated system tool: $(win.eventdata.path).</description>
+    <mitre>
+      <id>T1036.003</id>
+    </mitre>
+  </rule>
+
+    <rule id="170704" level="11">
+    <if_sid>170700</if_sid>
+    <field name="win.eventdata.iD">^D4F940AB-401B-4EFC-AADC-AD5F3C50688A$</field>
+    <description>Windows ASR: Attack Surface Reduction blocked an Office application from creating a child process: $(win.eventdata.path).</description>
+    <mitre>
+      <id>T1204.002</id>
+    </mitre>
+  </rule>
+
+    <rule id="170705" level="11">
+    <if_sid>170700</if_sid>
+    <field name="win.eventdata.iD">^3B576869-A4EC-4529-8536-B80A7769E899$</field>
+    <description>Windows ASR: Attack Surface Reduction blocked execution of a file an Office application created: $(win.eventdata.path).</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+    <rule id="170706" level="7">
+    <if_sid>62154</if_sid>
+    <field name="win.system.message">ASR\\Rules</field>
+    <description>Windows ASR: rule configuration changed: $(win.eventdata.newValue).</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+</group>

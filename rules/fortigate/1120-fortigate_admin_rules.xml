@@ -1,0 +1,116 @@
+<group name="fortigate,fortigate_admin,">
+
+  <rule id="101200" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">system</field>
+    <description>FortiGate: administrative/management event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="101201" level="11">
+    <if_sid>101200</if_sid>
+    <field name="logid">^0100032001$</field>
+    <description>FortiGate: Admin login successful for $(dstuser) from $(srcip) via $(method)</description>
+    <group>fortigate_admin_login_success,gdpr_IV_30.1.g,pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="101202" level="6">
+    <if_sid>101200</if_sid>
+    <field name="logid">^0100032002$</field>
+    <description>FortiGate: Admin login failed for $(dstuser) from $(srcip) via $(method)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_admin_login_fail,authentication_failed,pci_dss_10.2.4,</group>
+  </rule>
+
+  <rule id="101208" level="3">
+    <if_sid>101200</if_sid>
+    <field name="logid">^0100032003$</field>
+    <description>FortiGate: Admin logout for $(dstuser) from $(srcip)</description>
+    <group>fortigate_admin_logout,pci_dss_10.2.5,</group>
+  </rule>
+
+  <rule id="101209" level="7">
+    <if_sid>101200</if_sid>
+    <field name="logid">^0100032021$</field>
+    <description>FortiGate: Admin login disabled after repeated failures on $(devname)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>fortigate_admin_login_disabled,authentication_failed,pci_dss_10.2.4,</group>
+  </rule>
+
+  <rule id="101211" level="6">
+    <if_sid>101200</if_sid>
+    <field name="logid">^0100041009$</field>
+    <description>FortiGate: security database signature invalid on $(devname)</description>
+    <group>fortigate_signature_invalid,fortigate_health,</group>
+  </rule>
+
+  <rule id="101207" level="3">
+    <if_sid>101200</if_sid>
+    <status>^failed$|^failure$</status>
+    <description>FortiGate: system event failed - $(logdesc) on $(devname)</description>
+    <group>fortigate_system_failure,fortigate_health,</group>
+  </rule>
+
+  <rule id="101210" level="3">
+    <if_sid>101200</if_sid>
+    <status>^success$</status>
+    <description>FortiGate: system event succeeded - $(logdesc) on $(devname)</description>
+    <group>fortigate_system_event,</group>
+  </rule>
+
+  <rule id="101203" level="11" frequency="4" timeframe="180">
+    <if_matched_sid>101202</if_matched_sid>
+    <same_srcip />
+    <description>FortiGate Admin: possible brute-force attack against the administration panel from $(srcip).</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>fortigate_admin_bruteforce,attack,pci_dss_11.4,</group>
+  </rule>
+
+  <rule id="101204" level="11">
+    <if_sid>101201</if_sid>
+    <list field="user" lookup="not_match_key">etc/lists/fortigate-admins</list>
+    <description>FortiGate Admin: successful login of account $(dstuser), NOT in the authorized administrators list. Verify legitimacy.</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>fortigate_admin_unauthorized_account,attack,</group>
+  </rule>
+
+  <rule id="101205" level="11">
+    <if_sid>101201</if_sid>
+    <field name="method">^http$|^telnet$</field>
+    <description>FortiGate: Admin login using insecure method (HTTP or Telnet) - $(msg)</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>fortigate_admin_insecure_protocol,pci_dss_2.3,</group>
+  </rule>
+
+  <rule id="101212" level="11">
+    <if_sid>101204</if_sid>
+    <field name="method">^http$|^telnet$</field>
+    <description>FortiGate Admin: login of account $(dstuser), NOT in the authorized administrators list, using insecure method $(method) from $(srcip).</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1040</id>
+    </mitre>
+    <group>fortigate_admin_unauthorized_account,fortigate_admin_insecure_protocol,attack,pci_dss_2.3,</group>
+  </rule>
+
+  <rule id="101206" level="11">
+    <if_sid>101200</if_sid>
+    <field name="logid">^0100032102$|^0100032104$|^0100044544$|^0100044545$|^0100044546$|^0100044547$</field>
+    <description>FortiGate: Admin configuration change by $(dstuser) - $(msg)</description>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+    <group>fortigate_admin_config_change,pci_dss_10.2.7,</group>
+  </rule>
+
+</group>

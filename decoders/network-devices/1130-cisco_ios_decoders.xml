@@ -1,0 +1,197 @@
+
+
+<decoder name="cisco-ios">
+  <prematch>^%\w+-\d-\w+: </prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <program_name />
+  <prematch>^%\w+-\d-\w+: </prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <prematch>^\d+:\d+:\d+: %\w+-\d-\w+: </prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <prematch>^\d+: %\w+-\d-\w+: </prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <program_name />
+  <prematch>^\d+: %\w+-\d-\w+: </prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <prematch>\p*\w+\s+\d*\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>\p*\w+\s+\d*\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>\p*\w+\s+\d*\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>\p*\w+\s+\d*\s\d+:\d+:\d+.\d+\s+\w+:\s+%|</prematch>
+  <prematch>\w+\s+\d\p*\s\d+\s\d+:\d+:\d+.\d+\s+\w+:\s+%</prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <program_name />
+  <prematch>^\p*\w+\s+\d*\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+:\d+:\d+.\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+\s+\w+:\s+%</prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+\s+\w+:\s+%</prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <program_name />
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+\s+\w+:\s+%</prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+\s+\w+:\s+%</prematch>
+</decoder>
+
+<decoder name="cisco-ios">
+  <program_name />
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+:\d+:\d+.\d+\s+\w+:\s+%|</prematch>
+  <prematch>^\d+:\s\.+:\s\p*\w+\s+\d*\s\d+\s\d+:\d+:\d+.\d+\s+\w+:\s+%</prematch>
+</decoder>
+
+<decoder name="cisco-ios-acl">
+  <parent>cisco-ios</parent>
+  <prematch>%SEC-6-IPACCESSLOGP: list \S+ \S+ \S+</prematch>
+  <regex>%(\w+)-(\d)-(\w+): list \S+ (\w+) (\w+) (\d+.\d+.\d+.\d+)\((\d+)\) \S+ \S+ -> (\d+.\d+.\d+.\d+)\((\d+)\),|</regex>
+  <regex>%(\w+)-(\d)-(\w+): list \S+ (\w+) (\w+) (\d+.\d+.\d+.\d+)\((\d+)\) -> (\d+.\d+.\d+.\d+)\((\d+)\),</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, action, protocol, srcip, srcport, dstip, dstport</order>
+</decoder>
+
+<decoder name="cisco-ios-ids">
+  <parent>cisco-ios</parent>
+  <type>ids</type>
+  <prematch>%IPS-4-SIGNATURE: Sig:\d+ </prematch>
+  <regex>%(\w+)-(\d)-(\w+): Sig:(\d+) \.+[(\d+.\d+.\d+.\d+):(\d+) -> (\d+.\d+.\d+.\d+):(\d+)]</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, id, srcip, srcport, dstip, dstport</order>
+  <fts>name, id, srcip, dstip</fts>
+  <ftscomment>First time Cisco IOS IDS/IPS module rule fired.</ftscomment>
+</decoder>
+
+<decoder name="cisco-ios-chcfg">
+  <parent>cisco-ios</parent>
+  <prematch>%SYS-5-CONFIG_I: Configured from console by \w+ \(</prematch>
+  <regex>%(\w+)-(\d)-(\w+): Configured from console by \w+ \((\d+.\d+.\d+.\d+)\)</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, srcip</order>
+</decoder>
+
+<decoder name="cisco-ios-chcfg-user">
+  <parent>cisco-ios</parent>
+  <prematch>%SYS-5-CONFIG_I: Configured from console by \S+ on \w+ \(</prematch>
+  <regex>%(\w+)-(\d)-(\w+): Configured from console by (\S+) on \w+ \((\d+.\d+.\d+.\d+)\)</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, srcuser, srcip</order>
+</decoder>
+
+<decoder name="cisco-nxos-user-passwd">
+  <parent>cisco-ios</parent>
+  <prematch>%\w+-\d-\w+: change user '\S+' password</prematch>
+  <regex>%(\w+)-(\d)-(\w+): change user '(\S+)' password</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, dstuser</order>
+</decoder>
+
+<decoder name="cisco-nxos-user-expiration">
+  <parent>cisco-ios</parent>
+  <prematch>%\w+-\d-\w+: change user '\S+' expiration</prematch>
+  <regex>%(\w+)-(\d)-(\w+): change user '(\S+)' expiration from '(\S+)' to '(\S+)'</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, dstuser, cisco.old_expiration, cisco.new_expiration</order>
+</decoder>
+
+<decoder name="cisco-nxos-user-addgroup">
+  <parent>cisco-ios</parent>
+  <prematch>%\w+-\d-\w+: add '\S+' to group</prematch>
+  <regex>%(\w+)-(\d)-(\w+): add '(\S+)' to group '(\S+)'</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, dstuser, cisco.group</order>
+</decoder>
+
+<decoder name="cisco-nxos-login">
+  <parent>cisco-ios</parent>
+  <prematch>%\w+-\d-\w+: Login \w+ for user</prematch>
+  <regex>%(\w+)-(\d)-(\w+): Login (\w+) for user (\S+)</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, login_status, dstuser</order>
+</decoder>
+
+<decoder name="cisco-nxos-pam-illegaluser">
+  <parent>cisco-ios</parent>
+  <prematch>Authentication failure for illegal user</prematch>
+  <regex>%(\w+)-(\d)-(\w+): \.+Authentication failure for illegal user (\S+) from (\d+.\d+.\d+.\d+)</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, dstuser, srcip</order>
+</decoder>
+
+<decoder name="cisco-nxos-pam-session">
+  <parent>cisco-ios</parent>
+  <prematch>pam_unix\(\S+\): session \w+</prematch>
+  <regex>%(\w+)-(\d)-(\w+): \S+: session (\w+) for user (\S+)</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic, auth_status, srcuser</order>
+</decoder>
+
+<decoder name="cisco-ios-default">
+    <parent>cisco-ios</parent>
+    <regex>User \p(\w+)\p\.+vty0\p(\d+.\d+.\d+.\d+)\p</regex>
+    <order>user, srcip</order>
+</decoder>
+
+<decoder name="cisco-ios-default">
+    <parent>cisco-ios</parent>
+    <regex>Login Success \puser: (\.+)\p \pSource: (\d+.\d+.\d+.\d+)\p \plocalport: (\d+)\p</regex>
+    <order>user, srcip, srcport</order>
+</decoder>
+
+<decoder name="cisco-ios-default">
+    <parent>cisco-ios</parent>
+    <regex>connection from (\d+.\d+.\d+.\d+)</regex>
+    <order>srcip</order>
+</decoder>
+
+<decoder name="cisco-ios-default">
+    <parent>cisco-ios</parent>
+    <regex>server (\d+.\d+.\d+.\d+):(\d+),(\d+)</regex>
+    <order>srcip, srcport, dstport</order>
+</decoder>
+
+<decoder name="cisco-ios-default">
+  <parent>cisco-ios</parent>
+  <regex>%(\w+)-(\d)-(\w+):</regex>
+  <order>cisco.facility, cisco.severity, cisco.mnemonic</order>
+</decoder>
+

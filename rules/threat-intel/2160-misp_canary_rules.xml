@@ -1,0 +1,14 @@
+<group name="misp_canary,">
+  <rule id="102260" level="12">
+    <if_sid>102270,102271,102272</if_sid>
+    <field name="misp.hits.0.tags" type="pcre2">canary:honeytoken</field>
+    <description>CANARY TOKEN ACTIVATED: MISP honeytoken IOC detected in network traffic</description>
+    <group>canary,honeytoken,</group>
+  </rule>
+
+  <rule id="102261" level="12">
+    <field name="dns.question.name" type="pcre2">canary.*example\.internal</field>
+    <description>CANARY DNS: honeytoken domain resolved - possible insider threat</description>
+    <group>canary,honeytoken,dns,</group>
+  </rule>
+</group>

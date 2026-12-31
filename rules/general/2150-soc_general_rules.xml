@@ -1,0 +1,1212 @@
+
+<group name="local,syslog,">
+
+  <rule id="100005" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="nmap_port">\.+</field>
+    <field name="nmap_port_service">\.+</field>
+      <description>NMAP: Host scan. Port $(nmap_port) is open and hosting the $(nmap_port_service) service.</description>
+  </rule>
+
+  <rule id="100006" level="10">
+    <if_sid>100005</if_sid>
+    <field name="nmap_port">\d+</field>
+      <description>NMAP: Host scan. Port $(nmap_port) is open.</description>
+  </rule>
+
+  <rule id="100007" level="10">
+    <if_sid>100005</if_sid>
+    <field name="nmap_port_service">^\s$</field>
+      <description>NMAP: Port $(nmap_port) is open but no service is found.</description>
+    </rule>
+</group>
+
+<group name="local,syslog,ai_triage,ai,">
+  <rule id="133700" level="1">
+    <field name="ai_triage.full_log">\.+</field>    
+    <description>AI triage: $(ai_triage.source.description)</description>
+    <group>ai_triage,ai,</group>
+  </rule>
+  <rule id="133701" level="3">
+    <field name="ai_triage.verdict">FALSE_POSITIVE</field>
+    <description>AI triage: FALSE_POSITIVE - $(ai_triage.source.description)</description>
+    <group>ai_triage,ai,false-positive,</group>
+  </rule>
+  <rule id="133702" level="3">
+    <field name="ai_triage.verdict">TRUE_POSITIVE</field>
+    <description>AI triage: TRUE_POSITIVE - $(ai_triage.source.description)</description>
+    <group>ai_triage,ai,true-positive,</group>
+  </rule>
+  <rule id="133703" level="4">
+    <field name="ai_triage.error">\.+</field>
+    <description>AI triage: AI analysis failed - $(ai_triage.description)</description>
+    <group>ai_triage,ai,error,</group>
+  </rule>
+  <rule id="133710" level="3">
+    <if_sid>133702</if_sid>
+    <field name="ai_triage.severity">INFO</field>
+    <description>AI triage: $(ai_triage.severity) - $(ai_triage.source.description)</description>
+    <group>ai_triage,info,true-positive,</group>
+  </rule>
+  <rule id="133711" level="4">
+    <if_sid>133702</if_sid>
+    <field name="ai_triage.severity">LOW</field>
+    <description>AI triage: $(ai_triage.severity) - $(ai_triage.source.description)</description>
+    <group>ai_triage,low,true-positive,</group>
+  </rule>
+  <rule id="133712" level="7">
+    <if_sid>133702</if_sid>
+    <field name="ai_triage.severity">MEDIUM</field>
+    <description>AI triage: $(ai_triage.severity) - $(ai_triage.source.description)</description>
+    <group>ai_triage,medium,true-positive,</group>
+  </rule>
+  <rule id="133713" level="10">
+    <if_sid>133702</if_sid>
+    <field name="ai_triage.severity">HIGH</field>
+    <description>AI triage: $(ai_triage.severity) - $(ai_triage.source.description)</description>
+    <group>ai_triage,high,true-positive,</group>
+  </rule>
+  <rule id="133714" level="11">
+    <if_sid>133702</if_sid>
+    <field name="ai_triage.severity">CRITICAL</field>
+    <description>AI triage: ESCALATION - $(ai_triage.source.description)</description>
+    <group>ai_triage,critical,true-positive,escalation,</group>
+  </rule>
+
+</group>
+
+<group name="vulnerability,ai_triage,">
+  <rule id="133720" level="11">
+    <field name="ai_triage.source.rule">^23506$</field>
+    <description>AI triage: $(ai_triage.source.severity) - $(ai_triage.source.description)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="133721" level="10">
+    <field name="ai_triage.source.rule">^23505$</field>
+    <description>AI triage: $(ai_triage.source.severity) - $(ai_triage.source.description)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="133722" level="7">
+    <field name="ai_triage.source.rule">^23504$</field>
+    <description>AI triage: $(ai_triage.source.severity) - $(ai_triage.source.description)</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="133723" level="3">
+    <field name="ai_triage.source.rule">^23503$</field>
+    <description>AI triage: $(ai_triage.source.severity) - $(ai_triage.source.description)</description>
+    <options>no_full_log</options>
+  </rule>
+</group>
+
+<group name="restart,">
+  <rule id="100009" level="5">
+    <if_sid>550</if_sid>
+    <match>ossec.conf</match>
+    <description>Wazuh: Changes made to the agent configuration file - $(file)</description>
+  </rule>
+</group>
+
+<group name="custom_app, login_failure">
+  
+  <rule id="133791" level="5">
+    <decoded_as>custom-login-json</decoded_as>
+    <match>failed</match>
+    <description>Custom App: Failed login attempt in internal app</description>
+  </rule>
+
+  
+  <rule id="133792" level="10" timeframe="120" ignore="30" frequency="5">
+    <if_matched_sid>133791</if_matched_sid>
+    <description>Custom App: Multiple failed login attempts from same IP</description>
+  </rule>
+</group>
+
+<group name="local,syslog,bash,">
+  <rule id="170010" level="4">
+    <program_name>^Bash_History</program_name>
+    <description>Linux: Bash History Logging.</description>
+    <group>local,syslog,bash,bash-history,</group>
+  </rule> 
+  <rule id="170011" level="5">
+    <decoded_as>history</decoded_as>
+    <description>Linux: History command.</description>
+    <group>local,syslog,bash,bash-history,</group>
+  </rule>
+  <rule id="170012" level="5">
+    <decoded_as>decoder_bash</decoded_as>
+    <description>Linux: User command</description>
+    <group>local,syslog,bash,bash-history,</group>
+  </rule>
+  <rule id="170013" level="5">
+    <if_sid>5400</if_sid>
+    <regex> ; COMMAND=</regex>
+    <description>Linux: Successful executed command.</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>pci_dss_10.2.5,pci_dss_10.2.2,gpg13_7.6,gpg13_7.8,gpg13_7.13,gdpr_IV_32.2,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,syslog,bash,bash-history,</group>
+  </rule>
+  <rule id="170014" level="5">
+    <decoded_as>decoder_bash</decoded_as>
+    <description>Linux: User Command</description>
+  </rule>
+</group>
+
+<group name="syscheck,commands,linux,routing,">
+  <rule id="170020" level="5">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'ip_route_table</match>
+    <check_diff/>
+    <description>Linux: Full routing table ossec output.</description>
+  </rule>
+  <rule id="170021" level="5">
+    <location>ip_route_table</location>
+    <description>Linux: Full routing table location output.</description>
+  </rule>
+  <rule id="170022" level="5">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'find deleted exec</match>
+    <check_diff/>
+    <description>Linux: Find deleted exec file from ossec output.</description>
+    <group>pci_dss_10.2.7,pci_dss_10.6.1,gpg13_10.1,gdpr_IV_35.7.d,linux,routing,</group>
+  </rule>
+</group>
+
+<group name="local,syslog,sshd,">
+    <rule id="170030" level="0">
+    <if_level>6</if_level>
+    <regex type="pcre2" negate="yes">\sfrom\s.*\sfrom\s\S+\sport\s\d+</regex>
+    <match type="pcre2" negate="yes">(?:^|\s)logid="?01000(?:32001|32102|32104|32138|4454[4-7])"?(?:\s|$)|^(?=.*\svd="?oob"?(?:\s|$)).*?(?:^|\s)(?:type="?(?:utm|dns)"?|subtype="?vpn"?|action="?(?:deny|blocked|drop)"?|logid="?01000(?:32002|32021)"?)(?:\s|$)</match>
+    <list field="srcip" lookup="address_match_key">etc/lists/trusted-ips</list>
+    <description>SSHD: Low: Events ignored from ip.</description>
+  </rule>
+  <rule id="170032" level="14">
+    <if_group>json</if_group>
+    <list field="srcip" lookup="address_match_key">etc/lists/csirt_watchlist</list>
+    <field name="ai_triage.full_log">\.+</field>
+    <description>SSHD: High: IP address on the CSIRT watch list.</description>
+    <group>ar_block,</group>
+  </rule>
+
+    <rule id="170035" level="0">
+    <if_sid>31168</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/trusted-ips</list>
+    <description>SSHD: Low: Events ignored from ip.</description>
+  </rule>
+</group>
+
+<group name="attack,local,sshd,authentication_failed,invalid_login,syslog,">
+  <rule id="170041" level="11">
+    <list field="srcip" lookup="address_match_key">etc/lists/csirt_watchlist</list>
+    <field name="ai_triage.full_log">\.+</field>
+    <description>SSHD: High: IP address on the CSIRT watch list.</description>
+  </rule>
+  <rule id="170042" level="0">
+    <if_sid>220,119902,119903,40101,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
+    <regex type="pcre2" negate="yes">(?:from (?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?: port|$)|rhost=(?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?:\s|$))(?!.*\sfrom\s)</regex>
+    <match>ossec|wazuh|sh|example-admin|nobody|docker|zabbix|root|ubuntu|www|user|remote_logs</match>
+    <description>SSHD: Ignore internal user.</description>
+  </rule>
+  <rule id="170198" level="0">
+    <if_sid>40101</if_sid>
+    <hostname>example-www01</hostname>
+    <srcip>203.0.113.10</srcip>
+    <user>^www$</user>
+    <description>SSHD: Ignore www login from the GitLab frontend on example-www01.</description>
+  </rule>
+  <rule id="170199" level="0">
+    <if_sid>40101</if_sid>
+    <location>/var/remote_logs/example-www02/</location>
+    <srcip>203.0.113.11</srcip>
+    <srcip>203.0.113.12</srcip>
+    <user>^www$</user>
+    <description>SSHD: Ignore www login from approved source IPs on example-www02.</description>
+  </rule>
+  <rule id="170043" level="11">
+    <if_sid>220,119902,119903,40101,5402,5501,5502,5522,5715</if_sid>
+    <match type="pcre2">\b(?!(10)|192\.168|172\.(2[0-9]|1[6-9]|3[0-1])|(25[6-9]|2[6-9][0-9]|[3-9][0-9][0-9]|99[1-9]))[0-9]{1,3}\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)</match>
+    <description>SSHD: User $(srcuser) $(dstuser) succeeded authenticated from public IP $(srcip).</description>
+    <field name="ai_triage.full_log">\.+</field>
+    <group>authentication_success,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+  <rule id="170044" level="0">
+    <if_sid>119902,119903,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
+    <regex type="pcre2" negate="yes">from (?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?: port|$)(?!.*\sfrom\s)</regex>
+    <user>^user$</user>
+    <description>SSHD: Ignore internal user.</description>
+  </rule>
+  <rule id="170045" level="0">
+    <if_sid>220,119902,119903,40101,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
+    <regex type="pcre2" negate="yes">from (?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?: port|$)(?!.*\sfrom\s)</regex>
+    <user>user|ossec|wazuh|sh|example-admin|nobody|docker|zabbix|root|ubuntu|www</user>
+    <description>SSHD: Ignore internal user.</description>
+  </rule>
+
+</group>
+
+<group name="fortigate,syslog,authentication_failed,invalid_login,">
+  <rule id="170050" level="12" frequency="8" timeframe="120">
+    <if_matched_sid>81614</if_matched_sid>
+    <same_source_ip />
+    <description>FortiGate: High: Fortigate - Multiple SSL-VPN authentication failure.</description>
+    <mitre>
+      <id>T1114</id>
+      <id>T1499</id>
+    </mitre>
+    <group>multiple_authentication_failed,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+  <rule id="170051" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>81614</if_matched_sid>
+    <match>PKI|ADMIN|admin|Administrator|SAML|ssl-login-fail|SSL user failed|root|N/A</match>
+    <description>FortiGate: High: Fortigate - Too many SSL VPN user failed events triggered, possible attack detected.</description>
+    <group>fortigate,syslog,invalid_login,authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+    <mitre>
+      <id>T1584</id>
+    </mitre>
+  </rule>
+  <rule id="170052" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>81614</if_matched_sid>
+    <same_srcip />
+    <description>FortiGate: High: Fortigate - Multiple SSL VPN user failed events triggered from same source $(attempt_ip).</description>
+    <group>fortigate,syslog,invalid_login,authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+    <mitre>
+      <id>T1584</id>
+    </mitre>
+  </rule>
+
+  <rule id="170053" level="13" frequency="5" timeframe="120">
+    <if_matched_sid>99633</if_matched_sid>
+    <same_source_ip />
+    <same_srcip />
+    <description>Office365: Defender - Multiple authentication failure.</description>
+    <mitre>
+      <id>T1114</id>
+      <id>T1499</id>
+    </mitre>
+    <group>multiple_authentication_failed,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,office365,deffender,</group>
+  </rule>
+
+  <rule id="170054" level="10">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <match>PKI|ADMIN|admin|Administrator|SAML|ssl-login-fail|SSL user failed|root|N/A|Admin login failed</match>
+    <description>FortiGate: High: Fortigate - Administrator login failed from $(attempt_ip).</description>
+    <info type="link">https://community.fortinet.com/t5/FortiGate/Troubleshooting-Tip-After-upgrade-FortiGate-Cloud-Remote-Access/ta-p/370931</info>
+    <group>fortigate,syslog,invalid_login,authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+    <mitre>
+      <id>T1584</id>
+    </mitre>
+  </rule>
+
+</group>
+
+<group name="linux,usb,">
+  <rule id="170060" level="11">
+    <field name="serial">\w+</field>
+    <field name="type">usb_device</field>
+    <description>USB: High: PNP device $(vendor) $(model) was connected to $(hostname).</description>
+  </rule>
+  <rule id="170061" level="11">
+    <if_sid>170060</if_sid>
+    <list field="serial" lookup="not_match_key">etc/lists/usb-drives</list>
+    <description>USB: High: Unauthorized PNP device $(vendor) $(model) was connected to $(hostname).</description>
+  </rule>
+</group>
+
+<group name="ids,suricata,">
+  <rule id="170070" level="2">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">3</field>
+    <description>Suricata: Low: Severity - $(alert.signature).</description>
+  </rule>
+  <rule id="170071" level="7">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">2</field>
+    <description>Suricata: Medium: Severity - $(alert.signature).</description>
+  </rule>
+  <rule id="170072" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.severity">1</field>
+    <description>Suricata: High: Severity - $(alert.signature).</description>
+  </rule>
+</group>
+
+<group name="haproxy,">
+  <rule id="170080" level="5">
+    <decoded_as>haproxy_custom</decoded_as>
+    <description>HAProxy: Low: HAProxy HTTP request log.</description>
+    <group>http</group>
+  </rule>
+  <rule id="170081" level="7">
+    <decoded_as>haproxy_custom</decoded_as>
+    <match>/login</match>
+    <description>HAProxy: Medium: HAProxy access to /login.</description>
+    <group>auth</group>
+  </rule>
+  <rule id="170082" level="12" frequency="5" timeframe="60">
+    <if_matched_sid>170081</if_matched_sid>
+    <description>HAProxy: High: HAProxy brute force attempt on /login detected.</description>
+    <group>bruteforce,web,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+  <rule id="170083" level="7">
+    <decoded_as>haproxy_custom</decoded_as>
+    <match>/admin</match>
+    <description>HAProxy: Medium: HAProxy access to /admin.</description>
+    <group>admin</group>
+  </rule>
+  <rule id="170084" level="7">
+    <decoded_as>haproxy_custom</decoded_as>
+    <match>/login|/admin|/log|/logig|/spage 4X|/spage 5X</match>
+    <description>HAProxy: Medium: HAProxy sensitive endpoints access.</description>
+    <group>monitoring</group>
+  </rule>
+  <rule id="170085" level="7">
+    <decoded_as>haproxy_custom</decoded_as>
+    <match>4\d\d</match>
+    <description>HAProxy: Medium: HAProxy 4XX error.</description>
+    <group>errors</group>
+  </rule>
+  <rule id="170086" level="10">
+    <decoded_as>haproxy_custom</decoded_as>
+    <match>5\d\d</match>
+    <description>HAProxy: High: HAProxy 5XX server error.</description>
+    <group>critical</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="switches,syslog,">
+  <rule id="170090" level="4">
+    <program_name>syslog</program_name>
+    <match>SW|switch|cisco|port|link|gigabit|fastethernet|trunk|spanning-tree</match>
+    <description>Switch: Low: Switch syslog activity.</description>
+    <group>network</group>
+  </rule>
+  <rule id="170091" level="10" frequency="5" timeframe="30">
+    <if_matched_sid>170090</if_matched_sid>
+    <match>link up|link down|STP change</match>
+    <description>Switch: High: Switch flooding or STP instability detected.</description>
+    <group>dos,network</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+  <rule id="170092" level="0">
+    <if_sid>170090</if_sid>
+    <program_name>^rsyslogd$</program_name>
+    <description>rsyslog: Repeated daemon restart notice, not a switch event</description>
+  </rule>
+</group>
+
+<group name="vcsa,vmware,vmware_vcsa,vmware_edge,sudo,authentication,authentication_failed,">
+  <rule id="170110" level="5">
+    <decoded_as>vcsa-sudo-session</decoded_as>
+    <description>VMware VCSA: Low: VCSA sudo session opened.</description>
+    <group>sudo,authentication,</group>
+    <regex>session opened for user</regex>
+    <field name="vcsa_user">.*</field>
+  </rule>
+  <rule id="170111" level="2">
+    <decoded_as>vcsa-sudo-session</decoded_as>
+    <description>VMware VCSA: Low: VCSA sudo session closed.</description>
+    <group>sudo,authentication,</group>
+    <regex>session closed for user</regex>
+    <field name="vcsa_user">.*</field>
+  </rule>
+  <rule id="170112" level="10">
+    <decoded_as>vcsa-sudo-session</decoded_as>
+    <description>VMware VCSA: High: VCSA sudo authentication failure.</description>
+    <group>sudo,authentication,failed,</group>
+    <regex>authentication failure</regex>
+    <field name="vcsa_user">.*</field>
+  </rule>
+</group>
+
+<group name="impossible_travel,vpn,">
+  <rule id="170120" level="1">
+    <decoded_as>json</decoded_as>
+    <field name="event">Impossible Traveler Detected</field>
+    <description>Impossible Traveler: Low: Impossible travel detected for user $(user).</description>
+    <group>authentication_failed,geoip,</group>
+  </rule>
+  <rule id="170121" level="13">
+    <if_sid>170120</if_sid>
+    <match>"Event ID": "1"</match>
+    <description>Impossible Traveler: High: Impossible Traveler VPN.</description>
+  </rule>
+  <rule id="170122" level="3">
+    <if_sid>170120</if_sid>
+    <match>"Event ID": "2"</match>
+    <description>Impossible Traveler: Low: User connected to VPN from a different country than previous event.</description>
+  </rule>
+</group>
+
+<group name="monitoring,">
+  <rule id="170130" level="3">
+    <location>WazuhIndexer_query</location>
+    <match>All Wazuh Alerts Events indexed retruns|All Indexed Events returns</match>
+    <description>Wazuh: Wazuh Events indexed retruns: $(wazuh_hits) hits.</description>
+  </rule>
+  <rule id="170131" level="12">
+    <location>WazuhIndexer_query</location>
+    <match>Critical: All Wazuh Alerts Events indexed retruns:  0 hits</match>
+    <description>Wazuh: No Wazuh alerts indexed for the last 15 minutes.</description>
+  </rule>
+  <rule id="170132" level="15" frequency="5" timeframe="120">
+    <if_matched_sid>170131</if_matched_sid>
+    
+    <match>All Indexed Events returns: 0 hits</match>
+    <description>Wazuh: Critical: No events indexed for the last 15 minutes.</description>
+  </rule>
+</group>
+
+<group name="filebeat,">
+  <rule id="170140" level="7">
+    <decoded_as>es_field_overflow</decoded_as>
+    <description>Filebeat: Info: Filebeat Dropped Rule ID $(DropRuleID) of $(DropRuleDescription) Due to $(DropReason) in Indices.</description>
+    <options>no_full_log</options>
+  </rule>
+</group>
+
+<group name="sql_injection,attack,ar_block,">
+  <rule id="500201" level="6">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">'|%27|--|#|%23</regex>
+    <description>Web Access Log: High: Detected SQL injection quote/comment attempt.</description>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="500202" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">=(\s*)('|%27|--|;|%3B)</regex>
+    <description>Web Access Log: High: Assignment followed by SQL injection meta character.</description>
+    <group>ar_block,</group>
+   </rule>
+
+  <rule id="500203" level="6">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">\b(SELECT|INSERT|UPDATE|DELETE|DROP|FROM|WHERE|UNION)\b</regex>
+    <description>Web Access Log: High: SQL injection keyword detected.</description>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="500204" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">\b(OR|AND)\b\s+[\w\']+\s*=\s*[\w\']+</regex>
+    <description>Web Access Log: High: Logic-based SQL injection attempt.</description>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="500205" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">\b(exec|execute|sp_executesql|xp_cmdshell|information_schema|sysobjects|syscolumns)\b</regex>
+    <description>Web Access Log: High: Dangerous SQL injection function or table.</description>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="xss_attack,attack,">
+  
+  <rule id="500301" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)&lt;script.*?&gt;|%3Cscript%3E</regex>
+    <description>Web Access Log: High: XSS Case-insensitive detection of script tag.</description>
+  </rule>
+
+  
+  <rule id="500302" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)\bon(?:error|load|click|mouseover|focus|blur)=</regex>
+    <description>Web Access Log: High: XSS Case-insensitive inline event handler.</description>
+  </rule>
+
+  
+  <rule id="500303" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)javascript\s*:</regex>
+    <description>Web Access Log: High: XSS javascript URI scheme (case-insensitive).</description>
+  </rule>
+
+  
+  <rule id="500304" level="8">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)(&#x?[0-9a-f]+;|%[0-9a-f]{2}){2,}</regex>
+    <description>Web Access Log: High: XSS Encoded char sequence (possible obfuscation).</description>
+  </rule>
+
+  
+  <rule id="500305" level="10">
+    <if_sid>31100</if_sid>
+    <regex type="pcre2">(?i)&lt;img\s+[^&gt;]*on\w+=|%3Cimg%20[^%3E]*on\w+=</regex>
+    <description>Web Access Log: High: XSS Image tag with JS event (case-insensitive).</description>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="detect_dhcp_starvation_attack,">
+  <rule id="500400" level="13">
+    <if_sid>86601</if_sid>
+    <match>Too many DHCP DISCOVER packets</match>
+    <description>Suricata: Critical: A DHCP starvation attack detected.</description>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="vulnerability-detector,vulnerability,gdpr_IV_35.7.d,pci_dss_11.2.1,pci_dss_11.2.3,tsc_CC7.1,tsc_CC7.2,">
+  <rule id="170170" level="0">
+    <if_group>vulnerability-detector</if_group>
+    
+    <field name="vulnerability.cve">CVE-2021-3773</field>
+    
+    <description>Wazuh: TEST: Ignore $(vulnerability.cve) on Linux hosts.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="170171" level="0">
+    <if_sid>23506</if_sid>
+
+    <field name="vulnerability.cve">CVE-2021-3773</field>
+    <description>Wazuh: TEST: Ignore $(vulnerability.cve) on Linux hosts.</description>
+    <options>no_full_log</options>
+    <group>vulnerability,vulnerability-detector,</group>
+  </rule>
+  <rule id="170172" level="0">
+    <if_sid>23506</if_sid>
+    <field name="package.name">linux-image-6.8.0-101-generic</field>
+    <description>Wazuh: TEST: Ignore $(vulnerability.cve) on Linux hosts.</description>
+    <options>no_full_log</options>
+    <group>vulnerability,vulnerability-detector,</group>
+  </rule>
+  <rule id="170173" level="0">
+    <field name="package.name">linux-image-6.8.0-101-generic</field>
+    <description>Wazuh: TEST: Ignore $(vulnerability.cve) on Linux hosts.</description>
+    <options>no_full_log</options>
+    <group>vulnerability,vulnerability-detector,</group>
+  </rule>
+</group>
+
+<group name="local,abuseipdb,office365,">
+  
+  <rule id="170180" level="12">
+    <field name="abuseipdb.source.rule" type="pcre2">^91534$</field>
+    <field name="abuseipdb.abuse_confidence_score" type="pcre2" negate="yes">^0$</field>
+    <description>AbuseIPDB: AbuseIPDB detected from IP $(abuseipdb.source.srcip) with $(abuseipdb.abuse_confidence_score)% confidence of abuse. ISP: $(abuseipdb.isp), Domain: $(abuseipdb.domain), Country: $(abuseipdb.country_code)</description>
+    <group>office365_alerts,abuseipdb,authentication_failed,</group>
+  </rule>
+</group>
+
+<group name="syscollector,">
+  
+  <rule id="170175" level="2">
+    <if_sid>221</if_sid>
+    <field name="type">dbsync_ports</field>
+    <description>Wazuh: Syscollector ports event.</description>
+  </rule>
+  <rule id="170176" level="0">
+    <if_sid>170175</if_sid>
+    <field name="operation_type">INSERTED</field>
+    <description>Wazuh: The port: $(port.local_port), with local ip: $(port.local_ip) has been opened. Syscollector creation event detected.</description>
+  </rule>
+  <rule id="170177" level="0">
+    <if_sid>170175</if_sid>
+    <field name="operation_type">MODIFIED</field>
+    <description>Wazuh: The port: $(port.local_port), with local ip: $(port.local_ip) has been modified. Syscollector modification event detected.</description>
+  </rule>
+  <rule id="170178" level="0">
+    <if_sid>170175</if_sid>
+    <field name="operation_type">DELETED</field>
+    <description>Wazuh: The port: $(port.local_port), with local ip: $(port.local_ip) has been closed. Syscollector deletion event detected.</description>
+  </rule>
+</group>
+
+<group name="attack,">
+  <rule id="170190" level="0">
+    <if_group>web|attack|attacks</if_group>
+    <match type="pcre2" negate="yes">(?:^|\s)logid="?01000(?:32001|32102|32104|32138|4454[4-7])"?(?:\s|$)|^(?=.*\svd="?oob"?(?:\s|$)).*?(?:^|\s)(?:type="?(?:utm|dns)"?|subtype="?vpn"?|action="?(?:deny|blocked|drop)"?|logid="?01000(?:32002|32021)"?)(?:\s|$)</match>
+    <list field="srcip" lookup="address_match_key">etc/lists/allowed_ips</list>
+    <description>Web Access Log: IP address found in access lists database.</description>
+  </rule>
+  <rule id="170191" level="10">
+    <if_sid>31169</if_sid>
+    <description>Web Access Log: Shellshock attack detected</description>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="cron-service,">
+  
+  <rule id="170195" level="0">
+    <decoded_as>cron-service</decoded_as>
+    <description>Cron: Journald logs for CRON.</description>
+  </rule>
+  
+  <rule id="170196" level="2">
+    <if_sid>170195</if_sid>
+    <match>CMD</match>
+    <description>CRON: The $(service_user) user executed ($(command)) on $(hostname).</description>
+  </rule>
+  
+  <rule id="170197" level="2">
+    <if_sid>170195</if_sid>
+    <match>not system startup</match>
+    <description>CRON: The cron.service on $(hostname) just performed a $(message).</description>
+  </rule>
+</group>
+<group name="syscollector,">
+  
+  <rule id="130310" level="2">
+      <if_sid>221</if_sid>
+      <field name="type">dbsync_ports</field>
+      <description>Wazuh: Syscollector ports event.</description>
+  </rule>
+
+  <rule id="130311" level="0">
+      <if_sid>221</if_sid>
+      <field name="type">dbsync_packages</field>
+      <description>Wazuh: Syscollector packages event.</description>
+  </rule>
+
+  <rule id="130321" level="2">
+      <if_sid>130310</if_sid>
+      <field name="operation_type">INSERTED</field>
+      <description>Wazuh: The port: $(port.local_port), with local ip: $(port.local_ip) has been opened. Syscollector creation event detected.</description>
+  </rule>
+
+  <rule id="130322" level="2">
+      <if_sid>130310</if_sid>
+      <field name="operation_type">MODIFIED</field>
+      <description>Wazuh: The port: $(port.local_port), with local ip: $(port.local_ip) has been modified. Syscollector modification event detected.</description>
+  </rule>
+
+  <rule id="130323" level="2">
+      <if_sid>130310</if_sid>
+      <field name="operation_type">DELETED</field>
+      <description>Wazuh: The port: $(port.local_port), with local ip: $(port.local_ip) has been closed. Syscollector deletion event detected.</description>
+  </rule>
+
+  <rule id="130324" level="12">
+      <if_sid>130311</if_sid>
+      <field name="operation_type">INSERTED</field>
+      <field name="program.name" type="pcre2">(?i)(teamviewer|ChatGPT|Claude|Codex|OpenCode)</field>
+      <description>Wazuh: Unauthorized application: $(program.name) detected.</description>
+  </rule>
+</group>
+
+<group name="restart,">
+  <rule id="199000" level="5">
+    <if_sid>550</if_sid>
+    <match>ossec.conf</match>
+    <description>Wazuh: Changes made to the agent configuration file - $(file)</description>
+  </rule>
+</group>
+
+<group name="pam,syslog,">
+  <rule id="120100" level="10" frequency="3" timeframe="120">
+    <if_matched_sid>5503</if_matched_sid>
+    <description>PAM: Possible password guess on $(dstuser): 3 failed logins in a short period of time</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="eBPFTCP">
+  <rule id="220210" level="0" noalert="1">
+   <decoded_as>eBPFTCP</decoded_as>
+   <description>EBPF: Grouping for the eBPF TCP rules.</description>
+  </rule>
+  <rule id="220211" level="1">
+    <if_sid>220210</if_sid>
+    <field name="scrip" type="pcre2">(10\.\d+\.\d+\.\d+)|(172.(?:1[6-9]+|2\d|3[01]).\d+.\d+)|(192.168.\d+.\d+)|(127.0.\d+.\d+)</field>
+    <description>EBPF: Local host established TCP connection by process: $(ProcessName). Traffic from IP: $(scrip), port: $(srcport) to: $(dstip)</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>sniffing,tcp,ebpf,ebpftcp,ids,recon,promisc,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+  <rule id="220212" level="9">
+    <if_sid>220210</if_sid>
+    <field name="scrip" type="pcre2" negate="yes">(10\.\d+\.\d+\.\d+)|(172.(?:1[6-9]+|2\d|3[01]).\d+.\d+)|(192.168.\d+.\d+)|(127.0.\d+.\d+)</field>
+    <description>EBPF: Remote host established TCP connection by process: $(ProcessName). Traffic from IP: $(scrip), port: $(srcport) to: $(dstip)</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>sniffing,tcp,ebpf,ebpftcp,ids,recon,promisc,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+  <rule id="220213" level="1">
+    <if_sid>220210</if_sid>
+    <field name="IPVersion">6</field>
+    <description>EBPF: Host established TCP connection from IPv6 subnet by process: $(ProcessName).</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>dhcp_ipv6,sniffing,tcp,ebpf,ebpftcp,ids,recon,promisc,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+  <rule id="220214" level="10" frequency="20" timeframe="10" ignore="60">
+    <if_matched_sid>220212</if_matched_sid>
+    <description>EBPF: Large amount of TCP connection received from different IP addresses in a short time frame. Possible DDOS.</description>
+    <different_field>scrip</different_field>
+    <group>attack,ids,ebpf,multiple_ip,</group>
+  </rule>
+  <rule id="220215" level="10" frequency="20" timeframe="10" ignore="60">
+    <if_matched_sid>220212</if_matched_sid>
+    <description>EBPF: Large amount of TCP connection received from one IP address: $(scrip) in a short time frame. Possible DDOS.</description>
+    <same_field>scrip</same_field>
+    <group>ebpf,ids,single_ip,</group>
+  </rule>
+</group>
+
+<group name="eBPFTCPk8s">
+  <rule id="220220" level="0" noalert="1">
+   <decoded_as>eBPFTCPk8s</decoded_as>
+   <description>K8s eBPF: Grouping for the K8s eBPF TCP tracer rules.</description>
+  </rule>
+  <rule id="220221" level="1">
+    <if_sid>220220</if_sid>
+    <field name="scrip" type="pcre2">(10\.\d+\.\d+\.\d+)|(172.(?:1[6-9]+|2\d|3[01]).\d+.\d+)|(192.168.\d+.\d+)|(127.0.\d+.\d+)</field>
+    <description>K8s eBPF: K8s node established TCP connection by process: $(ProcessName). Traffic from IP: $(scrip), port: $(srcport) to: $(dstip)</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>sniffing,tcp,ebpf,ebpftcp,k8s,ids,recon,promisc,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+  <rule id="220222" level="9">
+    <if_sid>220220</if_sid>
+    <field name="scrip" type="pcre2" negate="yes">(10\.\d+\.\d+\.\d+)|(172.(?:1[6-9]+|2\d|3[01]).\d+.\d+)|(192.168.\d+.\d+)|(127.0.\d+.\d+)</field>
+    <description>K8s eBPF: K8s node established TCP connection to remote host by process: $(ProcessName). Traffic from IP: $(scrip), port: $(srcport) to: $(dstip)</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>sniffing,tcp,ebpf,ebpftcp,k8s,ids,recon,promisc,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+  <rule id="220223" level="1">
+    <if_sid>220220</if_sid>
+    <field name="IPVersion">6</field>
+    <description>K8s eBPF: K8s node established TCP connection from IPv6 subnet by process: $(ProcessName).</description>
+    <mitre>
+      <id>T1040</id>
+    </mitre>
+    <group>dhcp_ipv6,sniffing,tcp,ebpf,ebpftcp,k8s,ids,recon,promisc,pci_dss_10.6.1,pci_dss_11.4,gpg13_4.13,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,nist_800_53_SI.4,tsc_CC7.2,tsc_CC7.3,tsc_CC6.1,tsc_CC6.8,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+  <rule id="220224" level="10" frequency="20" timeframe="10" ignore="60">
+    <if_matched_sid>220222</if_matched_sid>
+    <description>K8s eBPF: Large amount of TCP connections from different IP addresses in a short time frame. Possible DDOS.</description>
+    <different_srcip />
+    <group>attack,ids,ebpf,k8s,multiple_ip,</group>
+  </rule>
+  <rule id="220225" level="10" frequency="20" timeframe="10" ignore="60">
+    <if_matched_sid>220222</if_matched_sid>
+    <description>K8s eBPF: Large amount of TCP connections received from one IP address: $(scrip) in a short time frame. Possible DDOS.</description>
+    <same_srcip />
+    <group>ebpf,ids,k8s,single_ip,</group>
+  </rule>
+</group>
+
+<group name="keycloak,community,">
+  <rule id="220230" level="0">
+    <decoded_as>keycloak-parent</decoded_as>
+    <description>Keycloak: Keycloak events grouped</description>
+  </rule>
+  <rule id="220231" level="7">
+    <if_sid>220230</if_sid>
+    <field name="type">REFRESH_TOKEN_ERROR</field>
+    <description>Keycloak: Keyclock $(facility): $(type)</description>
+  </rule>
+</group>
+
+<group name="syscollector,">
+  <rule id="221" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscollector</decoded_as>
+    <description>Wazuh: Syscollector event.</description>
+  </rule>
+</group>
+
+<group name="web,accesslog,web-accesslog,">
+  <rule id="220260" level="5">
+    <if_sid>31100, 31108</if_sid>
+    <match>GET / HTTP/1.1</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220261" level="2">
+    <if_sid>31100, 31108</if_sid>
+    <match>HTTP/2.0" 200</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220262" level="3">
+    <if_sid>31100, 31108</if_sid>
+    <match>kube-probe</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220263" level="3">
+    <if_sid>31100, 31108</if_sid>
+    <match>stdout</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220264" level="3">
+    <if_sid>31100, 31108</if_sid>
+    <match>stderr</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220265" level="2">
+    <if_sid>31100, 31108</if_sid>
+    <match>GET|POST|HEAD|OPTIONS|DELETE</match>
+    <description>Web Access Log: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220266" level="3">
+    <if_sid>31100, 31108</if_sid>
+    <match>API|Api|api</match>
+    <description>Web Access Log: API: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+  <rule id="220267" level="3">
+    <if_sid>31100, 31108</if_sid>
+    <match>Prometheus|prometheus|PROMETHEUS</match>
+    <description>Web Access Log: Prometheus: Successful http method $(protocol) request from $(srcip)</description> <mitre>
+      <id>T1016.001</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="local,malware,">
+  <rule id="220280" level="5">
+    <if_sid>554</if_sid>
+    <list field="md5" lookup="match_key">etc/lists/malware-hashes-md5</list>
+    <description>IOC: A file - $(file) - in the malware blacklist was added to the system.</description>
+  </rule>
+  <rule id="220281" level="5">
+    <if_sid>220280</if_sid>
+    <field name="file" type="pcre2">(?i)[c-z]:</field>
+    <description>IOC: A file - $(file) - in the malware blacklist was added to the system.</description>
+  </rule>
+  <rule id="220282" level="11">
+    <if_sid>554</if_sid>
+    <list field="md5" lookup="match_key">etc/lists/ioc</list>
+    <description>IOC: A file - $(file) - in the malware blacklist was added to the system.</description>
+  </rule>
+  <rule id="220283" level="5">
+    <if_sid>220282</if_sid>
+    <field name="file" type="pcre2">(?i)[c-z]:</field>
+    <description>IOC: A file - $(file) - in the malware blacklist was added to the system.</description>
+  </rule>
+  <rule id="220284" level="12">
+    <if_sid>554</if_sid>
+    <list field="sha256" lookup="match_key">etc/lists/ioc</list>
+    <description>IOC: File hash found in the local IOC list: $(file)</description>
+    <mitre>
+      <id>T1204.002</id>
+    </mitre>
+  </rule>
+  <rule id="220285" level="12">
+    
+    <if_sid>554, 550</if_sid>
+    <list field="md5" lookup="match_key">etc/lists/malicious-ioc/malware-hashes</list>
+    <description>IOC: File with known malware hash detected: $(file)</description>
+    <mitre>
+      <id>T1204.002</id>
+    </mitre>
+  </rule>
+  <rule id="220286" level="10">
+    <if_group>web|attack|attacks</if_group>
+    <list field="srcip" lookup="address_match_key">etc/lists/malicious-ioc/malicious-ip</list>
+    <description>IOC: IP address found in Malicious IOC reputation database.</description>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="commands,ping,arp,ping-sweep,">
+  <rule id="220287" level="5">
+    <decoded_as>PING-OK</decoded_as>
+    <description>ARP: ARP PING: messages grouped.</description>
+  </rule>
+  <rule id="220288" level="5">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'PING-OK</match>
+    <check_diff/>
+    <description>ARP Info: Discovery IP Address.</description>
+  </rule>
+  <rule id="220289" level="5">
+    <location>PING-OK</location>
+    <description>ARP Info: Discovery IP Address.</description>
+  </rule>
+</group>
+
+<group name="fortigate,syslog,edge_cluster,broadcast,">
+  <rule id="220290" level="2">
+    <if_sid>81618</if_sid>
+    <field name="devname">^EXAMPLE-FW-EDGEnode\S+</field>
+    <description>FortiGate: Edge cluster traffic event (low priority)</description>
+    <group>fortigate,edge_cluster,</group>
+  </rule>
+  <rule id="220291" level="2">
+    <if_sid>220290</if_sid>
+    <field name="dstintfrole">wan</field>
+    <description>FortiGate: Edge cluster - Internet traffic has been $(action) according to the $(forti_service) protocol policy.</description>
+    <group>fortigate,edge_cluster,internet_access,</group>
+  </rule>
+  <rule id="220292" level="3" frequency="16" timeframe="45" ignore="240">
+    <if_matched_sid>220291</if_matched_sid>
+    <action>deny</action>
+    <description>FortiGate: Edge cluster - Multiple deny WAN traffic from $(srcip) to $(dstip).</description>
+    <group>fortigate,edge_cluster,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_AU.6,pci_dss_10.6.1,</group>
+  </rule>
+  <rule id="220293" level="10">
+    <if_sid>220291</if_sid>
+    <action>pass</action>
+    <description>FortiGate: Edge cluster - WAN traffic allowed from $(srcip) to $(dstip).</description>
+    <group>fortigate,edge_cluster,</group>
+  </rule>
+</group>
+
+<group name="keycloak,community,">
+  <rule id="220330" level="7">
+    <decoded_as>keycloak-master</decoded_as>
+    <field name="type">LOGIN_ERROR</field>
+    <description>Keycloak: Keyclock login attempt failure</description>
+    <options>no_full_log</options>
+  </rule>
+  
+  <rule id="220331" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>220330</if_matched_sid>
+    <same_field>userId</same_field>
+    <description>Keycloak: Possible brute force detected on Keycloak for same user</description>
+    <group>keycloak_authentication_failures,authentication_failed,bruteforce</group>
+  </rule>
+  
+  <rule id="220332" level="5">
+    <decoded_as>keycloak-master</decoded_as>
+    <field name="type">LOGIN</field>
+    <description>Keycloak: Successful login for Keycloak user $(userId)</description>
+    <group>keycloak_authentication_success</group>
+    <options>no_full_log</options>
+  </rule>
+ 
+  <rule id="220333" level="12" timeframe="240">  
+    <if_group>keycloak_authentication_success</if_group>
+    <if_matched_group>keycloak_authentication_failures</if_matched_group>
+    <same_field>userId</same_field>
+    <description>Keycloak: Multiple failed logins followed by a successful login for Keycloak user $(userId)</description>
+    <group>authentication_bruteforce,credential_guessing</group>
+  </rule>
+</group>
+
+<group name="syscheck">
+  <rule id="200601" level="3">
+    <if_sid>554</if_sid>
+    <field name="file">/etc/apparmor.d/</field>
+    <description>AppArmor: AppArmor profile added: $(file)</description>
+  </rule>
+</group>
+
+<group name="syscheck">
+  <rule id="200602" level="5">
+    <if_sid>550</if_sid>
+    <field name="file">/etc/apparmor.d/</field>
+    <description>AppArmor: AppArmor profile modified: $(file)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="syscheck">
+  <rule id="200603" level="7">
+    <if_sid>553</if_sid>
+    <field name="file">/etc/apparmor.d/</field>
+    <description>AppArmor: AppArmor profile deleted: $(file)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="custom_ad_rules_mgid,">
+  <rule id="200610" level="5">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4771$</field>
+    <description>Kerberos: Kerberos pre-authentication failed</description>
+  </rule>
+  <rule id="200612" level="10" frequency="8" timeframe="60" ignore="60">
+    <if_matched_sid>200610</if_matched_sid>
+    <different_field>win.eventdata.targetUserName</different_field>
+    <description>Kerberos: Potential LDAP Password Spraying</description>
+    <mitre>
+        <id>T1110</id>
+    </mitre>
+  </rule>
+  <rule id="200613" level="10" frequency="8" timeframe="60" ignore="60">
+    <if_matched_sid>200610</if_matched_sid>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <description>Kerberos: Potential LDAP Password Bruteforce</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="suricata,ddos,attack,">
+  <rule id="100280" level="11">
+    <if_sid>86601</if_sid>
+    <match>ET DROP</match>
+    <description>Suricata: DDoS flood traffic detected (ET DROP)</description>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+    <group>attack,ddos,ids_alert,firewall_block,</group>
+  </rule>
+
+  <rule id="100281" level="11">
+    <if_sid>86601</if_sid>
+    <field name="alert.category">Attempted Denial of Service</field>
+    <description>Suricata: Attempted DoS attack detected</description>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+    <group>attack,ddos,ids_alert,firewall_block,</group>
+  </rule>
+
+  <rule id="100282" level="11">
+    <if_sid>86601</if_sid>
+    <field name="alert.category">Misc Attack</field>
+    <field name="alert.severity">1|2</field>
+    <description>Suricata: High-priority misc attack (priority 1 or 2)</description>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+    <group>attack,ddos,ids_alert,firewall_block,</group>
+  </rule>
+
+</group>
+
+<group name="linux,syscheck,mitre_t1070.003,">
+  <rule id="102210" level="10">
+    <if_sid>550</if_sid>
+    <match>.bash_history</match>
+    <description>Linux: Defense Evasion: Command history file (.bash_history) was modified or cleared.</description>
+    <mitre>
+      <id>T1070.003</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="misp,threat_intel,">
+
+  <rule id="102270" level="7">
+    <decoded_as>json</decoded_as>
+    <field name="integration">misp</field>
+    <description>MISP: IOC match - threat intelligence indicator found</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>misp_match,threat_intel,</group>
+  </rule>
+
+  <rule id="102271" level="12">
+    <if_sid>102270</if_sid>
+    <field name="misp.event_count">^[3-9]$|^[1-9][0-9]+$</field>
+    <description>MISP: Multiple threat events matched - high confidence IOC ($(misp.event_count) events)</description>
+    <mitre>
+      <id>T1071</id>
+      <id>T1566</id>
+    </mitre>
+    <group>misp_match,threat_intel,high_confidence,</group>
+  </rule>
+
+  <rule id="102272" level="14">
+        <if_sid>102271</if_sid>
+    <field name="misp.hit_category">Payload delivery|Malware|Network activity</field>
+    <description>MISP: Critical category IOC - $(misp.hit_category) indicator matched</description>
+    <mitre>
+      <id>T1059</id>
+      <id>T1566</id>
+    </mitre>
+    <group>misp_match,threat_intel,critical,</group>
+  </rule>
+
+</group>
+
+<group name="misp_zmq,threat_intel,">
+  <rule id="102273" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="integration">misp-zmq</field>
+    <description>MISP ZMQ: new threat intelligence event published</description>
+    <mitre><id>T1071</id></mitre>
+    <group>misp_zmq,</group>
+  </rule>
+
+  <rule id="102274" level="12">
+    <if_sid>102270</if_sid>
+    <field name="misp.topic">attribute</field>
+    <description>MISP ZMQ: new IOC attribute published</description>
+    <mitre><id>T1071</id><id>T1566</id></mitre>
+    <group>misp_zmq,ioc_published,</group>
+  </rule>
+</group>
+
+<group name="solaris_bsm,auditd,docker,">
+  <rule id="500410" level="0" noalert="1">
+    <decoded_as>solaris_bsm</decoded_as>
+    <description>Linux auditd: Grouping for high-risk dockerd syscall rules (solaris_bsm decoder).</description>
+  </rule>
+  <rule id="500411" level="9">
+    <if_sid>500410</if_sid>
+    <match type="pcre2">SYSCALL arch=\S+ syscall=59\b</match>
+    <description>Linux auditd: execve syscall audited via dockerd/container runtime</description>
+    <mitre><id>T1610</id></mitre>
+    <group>auditd,syscall,execve,docker,</group>
+  </rule>
+  <rule id="500412" level="9">
+    <if_sid>500410</if_sid>
+    <match type="pcre2">SYSCALL arch=\S+ syscall=101\b</match>
+    <description>Linux auditd: ptrace syscall audited via dockerd/container runtime</description>
+    <mitre><id>T1055</id></mitre>
+    <group>auditd,syscall,ptrace,docker,</group>
+  </rule>
+  <rule id="500413" level="9">
+    <if_sid>500410</if_sid>
+    <match type="pcre2">SYSCALL arch=\S+ syscall=105\b</match>
+    <description>Linux auditd: setuid syscall audited via dockerd/container runtime</description>
+    <mitre><id>T1548</id></mitre>
+    <group>auditd,syscall,setuid,docker,</group>
+  </rule>
+</group>
+
+<group name="juniper,juniper_dhcp,">
+
+  <rule id="500414" level="0">
+    <decoded_as>juniper_dhcp_mac</decoded_as>
+    <description>Juniper DHCP: client MAC address found</description>
+  </rule>
+
+  <rule id="500415" level="0">
+    <decoded_as>juniper_dhcp_pdu</decoded_as>
+    <description>Juniper DHCP: PDU with an IP address sent</description>
+  </rule>
+
+  <rule id="500416" level="3" timeframe="5">
+    <if_matched_sid>500414</if_matched_sid>
+    <if_sid>500415</if_sid>
+    <same_field>dhcp_interface</same_field>
+    <description>Juniper DHCP: IP $(srcip) assigned to MAC $(srcmac) on interface $(dhcp_interface)</description>
+  </rule>
+
+</group>

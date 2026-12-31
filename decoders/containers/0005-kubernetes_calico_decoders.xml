@@ -1,0 +1,15 @@
+<decoder name="k8s-calico">
+  <prematch type="pcre2">^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d+ \[(INFO|DEBUG|WARNING|ERROR|CRITICAL|NOTICE)\]\[</prematch>
+</decoder>
+
+<decoder name="k8s-calico">
+  <parent>k8s-calico</parent>
+  <regex type="pcre2">^(\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d+) \[(\S+)\]\[(\d+)\]</regex>
+  <order>datetime, log_level, pid</order>
+</decoder>
+
+<decoder name="k8s-calico">
+  <parent>k8s-calico</parent>
+  <regex type="pcre2">\]\[\d+\] (\S+) \d+: (.+)</regex>
+  <order>srcfile, extra_data</order>
+</decoder>

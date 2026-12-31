@@ -1,0 +1,37 @@
+<group name="trivy,container_image_scan,">
+
+  <rule id="619000" level="0">
+    <decoded_as>trivy-scan-status</decoded_as>
+    <description>Trivy: Image scan status line for $(image)</description>
+  </rule>
+
+  <rule id="619001" level="3">
+    <if_sid>619000</if_sid>
+    <field name="scan_status">^ok$</field>
+    <description>Trivy: Image $(image) scanned, critical $(vuln_critical), high $(vuln_high), medium $(vuln_medium), low $(vuln_low)</description>
+    <group>trivy_scan_summary,</group>
+  </rule>
+
+  <rule id="619002" level="4">
+    <if_sid>619000</if_sid>
+    <field name="scan_status">^error$</field>
+    <description>Trivy: Image scan failed for $(image), vulnerability results missing</description>
+    <group>trivy_scan_error,</group>
+  </rule>
+
+  <rule id="619003" level="12">
+    <if_sid>619001</if_sid>
+    <field name="vuln_critical" type="pcre2">^[1-9]</field>
+    <description>Trivy: Image $(image) has $(vuln_critical) critical and $(vuln_high) high vulnerabilities</description>
+    <group>trivy_image_critical,</group>
+  </rule>
+
+  <rule id="619004" level="10">
+    <if_sid>619001</if_sid>
+    <field name="vuln_critical">^0$</field>
+    <field name="vuln_high" type="pcre2">^[1-9]</field>
+    <description>Trivy: Image $(image) has $(vuln_high) high vulnerabilities, no critical</description>
+    <group>trivy_image_high,</group>
+  </rule>
+
+</group>

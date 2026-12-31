@@ -1,0 +1,112 @@
+<group name="nslcd,ldap_client,rsyslogd,syslog_daemon,">
+
+  
+  <rule id="232660" level="2">
+    <decoded_as>nslcd</decoded_as>
+    <description>nslcd: LDAP client event on $(hostname)</description>
+    <group>nslcd_event,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  
+  <rule id="232661" level="7">
+    <if_sid>232660, 1002</if_sid>
+    <decoded_as>nslcd</decoded_as>
+    <match type="pcre2">Can't contact LDAP server|ldap_result\(\) failed|ldap_simple_bind\(\) failed|ldap_sasl_bind\(\) failed</match>
+    <description>nslcd: LDAP connection failure on $(hostname) - SSH/PAM auth may be impacted</description>
+    <group>nslcd_event,nslcd_ldap_down,</group>
+    <mitre>
+      <id>T1556</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232662" level="8" frequency="5" timeframe="120">
+    <if_matched_sid>232661</if_matched_sid>
+    <description>nslcd: repeated LDAP failures on $(hostname) - authentication service degraded, admin access at risk</description>
+    <group>nslcd_event,nslcd_ldap_outage,</group>
+    <mitre>
+      <id>T1556</id>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232663" level="6">
+    <if_sid>232660, 1002</if_sid>
+    <decoded_as>nslcd</decoded_as>
+    <field name="req_type">^shadow$</field>
+    <match type="pcre2">failed|error</match>
+    <description>nslcd: shadow/credentials lookup failed on $(hostname) - PAM auth may fail</description>
+    <group>nslcd_event,nslcd_shadow_error,</group>
+    <mitre>
+      <id>T1556</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232664" level="0">
+    <decoded_as>nslcd-generic</decoded_as>
+    <description>nslcd: operational event on $(hostname)</description>
+    <group>nslcd_event,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232670" level="2">
+    <decoded_as>rsyslogd-action</decoded_as>
+    <description>rsyslogd: action state change</description>
+    <group>rsyslogd_event,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232671" level="5">
+    <if_sid>232670</if_sid>
+    <field name="rsyslog_action_state">^resumed$</field>
+    <description>rsyslogd: action '$(rsyslog_action)' resumed - log forwarding restored</description>
+    <group>rsyslogd_event,rsyslogd_resumed,</group>
+  </rule>
+
+  
+  <rule id="232672" level="7">
+    <if_sid>232670</if_sid>
+    <field name="rsyslog_action_state">^suspended$</field>
+    <description>rsyslogd: action '$(rsyslog_action)' suspended - log forwarding interrupted</description>
+    <group>rsyslogd_event,rsyslogd_suspended,</group>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232673" level="9">
+    <if_sid>232672</if_sid>
+    <field name="rsyslog_action" type="pcre2">omfwd|omrelp|forward</field>
+    <description>rsyslogd: remote log forwarding suspended - Wazuh/SIEM may miss events</description>
+    <group>rsyslogd_event,rsyslogd_forward_suspended,</group>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232674" level="10" frequency="10" timeframe="600">
+    <if_matched_sid>232673</if_matched_sid>
+    <same_location />
+    <description>rsyslogd: repeated log forwarding failures - persistent connectivity issue, log integrity at risk</description>
+    <group>rsyslogd_event,rsyslogd_persistent_gap,</group>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232675" level="5">
+    <decoded_as>rsyslogd-start</decoded_as>
+    <description>rsyslogd: daemon (re)start - verify no log gap</description>
+    <group>rsyslogd_event,rsyslogd_restart,</group>
+  </rule>
+
+</group>

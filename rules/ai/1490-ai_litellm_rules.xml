@@ -1,0 +1,195 @@
+
+<group name="ai_security,ai_inference_gateway,litellm,">
+
+  
+  <rule id="821780" level="0">
+    <decoded_as>litellm_nginx</decoded_as>
+    <description>LiteLLM: Proxy access log event (base)</description>
+    <group>litellm_audit,</group>
+  </rule>
+
+  <rule id="821781" level="3">
+    <if_sid>821780</if_sid>
+    <field name="ai.status_code">^2\d\d$</field>
+    <field name="ai.endpoint" type="pcre2">^/v1/(chat/completions|completions|embeddings|messages)</field>
+    <description>LiteLLM: Inference request completed - $(ai.http_method) $(ai.endpoint) $(ai.status_code)</description>
+    <group>litellm_audit,ai_infer_audit,</group>
+    <mitre>
+      <id>AML.T0029</id>
+    </mitre>
+  </rule>
+
+  <rule id="821782" level="3">
+    <if_sid>821780</if_sid>
+    <field name="ai.status_code">^2\d\d$</field>
+    <field name="ai.endpoint" type="pcre2">^/(ui|v2|v1/model|health|sso|key)</field>
+    <description>LiteLLM: Management UI or API request - $(ai.http_method) $(ai.endpoint) $(ai.status_code)</description>
+    <group>litellm_audit,</group>
+  </rule>
+
+  <rule id="821783" level="5">
+    <if_sid>821780</if_sid>
+    <field name="ai.status_code">^401$|^403$</field>
+    <description>LiteLLM: Request rejected with $(ai.status_code) on $(ai.endpoint) - authentication or authorization failure</description>
+    <group>litellm_audit,authentication_failed,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="821784" level="5">
+    <if_sid>821780</if_sid>
+    <field name="ai.status_code">^429$</field>
+    <description>LiteLLM: Rate limit hit (429) on $(ai.endpoint) - budget or RPM ceiling reached</description>
+    <group>litellm_audit,ai_excessive_consumption,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  <rule id="821785" level="5">
+    <if_sid>821780</if_sid>
+    <field name="ai.status_code">^5\d\d$</field>
+    <description>LiteLLM: Upstream error $(ai.status_code) on $(ai.endpoint) - model backend unavailable or failing</description>
+    <group>litellm_audit,ai_infer_model_error,</group>
+    <mitre>
+      <id>AML.T0029</id>
+    </mitre>
+  </rule>
+
+  <rule id="821786" level="9">
+    <if_sid>821780</if_sid>
+    <field name="ai.resp_bytes" type="pcre2">^\d{7,}$</field>
+    <description>LiteLLM: Very large response (over 1MB) on $(ai.endpoint) - possible data extraction or token flood</description>
+    <group>litellm_audit,ai_infer_anomaly,ai_excessive_consumption,</group>
+    <mitre>
+      <id>AML.T0024</id>
+      <id>AML.T0057</id>
+    </mitre>
+  </rule>
+
+  <rule id="821787" level="7">
+    <if_sid>821780</if_sid>
+    <field name="ai.req_bytes" type="pcre2">^\d{6,}$</field>
+    <description>LiteLLM: Large request body (over 100KB) on $(ai.endpoint) - possible prompt stuffing or RAG poisoning</description>
+    <group>litellm_audit,ai_infer_anomaly,ai_rag_abuse,</group>
+    <mitre>
+      <id>AML.T0043</id>
+    </mitre>
+  </rule>
+
+  <rule id="821788" level="7">
+    <if_sid>821780</if_sid>
+    <field name="ai.duration" type="pcre2">^([6-9]\d|\d{3,})\.\d+$</field>
+    <description>LiteLLM: Inference request took over 60 seconds on $(ai.endpoint) - GPU exhaustion or oversized generation</description>
+    <group>litellm_audit,ai_infer_anomaly,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  <rule id="821789" level="9" frequency="120" timeframe="60" ignore="300">
+    <if_matched_sid>821781</if_matched_sid>
+    <same_field>ai.upstream_addr</same_field>
+    <description>LiteLLM: High inference request rate - 120+ in 60s to $(ai.upstream_addr) (possible DoS or automated abuse)</description>
+    <group>litellm_audit,ai_infer_anomaly,ai_excessive_consumption,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="821790" level="0">
+    <decoded_as>litellm_app</decoded_as>
+    <description>LiteLLM: Proxy application log event (base)</description>
+    <group>litellm_audit,</group>
+  </rule>
+
+  <rule id="821792" level="6">
+    <if_sid>821790</if_sid>
+    <field name="ai.auth_error" type="pcre2">.+</field>
+    <description>LiteLLM: API key authentication rejected - $(ai.auth_error)</description>
+    <group>litellm_audit,authentication_failed,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <rule id="821791" level="5">
+    <if_sid>821790</if_sid>
+    <field name="ai.log_level">^ERROR$|^CRITICAL$</field>
+    <description>LiteLLM: Proxy $(ai.log_level) in $(ai.src_module):$(ai.src_line) - $(ai.error_msg)</description>
+    <group>litellm_audit,ai_infer_model_error,</group>
+  </rule>
+
+  
+  <rule id="821795" level="6">
+    <if_sid>821791</if_sid>
+    <field name="ai.error_msg" type="pcre2">[Nn]o (healthy )?deployments (available|for )</field>
+    <description>LiteLLM: Model group has no healthy deployments - $(ai.src_module):$(ai.src_line) (all backends down or in cooldown)</description>
+    <group>litellm_audit,ai_infer_model_error,ai_infer_model_unavailable,</group>
+    <mitre>
+      <id>AML.T0029</id>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  <rule id="821796" level="6">
+    <if_sid>821791</if_sid>
+    <field name="ai.error_msg" type="pcre2">Timeout|APIConnectionError|ServiceUnavailableError|InternalServerError</field>
+    <description>LiteLLM: Upstream connectivity error - $(ai.src_module):$(ai.src_line) (timeout or backend unreachable)</description>
+    <group>litellm_audit,ai_infer_model_error,</group>
+    <mitre>
+      <id>AML.T0029</id>
+    </mitre>
+  </rule>
+
+  <rule id="821797" level="5">
+    <if_sid>821791</if_sid>
+    <field name="ai.error_msg" type="pcre2">RateLimitError|BudgetExceededError</field>
+    <description>LiteLLM: Rate limit or budget exceeded - $(ai.src_module):$(ai.src_line)</description>
+    <group>litellm_audit,ai_excessive_consumption,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  <rule id="821798" level="5">
+    <if_sid>821791</if_sid>
+    <field name="ai.error_msg" type="pcre2">ContextWindowExceededError|ContentPolicyViolationError|BadRequestError|UnprocessableEntityError|InvalidRequestError</field>
+    <description>LiteLLM: Bad request rejected - $(ai.src_module):$(ai.src_line) (malformed input, oversized context, or content policy)</description>
+    <group>litellm_audit,ai_infer_model_error,</group>
+    <mitre>
+      <id>AML.T0043</id>
+    </mitre>
+  </rule>
+
+  <rule id="821799" level="8">
+    <if_sid>821791</if_sid>
+    <field name="ai.error_msg" type="pcre2">AuthenticationError|PermissionDeniedError</field>
+    <description>LiteLLM: Authentication or authorization error in proxy internals - $(ai.src_module):$(ai.src_line)</description>
+    <group>litellm_audit,authentication_failed,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  <rule id="821793" level="8" frequency="20" timeframe="120" ignore="300">
+    <if_matched_sid>821792</if_matched_sid>
+    <same_field>ai.auth_error</same_field>
+    <description>LiteLLM: Repeated API key auth failures - 20+ in 120s with reason $(ai.auth_error) (expired key still in use or credential stuffing)</description>
+    <group>litellm_audit,authentication_failed,</group>
+    <mitre>
+      <id>T1078</id>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+
+  <rule id="821794" level="3">
+    <if_sid>821790</if_sid>
+    <field name="ai.log_level">^WARNING$|^WARN$</field>
+    <description>LiteLLM: Proxy warning in $(ai.src_module) line $(ai.src_line)</description>
+    <group>litellm_audit,</group>
+  </rule>
+
+</group>

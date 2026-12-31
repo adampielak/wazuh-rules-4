@@ -1,0 +1,134 @@
+
+<group name="kubernetes,k8s_audit,vcluster,">
+
+  
+  <rule id="232730" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="apiVersion">^audit\.k8s\.io</field>
+    <field name="kind">^Event$</field>
+    <description>vcluster audit: apiserver event on $(hostname)</description>
+    <group>vcluster_audit_event,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232731" level="0">
+    <if_sid>232730</if_sid>
+    <field name="verb">^get$|^list$|^watch$</field>
+    <description>vcluster audit: $(verb) $(objectRef.resource) by $(user.username)</description>
+    <group>vcluster_audit_read,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232732" level="4">
+    <if_sid>232730</if_sid>
+    <field name="verb">^create$|^update$|^patch$|^delete$|^deletecollection$</field>
+    <description>vcluster audit: $(verb) $(objectRef.resource) ns=$(objectRef.namespace) by $(user.username)</description>
+    <group>vcluster_audit_write,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232733" level="0">
+    <if_sid>232732</if_sid>
+    <field name="objectRef.resource">^leases$</field>
+    <description>vcluster audit: lease renewal (leader election) - suppressed</description>
+    <group>vcluster_audit_noise,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232735" level="7">
+    <if_sid>232730</if_sid>
+    <field name="objectRef.resource">^secrets$</field>
+    <description>vcluster audit: secret access ($(verb) $(objectRef.name)) by $(user.username) on $(hostname)</description>
+    <group>vcluster_audit_secret,credential_access,</group>
+    <mitre>
+      <id>T1552.007</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232736" level="9">
+    <if_sid>232730</if_sid>
+    <field name="objectRef.resource">^pods$</field>
+    <field name="objectRef.subresource">^exec$|^attach$|^portforward$</field>
+    <description>vcluster audit: pod $(objectRef.subresource) into $(objectRef.namespace)/$(objectRef.name) by $(user.username) on $(hostname)</description>
+    <group>vcluster_audit_exec,execution,lateral_movement,</group>
+    <mitre>
+      <id>T1609</id>
+      <id>T1610</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232737" level="9">
+    <if_sid>232732</if_sid>
+    <field name="objectRef.resource">clusterrolebindings|rolebindings|clusterroles|roles</field>
+    <description>vcluster audit: RBAC change - $(verb) $(objectRef.resource) $(objectRef.name) by $(user.username) on $(hostname)</description>
+    <group>vcluster_audit_rbac,privilege_escalation,</group>
+    <mitre>
+      <id>T1078</id>
+      <id>T1098</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232738" level="8">
+    <if_sid>232730</if_sid>
+    <field name="objectRef.resource">^serviceaccounts$</field>
+    <field name="objectRef.subresource">^token$</field>
+    <description>vcluster audit: SA token requested for $(objectRef.namespace)/$(objectRef.name) by $(user.username) on $(hostname)</description>
+    <group>vcluster_audit_satoken,credential_access,</group>
+    <mitre>
+      <id>T1528</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232740" level="8">
+    <if_sid>232730</if_sid>
+    <field name="responseStatus.code">^403$</field>
+    <description>vcluster audit: 403 FORBIDDEN - $(verb) $(requestURI) denied for $(user.username) on $(hostname)</description>
+    <group>vcluster_audit_forbidden,recon,</group>
+    <mitre>
+      <id>T1069</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232741" level="12">
+    <if_sid>232730</if_sid>
+    <field name="user.username">^system:anonymous$|^system:unauthenticated$</field>
+    <field name="annotations.authorization.k8s.io/decision">^allow$</field>
+    <description>vcluster audit: ANONYMOUS request allowed - $(verb) $(requestURI) on $(hostname)</description>
+    <group>vcluster_audit_anonymous,recon,authentication_failures,</group>
+    <mitre>
+      <id>T1190</id>
+      <id>T1078.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232742" level="6">
+    <if_sid>232730</if_sid>
+    <field name="responseStatus.code">^5\d\d$</field>
+    <description>vcluster audit: apiserver $(responseStatus.code) on $(verb) $(objectRef.resource) - control-plane error</description>
+    <group>vcluster_audit_error,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

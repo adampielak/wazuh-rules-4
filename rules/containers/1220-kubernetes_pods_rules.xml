@@ -1,0 +1,104 @@
+<group name="kubernetes,k8s_pods,">
+
+  <rule id="232200" level="0" noalert="1">
+    <decoded_as>k8s-container-log</decoded_as>
+    <description>K8s Pod: container log event on host $(hostname).</description>
+    <group>k8s_pod_log,</group>
+  </rule>
+
+  <rule id="232201" level="1">
+    <if_sid>232200</if_sid>
+    <field name="stream">^stdout$</field>
+    <description>K8s Pod: stdout output on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_stdout,</group>
+  </rule>
+
+  <rule id="232202" level="1">
+    <if_sid>232200</if_sid>
+    <field name="stream">^stderr$</field>
+    <description>K8s Pod: stderr output on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_stderr,</group>
+  </rule>
+
+  <rule id="232210" level="6">
+    <if_sid>232200</if_sid>
+    <field name="log_level">^ERROR$</field>
+    <description>K8s Pod: ERROR level log from container on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,</group>
+  </rule>
+
+  <rule id="232211" level="9">
+    <if_sid>232200</if_sid>
+    <field name="log_level">^FATAL$</field>
+    <description>K8s Pod: FATAL log from container on host $(hostname). - container likely crashed</description>
+    <group>k8s_pod_log,k8s_fatal,</group>
+  </rule>
+
+  <rule id="232212" level="6">
+    <if_sid>232200</if_sid>
+    <field name="log_level">^E$</field>
+    <description>K8s Pod: klog ERROR from Kubernetes component on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,klog,</group>
+  </rule>
+
+  <rule id="232213" level="9">
+    <if_sid>232200</if_sid>
+    <field name="log_level">^F$</field>
+    <description>K8s Pod: klog FATAL from Kubernetes component on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_fatal,klog,</group>
+  </rule>
+
+  <rule id="232214" level="6">
+    <if_sid>232200</if_sid>
+    <field name="log_level">^error$</field>
+    <description>K8s Pod: JSON structured ERROR log on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,k8s_json_log,</group>
+  </rule>
+
+  <rule id="232220" level="8">
+    <if_sid>232210,232212</if_sid>
+    <location>kube-system_kube-apiserver</location>
+    <description>K8s: kube-apiserver error on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,k8s_apiserver,</group>
+    <mitre>
+      <id>T1578</id>
+    </mitre>
+  </rule>
+
+  <rule id="232221" level="7">
+    <if_sid>232210,232212</if_sid>
+    <location>kube-system_kube-controller-manager</location>
+    <description>K8s: kube-controller-manager error on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,k8s_controller,</group>
+  </rule>
+
+  <rule id="232230" level="5">
+    <if_sid>232200</if_sid>
+    <location>gpu-operator</location>
+    <description>K8s Pod: GPU operator event on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_gpu,dcgm,</group>
+  </rule>
+
+  <rule id="232231" level="6">
+    <if_sid>232230</if_sid>
+    <field name="stream">^stderr$</field>
+    <description>K8s Pod: DCGM exporter stderr error on host $(hostname). - GPU metric export issue</description>
+    <group>k8s_pod_log,k8s_gpu,dcgm,k8s_error,</group>
+  </rule>
+
+  <rule id="232240" level="5">
+    <if_sid>232201</if_sid>
+    <location>ingress-nginx</location>
+    <regex type="pcre2"> 50[0-9] </regex>
+    <description>K8s Pod: ingress-nginx 5xx error response on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_nginx,web_error,</group>
+  </rule>
+
+  <rule id="232250" level="6">
+    <if_sid>232210,232212</if_sid>
+    <location>runai</location>
+    <description>K8s Pod: RunAI operator error on host $(hostname).</description>
+    <group>k8s_pod_log,k8s_error,runai,</group>
+  </rule>
+
+</group>

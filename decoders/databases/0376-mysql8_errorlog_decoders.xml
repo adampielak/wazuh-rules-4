@@ -1,0 +1,26 @@
+<decoder name="mysql8-errorlog">
+  <program_name>^mysqld$</program_name>
+  <prematch type="pcre2">^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+Z \d+ \[(?:System|ERROR|Warning|Note)\] \[MY-\d+\] \[\w+\] </prematch>
+</decoder>
+
+<decoder name="mysql8-errorlog">
+  <prematch type="pcre2">^\[?\w*\] \[MY-\d+\] \[\w+\] </prematch>
+</decoder>
+
+<decoder name="mysql8-errorlog">
+  <parent>mysql8-errorlog</parent>
+  <regex type="pcre2">^\S+ (\d+) \[(\w+)\] \[(MY-\d+)\] \[(\w+)\] (.*)$</regex>
+  <order>mysql.thread, mysql.prio, mysql.error_code, mysql.subsystem, mysql.message</order>
+</decoder>
+
+<decoder name="mysql8-errorlog">
+  <parent>mysql8-errorlog</parent>
+  <regex type="pcre2">^\[?(\w*)\] \[(MY-\d+)\] \[(\w+)\] (.*)$</regex>
+  <order>mysql.prio, mysql.error_code, mysql.subsystem, mysql.message</order>
+</decoder>
+
+<decoder name="mysql8-errorlog">
+  <parent>mysql8-errorlog</parent>
+  <regex type="pcre2">Access denied for user '([^']*)'@'([^']*)'</regex>
+  <order>mysql.user, mysql.host</order>
+</decoder>

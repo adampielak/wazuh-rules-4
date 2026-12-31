@@ -1,0 +1,143 @@
+<group name="kubernetes,calico,calico_extended,">
+
+  
+  <rule id="232500" level="1">
+    <if_sid>232200</if_sid>
+    <location type="pcre2">calico-node.*calico-system|calico-system.*calico-node</location>
+    <description>Calico: calico-node container log $(hostname)</description>
+    <group>calico_container,</group>
+  </rule>
+
+  
+  <rule id="232501" level="1">
+    <if_sid>232500</if_sid>
+    <field name="stream">^stderr$</field>
+    <description>Calico: calico-node stderr output $(hostname)</description>
+    <group>calico_container,calico_error,</group>
+  </rule>
+
+  
+  <rule id="232502" level="7">
+    <if_sid>232500</if_sid>
+    <field name="log_level">^ERROR$|^CRITICAL$|^error$|^critical$</field>
+    <description>Calico: calico-node ERROR log $(hostname)</description>
+    <group>calico_container,calico_error,</group>
+    <mitre>
+      <id>T1580</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232503" level="8">
+    <if_sid>232500</if_sid>
+    <match type="pcre2">NetworkPolicy|network policy|iptables.*error|route.*error|felix.*error</match>
+    <field name="log_level">^ERROR$|^CRITICAL$|^error$|^critical$</field>
+    <description>Calico: network policy programming error $(hostname) - enforce state may be degraded</description>
+    <group>calico_container,calico_error,calico_network,</group>
+    <mitre>
+      <id>T1580</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232510" level="0">
+    <if_sid>232200</if_sid>
+    <location type="pcre2">tigera-operator</location>
+    <description>Calico: tigera-operator container log $(hostname)</description>
+    <group>calico_container,tigera_operator,</group>
+  </rule>
+
+  
+  <rule id="232511" level="6">
+    <if_sid>232510</if_sid>
+    <field name="log_level">^error$|^ERROR$</field>
+    <description>Calico: tigera-operator ERROR $(hostname)</description>
+    <group>calico_container,tigera_operator,calico_error,</group>
+  </rule>
+
+  
+  <rule id="232515" level="3">
+    <if_sid>232200</if_sid>
+    <location type="pcre2">calico-apiserver</location>
+    <description>Calico: calico-apiserver container log $(hostname)</description>
+    <group>calico_container,calico_apiserver,</group>
+  </rule>
+
+  
+  <rule id="232516" level="6">
+    <if_sid>232515</if_sid>
+    <match>klog-logger=tigera-apiserver</match>
+    <field name="log_level">^error$|^ERROR$</field>
+    <description>Calico: tigera-apiserver ERROR $(hostname)</description>
+    <group>calico_container,calico_apiserver,calico_error,</group>
+  </rule>
+
+  
+  <rule id="232517" level="6">
+    <if_sid>232515</if_sid>
+    <match>Timeout or abort while handling</match>
+    <description>Calico: tigera-apiserver timeout/abort $(hostname) - high load or client issue</description>
+    <group>calico_container,calico_apiserver,calico_timeout,</group>
+  </rule>
+
+  
+  <rule id="232518" level="5">
+    <if_sid>232515</if_sid>
+    <match>http2: stream closed</match>
+    <description>Calico: tigera-apiserver http2 stream closed $(hostname)</description>
+    <group>calico_container,calico_apiserver,</group>
+  </rule>
+
+  
+  <rule id="232519" level="6">
+    <if_sid>232516</if_sid>
+    <match>Unhandled Error</match>
+    <description>Calico: tigera-apiserver unhandled error $(hostname)</description>
+    <group>calico_container,calico_apiserver,calico_error,</group>
+  </rule>
+
+  
+  <rule id="232520" level="8" frequency="10" timeframe="60">
+    <if_matched_sid>232517</if_matched_sid>
+    <description>Calico: repeated tigera-apiserver timeouts $(hostname) - possible overload or attack</description>
+    <group>calico_container,calico_apiserver,calico_timeout,calico_dos,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232525" level="8">
+    <if_sid>232200</if_sid>
+    <location type="pcre2">kyverno</location>
+    <match type="pcre2">Operation on Calico tiered policy is forbidden|calico.*tiered.*policy.*forbidden</match>
+    <description>Calico+Kyverno: Kyverno cleanup controller lacks RBAC for Calico tiered policy $(hostname) - TTL policies may not be enforced</description>
+    <group>calico_kyverno_conflict,kyverno_authz,calico_rbac,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232526" level="8">
+    <if_sid>232525</if_sid>
+    <match>globalnetworkpolicies</match>
+    <description>Calico+Kyverno: Kyverno cannot manage GlobalNetworkPolicies $(hostname) - global policy TTL unenforceable</description>
+    <group>calico_kyverno_conflict,kyverno_authz,calico_rbac,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232527" level="8">
+    <if_sid>232525</if_sid>
+    <match>networkpolicies.projectcalico.org</match>
+    <description>Calico+Kyverno: Kyverno cannot manage Calico NetworkPolicies $(hostname) - namespace policy TTL unenforceable</description>
+    <group>calico_kyverno_conflict,kyverno_authz,calico_rbac,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+</group>

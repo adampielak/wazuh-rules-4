@@ -1,0 +1,50 @@
+<group name="fortigate,fortigate_waf,">
+
+  <rule id="600000" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="type">^utm$</field>
+    <field name="subtype">^waf$</field>
+    <field name="eventtype">^waf-signature$</field>
+    <description>FortiGate WAF: web application firewall event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="600010" level="9">
+    <if_sid>600000</if_sid>
+    <field name="msg" type="pcre2">(?i)(sql.?inject|cross.?site|\bxss\b|traversal|command.?inject|code.?inject|remote.?code|\brce\b)</field>
+    <action type="pcre2">^(?:block|deny|denied|drop|reset|erase)</action>
+    <description>FortiGate WAF: $(msg) signature blocked from $(srcip) to $(url).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_waf_attack_blocked,attack,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="600011" level="11">
+    <if_sid>600000</if_sid>
+    <field name="msg" type="pcre2">(?i)(sql.?inject|cross.?site|\bxss\b|traversal|command.?inject|code.?inject|remote.?code|\brce\b)</field>
+    <action type="pcre2">^(?!block|deny|denied|drop|reset|erase)</action>
+    <description>FortiGate WAF: $(msg) signature matched from $(srcip) to $(url), action $(action) (not blocked).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_waf_attack_not_blocked,attack,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="600020" level="8">
+    <if_sid>600000</if_sid>
+    <field name="msg" type="pcre2">^(?!.*(?i)(sql.?inject|cross.?site|\bxss\b|traversal|command.?inject|code.?inject|remote.?code|\brce\b))</field>
+    <field name="severity" type="pcre2">(?i)^(high|critical)$</field>
+    <description>FortiGate WAF: high-severity signature $(msg) from $(srcip), action $(action).</description>
+    <group>fortigate_waf_high,</group>
+  </rule>
+
+  <rule id="600030" level="2">
+    <if_sid>600000</if_sid>
+    <field name="msg" type="pcre2">^(?!.*(?i)(sql.?inject|cross.?site|\bxss\b|traversal|command.?inject|code.?inject|remote.?code|\brce\b))</field>
+    <field name="eventtype">waf-signature</field>
+    <description>FortiGate WAF: signature $(msg) matched from $(srcip), action $(action).</description>
+    <group>fortigate_waf_signature,</group>
+  </rule>
+
+</group>

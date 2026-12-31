@@ -1,0 +1,48 @@
+
+
+<decoder name="fortigate_hw_dhcp_cli">
+    <prematch>DHCP_CLI[</prematch>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex>(\S+) DHCP_CLI</regex>
+    <order>srcip_extended</order>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex type="pcre2">(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?=-\d+ DHCP_CLI)</regex>
+    <order>srcip</order>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex>-(\d+) DHCP_CLI</regex>
+    <order>stack_member</order>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex offset="after_parent">(\d+)</regex>
+    <order>process_id</order>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex>(\w+ \d+ \d+:\d+:\d+) \S+ DHCP_CLI</regex>
+    <order>device_timestamp</order>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex>\) (\d+) %%</regex>
+    <order>event_code</order>
+</decoder>
+
+<decoder name="fortigate_hw_dhcp_cli_fields">
+    <parent>fortigate_hw_dhcp_cli</parent>
+    <regex>%% (\w+ \w+ \w+ \w+ \w+ \w+ \w+ \w+); (\w+ \w+ \w+ \w+ \w+)</regex>
+    <order>dhcp_action, dhcp_reason</order>
+</decoder>
+

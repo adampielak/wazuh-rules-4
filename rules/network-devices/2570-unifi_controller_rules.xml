@@ -1,0 +1,48 @@
+<group name="unifi_controller,">
+
+  <rule id="111550" level="2">
+    <decoded_as>unifi-controller</decoded_as>
+    <description>UniFi Controller: CEF event</description>
+    <group>unifi_controller_debug,</group>
+  </rule>
+
+  <rule id="111551" level="2">
+    <if_sid>111550</if_sid>
+    <field name="unifi_event_id">^400$</field>
+    <description>UniFi Controller: WiFi client $(unifi_client_alias) ($(unifi_client_mac)) connected to $(unifi_wifi_name) on $(unifi_ap_name)</description>
+    <group>unifi_controller_client,authentication_success,</group>
+  </rule>
+
+  <rule id="111552" level="2">
+    <if_sid>111550</if_sid>
+    <field name="unifi_event_id">^401$</field>
+    <description>UniFi Controller: WiFi client $(unifi_client_alias) ($(unifi_client_mac)) disconnected from $(unifi_wifi_name)</description>
+    <group>unifi_controller_client,</group>
+  </rule>
+
+  <rule id="111553" level="2">
+    <if_sid>111550</if_sid>
+    <field name="unifi_event_id">^402$</field>
+    <description>UniFi Controller: WiFi client $(unifi_client_alias) ($(unifi_client_mac)) roamed from $(unifi_last_ap_name) to $(unifi_ap_name) on $(unifi_wifi_name)</description>
+    <group>unifi_controller_client,unifi_controller_roaming,</group>
+  </rule>
+
+  <rule id="111554" level="3">
+    <if_sid>111550</if_sid>
+    <field name="unifi_event_id">^544$</field>
+    <description>UniFi Controller: admin $(srcuser) accessed UniFi Network via $(unifi_access_method) from $(srcip) on site $(unifi_site)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>unifi_controller_audit,authentication_success,</group>
+  </rule>
+
+  
+  <rule id="111560" level="4" frequency="8" timeframe="300">
+    <if_matched_sid>111552</if_matched_sid>
+    <same_field>unifi_client_mac</same_field>
+    <description>UniFi Controller: client $(unifi_client_mac) ($(unifi_client_alias)) disconnected 8 times within 5 minutes</description>
+    <group>unifi_controller_client,</group>
+  </rule>
+
+</group>

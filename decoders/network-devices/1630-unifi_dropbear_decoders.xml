@@ -1,0 +1,37 @@
+
+<decoder name="custom-dropbear-ssh">
+  <prematch>dropbear</prematch>
+</decoder>
+<decoder name="custom-dropbear-ssh-header">
+  <parent>custom-dropbear-ssh</parent>
+  <regex>(\.+):\s(\w+)\s*(\d+)\s*(\d*:\d*:\d*)\s*(\.+)\s*(\S+):\s*dropbear\p(\d*)\p:</regex>
+  <order>log_source,month,day,hour,host_dir,device_id,pid</order>
+</decoder>
+
+<decoder name="custom-dropbear-ssh-header">
+  <parent>custom-dropbear-ssh</parent>
+  <regex>\s*Password auth succeeded for '(\.+)' from (\S+):(\d*)</regex>
+  <order>succeed_user,succeed_from_ip,succeed_from_port</order>
+</decoder>
+
+<decoder name="custom-dropbear-ssh-header">
+  <parent>custom-dropbear-ssh</parent>
+  <regex>\s*Child connection from (\S+):(\d*)</regex>
+  <order>attempt_from_ip,attempt_from_port</order>
+</decoder>
+
+<decoder name="custom-dropbear-ssh-header">
+  <parent>custom-dropbear-ssh</parent>
+  <regex>\s*Login attempt for(\.+)</regex>
+  <order>user_failed_nonexistent</order>
+</decoder>
+<decoder name="custom-dropbear-ssh-header">
+  <parent>custom-dropbear-ssh</parent>
+  <regex>\s*Bad password attempt for '(\.+)' from (\S+):(\d*)</regex>
+  <order>user_failed_recognized,failed_from_ip,failed_from_port</order>
+</decoder>
+<decoder name="custom-dropbear-ssh-header">
+  <parent>custom-dropbear-ssh</parent>
+  <regex>\s*Exit before auth from \p(\S+):(\d*)\p:(\.*)</regex>
+  <order>exited_from_ip,exited_from_port,reasson</order>
+</decoder>

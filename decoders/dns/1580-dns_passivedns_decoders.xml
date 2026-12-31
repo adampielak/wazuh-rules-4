@@ -1,0 +1,7 @@
+
+<decoder name="passivedns">
+ <prematch>^\S+\|\S+\|</prematch>
+  <regex>^(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|(\S+)\|\|(\S+)\|(\S+)</regex>
+  <order>passivedns.timestamp,passivedns.client_ip,passivedns.server_ip,passivedns.query_class,passivedns.query_domain,passivedns.record_type,passivedns.answer,passivedns.ttl,passivedns.count</order>
+</decoder>
+

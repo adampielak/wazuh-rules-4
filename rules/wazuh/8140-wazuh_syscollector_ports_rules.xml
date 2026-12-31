@@ -1,0 +1,176 @@
+<group name="syscollector,syscollector_ports,">
+
+  <rule id="632030" level="0">
+    <if_sid>170176, 170177, 170178</if_sid>
+    <location type="pcre2">\((?:example-zbx-proxy01|example-zbx-proxy02)\) \S+->syscollector$</location>
+    <field name="port.protocol">^udp$</field>
+    <field name="port.process">^zabbix_proxy$</field>
+    <field name="port.local_ip" type="pcre2">^0\.0\.0\.0$</field>
+    <field name="port.remote_port">^0$</field>
+    <field name="port.local_port" type="pcre2" negate="yes">^([0-9]{1,3}|10[01][0-9]|102[0-3])$</field>
+    <description>Syscollector: Zabbix proxy unconnected UDP socket on a Zabbix proxy host ignored</description>
+  </rule>
+
+  <rule id="632031" level="0">
+    <if_sid>170176, 170177, 170178</if_sid>
+    <field name="port.protocol">^udp6$</field>
+    <field name="port.local_ip" type="pcre2">^fe80:</field>
+    <field name="port.local_port" type="pcre2">^(123|546)$</field>
+    <field name="port.process" type="pcre2">^(ntpd|svchost\.exe)$</field>
+    <description>Syscollector: link-local NTP or DHCPv6 client UDP socket ignored</description>
+  </rule>
+
+  <rule id="632000" level="0">
+    <if_sid>170176</if_sid>
+    <field name="port.protocol" type="pcre2">^tcp6?$</field>
+    <field name="port.state">^listening$</field>
+    <description>Syscollector: TCP listening socket added to the port inventory</description>
+  </rule>
+
+  <rule id="632001" level="0">
+    <if_sid>170176</if_sid>
+    <field name="port.protocol" type="pcre2">^udp6?$</field>
+    <field name="port.remote_port">^0$</field>
+    <field name="port.local_port" type="pcre2" negate="yes">^(3276[89]|327[7-9][0-9]|32[89][0-9]{2}|3[3-9][0-9]{3}|[45][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$</field>
+    <description>Syscollector: UDP socket on a non-ephemeral port added to the port inventory</description>
+  </rule>
+
+  <rule id="632002" level="2">
+    <if_sid>632000, 632001</if_sid>
+    <field name="port.local_ip" type="pcre2">^(127\.|::1$|::ffff:127\.)</field>
+    <description>Syscollector: new loopback listener $(port.local_ip) port $(port.local_port)/$(port.protocol), process $(port.process)</description>
+    <group>sysc_port_opened,</group>
+  </rule>
+
+  <rule id="632003" level="8">
+    <if_sid>632000, 632001</if_sid>
+    <field name="port.local_ip" type="pcre2">^(0\.0\.0\.0|::|\*)$</field>
+    <description>Syscollector: new listener on all interfaces $(port.local_ip) port $(port.local_port)/$(port.protocol), process $(port.process)</description>
+    <mitre>
+      <id>T1571</id>
+    </mitre>
+    <group>sysc_port_opened,sysc_port_nonlocal,</group>
+  </rule>
+
+  <rule id="632004" level="6">
+    <if_sid>632000, 632001</if_sid>
+    <field name="port.local_ip" type="pcre2" negate="yes">^(127\.|::1$|::ffff:127\.|0\.0\.0\.0$|::$|\*$)</field>
+    <description>Syscollector: new listener on interface address $(port.local_ip) port $(port.local_port)/$(port.protocol), process $(port.process)</description>
+    <mitre>
+      <id>T1571</id>
+    </mitre>
+    <group>sysc_port_opened,sysc_port_nonlocal,</group>
+  </rule>
+
+  <rule id="632006" level="12">
+    <if_sid>632003, 632004</if_sid>
+    <field name="port.protocol" type="pcre2">^tcp6?$</field>
+    <field name="port.local_port" type="pcre2">^(21|23|111|135|139|445|1433|1521|2049|2375|2376|3306|3389|5432|5900|5985|5986|6379|9200|11211|27017)$</field>
+    <field name="port.process" type="pcre2" negate="yes">^qemu-system-</field>
+    <description>Syscollector: new remote access or database listener $(port.local_ip) port $(port.local_port)/$(port.protocol), process $(port.process)</description>
+    <mitre>
+      <id>T1021</id>
+    </mitre>
+    <group>sysc_port_opened,sysc_port_nonlocal,sysc_port_notify,</group>
+  </rule>
+
+  <rule id="632008" level="12">
+    <if_sid>632003, 632004</if_sid>
+    <field name="port.protocol" type="pcre2">^tcp6?$</field>
+    <field name="port.local_port">^22$</field>
+    <field name="port.process" type="pcre2" negate="yes">^sshd(\.exe)?$</field>
+    <description>Syscollector: new listener on SSH port $(port.local_ip) port $(port.local_port)/$(port.protocol) owned by $(port.process), not sshd</description>
+    <mitre>
+      <id>T1021</id>
+    </mitre>
+    <group>sysc_port_opened,sysc_port_nonlocal,sysc_port_notify,</group>
+  </rule>
+  <rule id="632007" level="12">
+    <if_sid>632003, 632004</if_sid>
+    <field name="port.protocol" type="pcre2">^tcp6?$</field>
+    <field name="port.process" type="pcre2">^(nc|ncat|netcat|nc\.openbsd|nc\.traditional|socat|bash|sh|dash|zsh|ksh|perl|ruby|php|php-cgi|python|python[23](\.[0-9]+)?|powershell\.exe|pwsh|pwsh\.exe|cmd\.exe|rundll32\.exe|regsvr32\.exe|mshta\.exe|wscript\.exe|cscript\.exe)$</field>
+    <field name="port.local_port" type="pcre2" negate="yes">^(21|22|23|111|135|139|445|1433|1514|1515|1516|1521|2049|2375|2376|3306|3389|5432|5900|5985|5986|6379|9200|11211|27017|55000)$</field>
+    <description>Syscollector: new listener owned by shell or interpreter $(port.process), $(port.local_ip) port $(port.local_port)/$(port.protocol)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>sysc_port_opened,sysc_port_nonlocal,sysc_port_notify,</group>
+  </rule>
+
+  <rule id="632010" level="0">
+    <if_sid>170178</if_sid>
+    <field name="port.protocol" type="pcre2">^tcp6?$</field>
+    <field name="port.state">^listening$</field>
+    <description>Syscollector: TCP listening socket removed from the port inventory</description>
+  </rule>
+
+  <rule id="632011" level="0">
+    <if_sid>170178</if_sid>
+    <field name="port.protocol" type="pcre2">^udp6?$</field>
+    <field name="port.remote_port">^0$</field>
+    <field name="port.local_port" type="pcre2" negate="yes">^(3276[89]|327[7-9][0-9]|32[89][0-9]{2}|3[3-9][0-9]{3}|[45][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$</field>
+    <description>Syscollector: UDP socket on a non-ephemeral port removed from the port inventory</description>
+  </rule>
+
+  <rule id="632014" level="3">
+    <if_sid>632010, 632011</if_sid>
+    <description>Syscollector: listener $(port.local_ip) port $(port.local_port)/$(port.protocol) closed, process $(port.process)</description>
+  </rule>
+
+  <rule id="632013" level="12" timeframe="120">
+    <if_sid>632014</if_sid>
+    <field name="port.local_ip" type="pcre2">^(127\.|::1$|::ffff:127\.)</field>
+    <if_matched_group>sysc_port_nonlocal</if_matched_group>
+    <same_field>port.local_port</same_field>
+    <description>Syscollector: listener on port $(port.local_port) moved from loopback to a reachable address, process $(port.process)</description>
+    <mitre>
+      <id>T1571</id>
+    </mitre>
+    <group>sysc_port_notify,</group>
+  </rule>
+
+  <rule id="632009" level="1" timeframe="86400">
+    <if_sid>632003, 632004</if_sid>
+    <if_matched_sid>632014</if_matched_sid>
+    <same_field>port.local_ip</same_field>
+    <same_field>port.local_port</same_field>
+    <same_field>port.protocol</same_field>
+    <description>Syscollector: listener $(port.local_ip) port $(port.local_port)/$(port.protocol) opened after an earlier close, grouping rule</description>
+  </rule>
+
+  <rule id="632005" level="9">
+    <if_sid>632009</if_sid>
+    <description>Syscollector: listener $(port.local_ip) port $(port.local_port)/$(port.protocol) reappeared after it was closed, process $(port.process)</description>
+    <group>sysc_port_opened,</group>
+  </rule>
+
+  <rule id="632012" level="2" timeframe="120">
+    <if_sid>632014</if_sid>
+    <if_matched_group>sysc_port_opened</if_matched_group>
+    <same_field>port.local_ip</same_field>
+    <same_field>port.local_port</same_field>
+    <same_field>port.protocol</same_field>
+    <description>Syscollector: listener $(port.local_ip) port $(port.local_port)/$(port.protocol) re-created by a service restart, process $(port.process)</description>
+  </rule>
+
+  <rule id="632020" level="0">
+    <if_sid>170177</if_sid>
+    <field name="port.protocol" type="pcre2">^tcp6?$</field>
+    <field name="port.state">^listening$</field>
+    <description>Syscollector: TCP listening socket changed in the port inventory</description>
+  </rule>
+
+  <rule id="632021" level="0">
+    <if_sid>170177</if_sid>
+    <field name="port.protocol" type="pcre2">^udp6?$</field>
+    <field name="port.remote_port">^0$</field>
+    <field name="port.local_port" type="pcre2" negate="yes">^(3276[89]|327[7-9][0-9]|32[89][0-9]{2}|3[3-9][0-9]{3}|[45][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$</field>
+    <description>Syscollector: UDP socket on a non-ephemeral port changed in the port inventory</description>
+  </rule>
+
+  <rule id="632022" level="2">
+    <if_sid>632020, 632021</if_sid>
+    <description>Syscollector: listener $(port.local_ip) port $(port.local_port)/$(port.protocol) now owned by process $(port.process) pid $(port.pid)</description>
+  </rule>
+
+</group>

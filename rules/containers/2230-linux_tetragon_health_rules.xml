@@ -1,0 +1,346 @@
+
+<group name="wazuh_soc_custom,">
+
+  <rule id="212000" level="1">
+    <decoded_as>tetragon</decoded_as>
+    <description>Linux: Tetragon events grouped.</description>
+  </rule>
+
+  <rule id="212001" level="5">
+    <if_sid>212000</if_sid>
+    <field name="process_exec.process.exec_id">\.*</field>
+    <description>Linux: The process "$(process_exec.process.binary)" has been executed.</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+  <rule id="212002" level="5">
+    <if_sid>212000</if_sid>
+    <field name="process_exit.process.exec_id">\.*</field>
+    <description>Linux: The process "$(process_exit.process.binary)" has exited.</description>
+    <mitre>
+      <id>T1489</id>
+    </mitre>
+  </rule>
+
+  <rule id="212003" level="5">
+    <if_sid>212000</if_sid>
+    <field name="process_kprobe.process.exec_id">\.*</field>
+    <description>Linux: Kernel event detected.</description>
+    <mitre>
+      <id>T1547.006</id>
+    </mitre>
+  </rule>
+
+  <rule id="212004" level="9">
+    <if_sid>110003</if_sid>
+    <field name="family">AF_INET|AF_INET6</field>
+    <description>Linux: Outbound connection to "$(dstip)" on port "$(dstport)" detected.</description>
+    <mitre>
+      <id>T1049</id>
+      <id>T1041</id>
+    </mitre>
+  </rule>
+
+  <rule id="212005" level="3">
+    <if_sid>554</if_sid>
+    <field name="file">/etc/apparmor.d/</field>
+    <description>AppArmor: Profile added - $(file)</description>
+  </rule>
+
+  <rule id="212006" level="5">
+    <if_sid>550</if_sid>
+    <field name="file">/etc/apparmor.d/</field>
+    <description>AppArmor: Profile modified - $(file)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="212007" level="7">
+    <if_sid>553</if_sid>
+    <field name="file">/etc/apparmor.d/</field>
+    <description>AppArmor: Profile deleted - $(file)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="212008" level="7">
+    <if_sid>80700</if_sid>
+    <list field="audit.key" lookup="match_key_value" check_value="passwd">etc/lists/audit-keys</list>
+    <description>Linux: File access - The file $(audit.file.name) was accessed</description>
+    <mitre>
+      <id>T1003.008</id>
+    </mitre>
+  </rule>
+
+  <rule id="212009" level="10">
+    <if_sid>80700</if_sid>
+    <list field="audit.key" lookup="match_key_value" check_value="shadow">etc/lists/audit-keys</list>
+    <description>Linux: Possible adversary activity - $(audit.file.name) was accessed</description>
+    <mitre>
+      <id>T1003.008</id>
+    </mitre>
+  </rule>
+
+  <rule id="212010" level="0">
+    <if_sid>80700</if_sid>
+    <list field="audit.key" lookup="match_key_value" check_value="ssh">etc/lists/audit-keys</list>
+    <description>Linux: Possible adversary activity - $(audit.file.name) was accessed</description>
+  </rule>
+
+  <rule id="212011" level="0">
+    <if_sid>80700</if_sid>
+    <list field="audit.key" lookup="match_key_value" check_value="history">etc/lists/audit-keys</list>
+    <description>Linux: Possible adversary activity - $(audit.file.name) was accessed</description>
+  </rule>
+
+  <rule id="212012" level="0">
+    <if_sid>80700</if_sid>
+    <field name="audit.exe" type="pcre2">/usr/bin/*grep</field>
+    <field name="audit.execve.a2">cred|password|login</field>
+    <description>Linux: Possible adversary activity - $(audit.file.name) was accessed</description>
+  </rule>
+
+  <rule id="212013" level="10">
+    <if_sid>212010,212011,212012</if_sid>
+    <description>Linux: Possible adversary activity - searching for previously used credentials in system files</description>
+    <mitre>
+      <id>T1552.001</id>
+    </mitre>
+  </rule>
+
+<rule id="212014" level="3">
+  <decoded_as>general_health_check</decoded_as>
+  <description>Linux: CPU | MEMORY | DISK usage metrics</description>
+</rule>
+
+<rule id="212015" level="10">
+  <if_sid>212014</if_sid>
+  <field name="memory_usage_%" type="pcre2">^[8-9]\d|100</field>
+  <description>Memory usage is high: $(memory_usage_%)%</description>
+  <options>no_full_log</options>
+</rule>
+
+<rule id="212016" level="10">
+  <if_sid>212014</if_sid>
+  <field name="cpu_usage_%" type="pcre2">^[8-9]\d|100</field>
+  <description>CPU usage is high: $(cpu_usage_%)%</description>
+  <options>no_full_log</options>
+</rule>
+
+<rule id="212017" level="10">
+  <if_sid>212014</if_sid>
+  <field name="disk_usage_%" type="pcre2">[7-9]\d|100</field>
+  <description>Disk space is running low: $(disk_usage_%)%</description>
+  <options>no_full_log</options>
+</rule>
+
+<rule id="212018" level="3">
+  <decoded_as>load_average_check</decoded_as>
+  <description>Linux: load average metrics</description>
+</rule>
+
+<rule id="212019" level="3">
+  <decoded_as>memory_check</decoded_as>
+  <description>Linux: Memory metrics</description>
+</rule>
+
+<rule id="212020" level="3">
+  <decoded_as>disk_check</decoded_as>
+  <description>Linux: Disk metrics</description>
+</rule>
+
+  <rule id="212021" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">\/authorized_keys$</field>
+    <description>Linux: SSH authorized_keys file "$(file)" has been added</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+  
+  <rule id="212022" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">\/authorized_keys$</field>
+    <description>Linux: SSH authorized_keys file "$(file)" has been modified</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212023" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">\/sshd_config$</field>
+    <description>Linux: SSH config file "$(file)" has been modified</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212024" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">possible_rcscript_attack</field>
+    <description>Linux: RC script "$(audit.file.name)" has been added, modified, or deleted - Possible RC scripts persistence attack</description>
+    <mitre>
+      <id>T1037.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212025" level="10">
+    <if_sid>530</if_sid>
+    <match>'ppid of rc_local': 1$</match>
+    <description>Linux: PPID of rc-local.service is 1 - Possible RC scripts persistence attack</description>
+    <mitre>
+      <id>T1037.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212026" level="10">
+    <if_sid>530</if_sid>
+    <regex type="pcre2">'state of rc_local service': (?!inactive$)</regex>
+    <description>Linux: rc-local.service is not inactive - Possible RC scripts persistence attack</description>
+    <mitre>
+      <id>T1037.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212027" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">\/etc\/passwd$|\/etc\/shadow$|\/etc\/gshadow$|\/etc\/group$|\/etc\/login.defs$</field>
+    <description>Linux: File "$(file)" has been modified - Possible local account manipulation</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1078.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="212028" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">\/etc\/profile$|\/etc/profile.d\/|\/etc\/bash.bashrc$|\/etc\/bash.bash_logout$|.bash_profile$|.bash_login$|.profile$|.bash_profile$|.bashrc$|.bash_logout$</field>
+    <description>Linux: Unix shell config "$(file)" has been added</description>
+    <mitre>
+      <id>T1546.004</id>
+    </mitre>
+  </rule>
+  
+  <rule id="212029" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">\/etc\/profile$|\/etc/profile.d\/|\/etc\/bash.bashrc$|\/etc\/bash.bash_logout$|.bash_profile$|.bash_login$|.profile$|.bash_profile$|.bashrc$|.bash_logout$</field>
+    <description>Linux: Unix shell config "$(file)" has been modified</description>
+    <mitre>
+      <id>T1546.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212030" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">possible_preload_hijack</field>
+    <description>Linux: Config file "ld.so.preload" has been added, modified, or deleted - Possible dynamic linker hijacking</description>
+    <mitre>
+  	<id>T1574.006</id>
+    </mitre>
+  </rule>
+
+  <rule id="212031" level="10">
+    <if_sid>530</if_sid>
+    <match>'check for LD_PRELOAD envar'</match>
+    <description>Linux: LD_PRELOAD envar has been set - Possible dynamic linker hijacking</description>
+    <mitre>
+      <id>T1574.006</id>
+    </mitre>
+  </rule>
+
+  <rule id="212032" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">\/systemd\/system\/.*\.timer$|\/systemd\/system\/.*\.service$</field>
+    <description>Linux: Systemd "$(file)" has been added - Possible task/job scheduling</description>
+    <mitre>
+      <id>T1053.006</id>
+    </mitre>
+  </rule>
+  
+  <rule id="212033" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">\/systemd\/system\/.*\.timer$|\/systemd\/system\/.*\.service$</field>
+    <description>Linux: Systemd "$(file)" has been modified - Possible task/job scheduling</description>
+    <mitre>
+      <id>T1053.006</id>
+    </mitre>
+  </rule>
+
+  <rule id="212034" level="10">
+    <if_sid>554</if_sid>
+    <field name="file"  type="pcre2">\/authorized_keys$</field>
+    <regex type="pcre2">added</regex>
+    <description>Linux: SSH authorized_keys file "$(file)" has been added.</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+  
+  <rule id="212035" level="10">
+    <if_sid>550</if_sid>
+    <field name="file"  type="pcre2">\/authorized_keys$</field>
+    <regex type="pcre2">modified</regex>
+    <description>Linux: SSH authorized_keys file "$(file)" has been modified.</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="212036" level="0">
+    <program_name>crond|crontab</program_name>
+    <description>Linux: Crontab rule group.</description>
+  </rule>
+
+  <rule id="212037" level="0">
+    <if_sid>212036</if_sid>
+    <match>^unable to exec</match>
+    <description>Linux: Wrong crond configuration.</description>
+  </rule>
+
+  <rule id="212038" level="5">
+    <if_sid>212036</if_sid>
+    <match>BEGIN EDIT</match>
+    <description>Linux: Crontab opened for editing.</description>
+  </rule>
+
+  <rule id="212039" level="5">
+    <if_sid>212036</if_sid>
+    <match>REPLACE</match>
+    <description>Linux: Crontab entry changed.</description>
+  </rule>
+
+  <rule id="212040" level="8">
+    <if_sid>212039</if_sid>
+    <match>REPLACE (root)</match>
+    <description>Linux: Root's crontab entry changed.</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+  </rule>
+
+ 
+
+<rule id="212041" level="10">
+  <if_sid>550,554</if_sid>
+  <field name="file" type="pcre2">^\/var\/spool\/cron\/crontabs</field>
+  <description>Linux: Cron job has been modified for user "$(uname)". The following modification was made: "$(changed_content)"</description>
+  <mitre>
+    <id>T1053.003</id>
+  </mitre>
+</rule>
+
+<rule id="212042" level="10" ignore="600">
+  <if_sid>530</if_sid>
+  <match>ossec: output: 'top cpu usage</match>
+  <regex type="pcre2">9\d%|100%</regex>
+  <description>Linux: CPU usage higher than 90%.</description>
+  <mitre>
+    <id>T1496</id>
+  </mitre>
+</rule>
+</group>

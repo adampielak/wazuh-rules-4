@@ -1,0 +1,61 @@
+<group name="fortigate,fortigate_antivirus,">
+
+  <rule id="120800" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">virus</field>
+    <description>FortiGate: Antivirus/Sandbox event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="120801" level="9">
+    <if_sid>120800</if_sid>
+    <description>FortiGate AV: malware $(virus) detected in file $(filename), $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1204</id>
+      <id>T1105</id>
+    </mitre>
+    <group>fortigate_av_detection,pci_dss_5.1,</group>
+  </rule>
+
+  <rule id="120802" level="11">
+    <if_sid>120801</if_sid>
+    <list field="virus" lookup="match_key">etc/lists/fortigate-malware</list>
+    <description>FortiGate AV: high-severity malware $(virus) (critical list) in file $(filename), $(srcip) -> $(dstip). Requires immediate response.</description>
+    <mitre>
+      <id>T1204</id>
+      <id>T1486</id>
+    </mitre>
+    <group>fortigate_av_critical,attack,pci_dss_5.1,</group>
+  </rule>
+
+  <rule id="120803" level="11">
+    <if_sid>120801</if_sid>
+    <field name="virus" type="pcre2">(?i)(ransom|crypt|locker)</field>
+    <description>FortiGate AV: possible ransomware $(virus) detected in file $(filename), $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <group>fortigate_av_ransomware,attack,</group>
+  </rule>
+
+  <rule id="120804" level="11" frequency="3" timeframe="600">
+    <if_matched_sid>120801</if_matched_sid>
+    <same_dstip />
+    <description>FortiGate AV: 3+ distinct malware detections against $(dstip) in 10 min. Possible compromised host.</description>
+    <mitre>
+      <id>T1204</id>
+    </mitre>
+    <group>fortigate_av_repeated,attack,</group>
+  </rule>
+
+  <rule id="120805" level="6">
+    <if_sid>120801</if_sid>
+    <url type="pcre2">.+</url>
+    <description>FortiGate AV: malware $(virus) downloaded from URL $(url), $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>fortigate_av_download,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,66 @@
+<group name="squid,egress_proxy,">
+
+    <rule id="360000" level="0">
+    <if_sid>35000</if_sid>
+    <id>^2|^3</id>
+    <description>Squid: egress proxy access - $(srcip) -> $(url) [$(action)/$(id)]</description>
+    <group>squid_egress_base,</group>
+  </rule>
+
+    <rule id="360010" level="3">
+    <if_sid>360000</if_sid>
+    <id>^2|^3</id>
+    <url type="pcre2">^https?://</url>
+    <description>Squid: direct HTTP request with full URL</description>
+    <mitre>
+      <id>T1071.001</id>
+    </mitre>
+    <group>squid_egress_http,threat_intel,</group>
+  </rule>
+
+    <rule id="360011" level="5">
+    <if_sid>360000</if_sid>
+    <url type="pcre2">^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}:\d+$</url>
+    <description>Squid: CONNECT to raw IP $(url) from $(srcip) - no destination domain</description>
+    <mitre>
+      <id>T1071.001</id>
+      <id>T1090</id>
+    </mitre>
+    <group>squid_egress_rawip,</group>
+  </rule>
+
+    <rule id="360012" level="5">
+    <if_sid>360000</if_sid>
+    <url type="pcre2">^[^/]+:(?!443$|80$|5228$)\d+$</url>
+    <description>Squid: CONNECT to non-standard port - $(url) from $(srcip)</description>
+    <mitre>
+      <id>T1571</id>
+      <id>T1090</id>
+    </mitre>
+    <group>squid_egress_oddport,</group>
+  </rule>
+
+    <rule id="360013" level="8">
+    <if_sid>360010</if_sid>
+    <url type="pcre2">^https?://\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}[:/]</url>
+    <description>Squid: direct HTTP request to raw IP $(url) from $(srcip) - possible download/exfil</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1071.001</id>
+    </mitre>
+    <group>squid_egress_rawip,exfiltration,</group>
+  </rule>
+
+    <rule id="360020" level="10" frequency="10" timeframe="120">
+    <if_matched_sid>360011</if_matched_sid>
+    <same_source_ip />
+    <different_url />
+    <description>Squid: $(srcip) opened 10+ CONNECT tunnels to distinct raw IPs in 120s - scanning or beacon fan-out</description>
+    <mitre>
+      <id>T1071.001</id>
+      <id>T1046</id>
+    </mitre>
+    <group>squid_egress_rawip,squid_egress_correlation,</group>
+  </rule>
+
+</group>

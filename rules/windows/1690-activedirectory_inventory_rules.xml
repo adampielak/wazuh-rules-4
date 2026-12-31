@@ -1,0 +1,169 @@
+<group name="ad_inventory,">
+ <rule id="201010" level="4">
+    <field name="collection">ad_inventory</field>
+    <description>Active Directory: AD Inventory Collection Results</description>
+    <options>no_full_log</options>
+  </rule>
+ </group>
+ <group name="ad_integration,">
+  <rule id="201011" level="4">
+    <field name="integration">ad_integration</field>
+    <description>Active Directory: AD Inventory Integration Results</description>
+    <options>no_full_log</options>
+  </rule>
+</group>
+
+<group name="security_event,windows,">
+  
+  <rule id="201012" level="12">
+    <if_sid>61647</if_sid>
+    <field name="win.system.eventID" type="pcre2">17|18</field>
+    <field name="win.eventdata.PipeName" type="pcre2">\\PSEXESVC</field>
+    <options>no_full_log</options>
+    <description>Active Directory: PsExec service launched for possible lateral movement within the domain</description>
+  </rule>
+  
+  <rule id="201013" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">NTDSUTIL</field>
+    <description>Active Directory: Possible NTDS.dit file extraction using ntdsutil.exe</description>
+  </rule>
+  
+  <rule id="201014" level="14">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.LogonProcessName" type="pcre2">seclogo</field>
+    <field name="win.eventdata.LogonType" type="pcre2">9</field>
+    <field name="win.eventdata.AuthenticationPackageName" type="pcre2">Negotiate</field>
+    <field name="win.eventdata.LogonGuid" type="pcre2">{00000000-0000-0000-0000-000000000000}</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Possible Pass the hash attack on $(win.system.computer) user: $(win.eventdata.targetUserName)</description>
+  </rule>
+  
+  <rule id="201015" level="12">
+    <if_sid>61612</if_sid>
+    <field name="win.eventdata.TargetImage" type="pcre2">(?i)\\\\system32\\\\lsass.exe</field>
+    <field name="win.eventdata.GrantedAccess" type="pcre2">(?i)0x1010</field>
+    <description>Active Directory: Possible credential dumping using mimikatz</description>
+  </rule> 
+  
+  <rule id="201016" level="0">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.properties" type="pcre2">{19195a5b-6da0-11d0-afd3-00c04fd930c9}</field>
+    <field name="win.eventdata.properties" type="pcre2" negate="yes">(?i)1131f6a[ad]-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c|9923a32a-3607-11d2-b9be-0000f87a36b2</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">svc-ldap|zabbix|EXAMPLE-DC02|CLIUSR|EXAMPLE-HV|svc-deploy|svc-backup1</field>
+    <options>no_full_log</options>
+    <description>Active Directory: domain object accessed without replication rights</description>
+  </rule>
+ 
+ <rule id="201017" level="0">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.properties" type="pcre2">{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}|{19195a5b-6da0-11d0-afd3-00c04fd930c9}</field>
+    <field name="win.eventdata.SubjectUserName" type="pcre2">\$$</field>
+    <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Ignore all Directory Service Access that is originated from a machine account containing $</description>
+  </rule>
+  
+  <rule id="201018" level="12">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.TicketOptions" type="pcre2">0x40810000</field>
+    <field name="win.eventdata.TicketEncryptionType" type="pcre2">0x17</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Possible Keberoasting attack</description>
+  </rule>
+  
+  <rule id="201019" level="10">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.LogonGuid" type="pcre2">{00000000-0000-0000-0000-000000000000}</field>
+    <field name="win.eventdata.logonType" type="pcre2">3</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Possible Golden Ticket attack</description>
+  </rule>
+  <rule id="201020" level="11">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.accessMask">0x100</field>
+    <field name="win.eventdata.objectType" type="pcre2">{19195a5b-6da0-11d0-afd3-00c04fd930c9}</field>
+    <field name="win.eventdata.properties" type="pcre2">{1131f6aa-9c07-11d1-f79f-00c04fc2dcd2}|{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}|{9923a32a-3607-11d2-b9be-0000f87a36b2}|{89e95b76-444d-4c62-991a-0facbeda640c}</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2" negate="yes">^(?:EXAMPLE-DC0[1-9])\$$</field>
+    <options>no_full_log</options>
+    <description>Active Directory: Directory Service Access. Possible DCSync attack</description>
+  </rule>
+
+  
+  <rule id="201021" level="10">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">4648</field>
+    <description>Active Directory: Explicit credential use - possible LLMNR poisoning (T1557.001)</description>
+    <mitre><id>T1557.001</id></mitre>
+  </rule>
+
+  
+  <rule id="201022" level="11">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">4769</field>
+    <field name="win.eventdata.ticketEncryptionType">0x17</field>
+    <description>Active Directory: Kerberos TGS RC4 - possible Kerberoasting (T1558.003)</description>
+    <mitre><id>T1558.003</id></mitre>
+  </rule>
+
+  
+  <rule id="201023" level="11">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">4624</field>
+    <field name="win.eventdata.logonType">3</field>
+    <field name="win.eventdata.authenticationPackageName">NTLM</field>
+    <description>Active Directory: NTLM Network Logon - possible Pass-the-Hash (T1550.002)</description>
+    <mitre><id>T1550.002</id></mitre>
+  </rule>
+
+  
+  <rule id="201024" level="13" frequency="3" timeframe="60" >
+    <if_matched_sid>201023</if_matched_sid>
+    <description>Active Directory: CRITICAL: Repeated NTLM - Pass-the-Hash confirmed (T1550.002)</description>
+    <mitre><id>T1550.002</id></mitre>
+  </rule>
+
+  
+  <rule id="201025" level="11">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">4728</field>
+    <description>Active Directory: User added to privileged group (T1078.002)</description>
+    <mitre><id>T1078.002</id></mitre>
+  </rule>
+
+  
+  <rule id="201026" level="13">
+    <if_sid>60103</if_sid>
+    <field name="win.system.eventID">4662</field>
+    <field name="win.eventdata.properties">1131f6aa-9c07-11d1-f79f-00c04fc2dcd2</field>
+    <description>Active Directory: DCSync replication detected - Domain compromise (T1003.006)</description>
+    <mitre><id>T1003.006</id></mitre>
+  </rule>
+
+  
+  <rule id="201027" level="0" noalert="1">
+    <if_sid>60103</if_sid>
+    <field name="win.system.providerName">Microsoft-Windows-NTLM</field>
+    <description>NTLM: Provider event grouping (EventID 8001-8004).</description>
+  </rule>
+  <rule id="201028" level="9">
+    <if_sid>201027</if_sid>
+    <field name="win.system.eventID" type="pcre2">8001|8002</field>
+    <description>NTLM: Authentication blocked/audited by domain policy, possible NTLM downgrade (T1557.001)</description>
+    <mitre><id>T1557.001</id></mitre>
+  </rule>
+  <rule id="201029" level="9">
+    <if_sid>201027</if_sid>
+    <field name="win.system.eventID" type="pcre2">8003|8004</field>
+    <description>NTLM: Pass-through authentication blocked/audited by domain policy, possible NTLM relay (T1557.001, T1550.002)</description>
+    <mitre><id>T1557.001</id><id>T1550.002</id></mitre>
+  </rule>
+
+</group>
+

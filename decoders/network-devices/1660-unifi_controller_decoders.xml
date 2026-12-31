@@ -1,0 +1,182 @@
+
+<decoder name="unifi-controller">
+  <prematch>CEF:0\|Ubiquiti\|UniFi Network\|</prematch>
+</decoder>
+
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>Ubiquiti\|UniFi Network\|(\S+)\|(\d+)\|(\.+)\|(\d+)\|UNIFI</regex>
+  <order>unifi_version,unifi_event_id,unifi_event_name,unifi_severity</order>
+</decoder>
+
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIcategory=(\.+) UNIFI\w+=</regex>
+  <order>unifi_category</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIsite=(\.+) UNIFI\w+=</regex>
+  <order>unifi_site</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIhost=(\S+)</regex>
+  <order>unifi_host</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIclientAlias=(\.+) UNIFI\w+=</regex>
+  <order>unifi_client_alias</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIclientHostname=(\S+)</regex>
+  <order>unifi_client_hostname</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIclientIp=(\d+.\d+.\d+.\d+)</regex>
+  <order>srcip</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIclientMac=(\w+:\w+:\w+:\w+:\w+:\w+)</regex>
+  <order>unifi_client_mac</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIwifiName=(\S+)</regex>
+  <order>unifi_wifi_name</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIwifiChannel=(\d+)</regex>
+  <order>unifi_wifi_channel</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIwifiChannelWidth=(\d+)</regex>
+  <order>unifi_wifi_channel_width</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIwifiBand=(\S+)</regex>
+  <order>unifi_wifi_band</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIWiFiRssi=(\S+)</regex>
+  <order>unifi_wifi_rssi</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIlastConnectedToWiFiRssi=(\S+)</regex>
+  <order>unifi_last_connected_wifi_rssi</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIauthMethod=(\S+)</regex>
+  <order>unifi_auth_method</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFInetworkName=(\S+)</regex>
+  <order>unifi_network_name</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFInetworkSubnet=(\S+)</regex>
+  <order>unifi_network_subnet</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFInetworkVlan=(\d+)</regex>
+  <order>unifi_network_vlan</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIconnectedToDeviceName=(\S+)</regex>
+  <order>unifi_ap_name</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIconnectedToDeviceIp=(\d+.\d+.\d+.\d+)</regex>
+  <order>unifi_ap_ip</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIconnectedToDeviceMac=(\w+:\w+:\w+:\w+:\w+:\w+)</regex>
+  <order>unifi_ap_mac</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIconnectedToDeviceModel=(\S+)</regex>
+  <order>unifi_ap_model</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIlastConnectedToDeviceName=(\S+)</regex>
+  <order>unifi_last_ap_name</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIlastConnectedToDeviceIp=(\d+.\d+.\d+.\d+)</regex>
+  <order>unifi_last_ap_ip</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIlastConnectedToDeviceMac=(\w+:\w+:\w+:\w+:\w+:\w+)</regex>
+  <order>unifi_last_ap_mac</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIduration=(\.+) UNIFI\w+=</regex>
+  <order>unifi_duration</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIusageDown=(\.+) UNIFI\w+=</regex>
+  <order>unifi_usage_down</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIusageUp=(\.+) UNIFI\w+=</regex>
+  <order>unifi_usage_up</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIwifiAirtimeUtilization=(\d+)</regex>
+  <order>unifi_airtime_utilization</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIwifiInterference=(\d+)</regex>
+  <order>unifi_wifi_interference</order>
+</decoder>
+
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIaccessMethod=(\S+)</regex>
+  <order>unifi_access_method</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIadmin=(\S+)</regex>
+  <order>srcuser</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex> src=(\d+.\d+.\d+.\d+)</regex>
+  <order>srcip</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex>UNIFIutcTime=(\S+)</regex>
+  <order>unifi_utc_time</order>
+</decoder>
+<decoder name="unifi-controller-child">
+  <parent>unifi-controller</parent>
+  <regex> msg=(\.+)$</regex>
+  <order>unifi_msg</order>
+</decoder>

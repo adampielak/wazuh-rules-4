@@ -1,0 +1,159 @@
+<group name="k8s,calico,network,cni,">
+
+  <rule id="999220" level="0" noalert="1">
+    <decoded_as>calico-felix</decoded_as>
+    <description>Calico Felix: log event received</description>
+    <group>calico_base</group>
+  </rule>
+
+  <rule id="999221" level="0" noalert="1">
+    <decoded_as>calico-felix-json</decoded_as>
+    <description>Calico Felix: JSON log event received</description>
+    <group>calico_base</group>
+  </rule>
+
+  <rule id="999222" level="3">
+    <decoded_as>calico-iptables-drop</decoded_as>
+    <description>Calico: iptables packet processed (chain=$(calico.chain))</description>
+    <group>calico_base,calico_iptables</group>
+  </rule>
+
+  <rule id="999223" level="3">
+    <decoded_as>calico-bgp</decoded_as>
+    <description>Calico BGP: event received - peer=$(calico.bgp_peer)</description>
+    <group>calico_base,calico_bgp</group>
+  </rule>
+
+  <rule id="999224" level="0" noalert="1">
+    <decoded_as>calico-typha</decoded_as>
+    <description>Calico Typha: log event received</description>
+    <group>calico_base,calico_typha</group>
+  </rule>
+
+  <rule id="999225" level="6">
+    <if_sid>999220</if_sid>
+    <regex type="pcre2">action=(?:deny|DROP|DENY)\b</regex>
+    <description>Calico Felix: Packet DROPPED - src=$(calico.src_ip) dst=$(calico.dst_ip):$(calico.dport) proto=$(calico.proto)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>calico_drop,calico_policy_deny</group>
+  </rule>
+
+  <rule id="999226" level="6">
+    <if_sid>999221</if_sid>
+    <regex type="pcre2">"action"\s*:\s*"(?:deny|DROP)"</regex>
+    <description>Calico Felix: Packet DROPPED (JSON) - src=$(calico.src_ip) dst=$(calico.dst_ip) proto=$(calico.proto)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>calico_drop,calico_policy_deny</group>
+  </rule>
+
+  <rule id="999227" level="6">
+    <if_sid>999222</if_sid>
+    <regex type="pcre2">calico-(?:DROP|packet-from-workload-drop|packet-to-workload-drop)</regex>
+    <description>Calico: iptables DROP - src=$(calico.src_ip) dst=$(calico.dst_ip):$(calico.dport) proto=$(calico.proto)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>calico_drop,calico_iptables_drop</group>
+  </rule>
+
+  <rule id="999228" level="12" frequency="10" timeframe="300">
+    <if_matched_group>calico_drop</if_matched_group>
+    <description>Calico: DROP SPIKE - 10+ packets dropped in 5 minutes, possible port scan or lateral movement</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1046</id>
+    </mitre>
+    <group>calico_drop,calico_spike,alert</group>
+  </rule>
+
+  <rule id="999229" level="10">
+    <if_sid>999225,999226,999227</if_sid>
+    <regex type="pcre2">dport[=:]?\s*(?:22|6443|2379|2380|10250|10255|10257|10259)\b</regex>
+    <description>Calico: DROP to sensitive port $(calico.dport) - src=$(calico.src_ip), possible K8s control plane recon</description>
+    <mitre>
+      <id>T1046</id>
+      <id>T1190</id>
+    </mitre>
+    <group>calico_drop,calico_sensitive_port,alert</group>
+  </rule>
+
+  <rule id="999230" level="8">
+    <if_sid>999220,999221</if_sid>
+    <regex type="pcre2">no matching policy|endpoint has no policy|untracked|no applicable policy</regex>
+    <description>Calico Felix: Endpoint has NO matching NetworkPolicy - endpoint=$(calico.endpoint)</description>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+    <group>calico_policy_missing,alert</group>
+  </rule>
+
+  <rule id="999231" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>999230</if_matched_sid>
+    <description>Calico: REPEATED no-policy endpoints in 5 min - missing NetworkPolicy for workload group</description>
+    <group>calico_policy_missing,calico_spike,alert</group>
+  </rule>
+
+  <rule id="999232" level="10">
+    <if_sid>999223</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*\x3C(?:ERR|WARN)\x3E)(?=[\s\S]*(?:connection|refused|error|down|fail|lost|reset))</regex>
+    <description>Calico BGP: Peer connection ERROR - peer=$(calico.bgp_peer) $(calico.bgp_message)</description>
+    <group>calico_bgp,calico_bgp_state,calico_bgp_down,alert</group>
+  </rule>
+
+  <rule id="999233" level="3">
+    <if_sid>999223</if_sid>
+    <regex type="pcre2">established|graceful restart|session up|Connected</regex>
+    <description>Calico BGP: Session established - peer=$(calico.bgp_peer)</description>
+    <group>calico_bgp,calico_bgp_state,calico_bgp_up</group>
+  </rule>
+
+  <rule id="999234" level="12" frequency="3" timeframe="120">
+    <if_matched_group>calico_bgp_state</if_matched_group>
+    <same_field>calico.bgp_peer</same_field>
+    <description>Calico BGP: FLAPPING - peer repeatedly going up/down, routing instability risk</description>
+    <group>calico_bgp,calico_bgp_flap,alert</group>
+  </rule>
+
+  <rule id="999235" level="9">
+    <if_sid>999220</if_sid>
+    <regex type="pcre2">^(?![\s\S]*action=deny)[\s\S]*\[(?:ERROR|FATAL|CRITICAL)\]</regex>
+    <description>Calico Felix: ERROR log - $(calico.source_file): $(calico.message)</description>
+    <group>calico_health,calico_error</group>
+  </rule>
+
+  <rule id="999236" level="11">
+    <if_sid>999220,999221</if_sid>
+    <regex type="pcre2">^(?![\s\S]*Summarising \d+ dataplane reconciliation loops)[\s\S]*(?:dataplane.*(?:error|failed|resync|out of sync)|failed to apply.*iptable|nftable.*error|eBPF.*failed|xdp.*failed)</regex>
+    <description>Calico Felix: Dataplane SYNC FAILURE - iptables/eBPF rules may be inconsistent</description>
+    <group>calico_health,calico_dataplane_error,alert</group>
+  </rule>
+
+  <rule id="999237" level="10">
+    <if_sid>999224</if_sid>
+    <regex type="pcre2">client.*disconnect|lost connection|connection closed|failed to connect|timeout|EOF</regex>
+    <description>Calico Typha: Felix DISCONNECTED - policy sync may be delayed</description>
+    <group>calico_health,calico_typha_disconnect,alert</group>
+  </rule>
+
+  <rule id="999238" level="14">
+    <if_sid>999220,999221</if_sid>
+    <regex type="pcre2">panic|SIGKILL|OOMKilled|goroutine crash|fatal error|oom</regex>
+    <description>Calico Felix: CRASH or panic - network policy enforcement may be DOWN on this node</description>
+    <group>calico_health,calico_crash,alert</group>
+  </rule>
+
+  <rule id="999239" level="10">
+    <if_sid>999220,999221</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*(?:hostendpoint|host.endpoint|HostEndpoint))(?=[\s\S]*(?:action=(?:deny|DROP)|denied|blocked|violation))</regex>
+    <description>Calico: HostEndpoint policy VIOLATION - traffic to/from node blocked</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>calico_host_endpoint,calico_drop,alert</group>
+  </rule>
+
+</group>

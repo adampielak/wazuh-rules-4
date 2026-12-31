@@ -1,0 +1,5 @@
+<decoder name="cumulus-nv-cli">
+  <prematch type="pcre2">^nv-cli \w+ \S+ \(cli_id=[^)]+\): nv </prematch>
+  <regex type="pcre2">^nv-cli (\w+) (\S+) \(cli_id=([^)]+)\): (nv .*)$</regex>
+  <order>status,srcuser,id,command</order>
+</decoder>

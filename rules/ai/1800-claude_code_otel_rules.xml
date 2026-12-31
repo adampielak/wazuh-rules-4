@@ -1,0 +1,28 @@
+
+<group name="claude_code,otel,">
+
+  
+  <rule id="205000" level="0">
+    <decoded_as>claude-code-otel</decoded_as>
+    <description>Claude Code OTEL: event ($(cc_event))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="205001" level="8">
+    <if_sid>205000</if_sid>
+    <field name="cc_event">^tool_decision$</field>
+    <field name="cc_decision">^reject|abort$</field>
+    <description>Claude Code OTEL: tool decision rejected/aborted ($(cc_decision))</description>
+    <group>claude_code_anomaly,</group>
+  </rule>
+
+  
+  <rule id="205002" level="6">
+    <if_sid>205000</if_sid>
+    <field name="cc_event">^api_error$</field>
+    <description>Claude Code OTEL: API error</description>
+    <group>claude_code_anomaly,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,12 @@
+# <group> <file in this repository, copied into the group's shared directory>
+default agents/sca/iso27001_2022_linux_endpoint.yml
+default agents/sca/iso27001_2022_windows_endpoint.yml
+WINDOWS agents/scripts/windows/check-sysmon-lite.ps1
+WINDOWS agents/scripts/windows/sysmon-ensure.ps1
+WINDOWS agents/scripts/windows/sysmon-ensure-rollback.ps1
+AD agents/scripts/windows/ad_inventory.ps1
+IIS agents/scripts/windows/iis-host-audit.ps1
+IIS agents/scripts/windows/iis-host-audit-rollback.ps1
+AR active-response/ar-gate.sh
+AR active-response/ar-bootstrap.sh
+PHP2SHELL agents/sca/php2shell_modphp83.yml

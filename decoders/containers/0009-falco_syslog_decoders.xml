@@ -1,0 +1,10 @@
+
+<decoder name="falco-syslog-json">
+  <program_name>^falco$</program_name>
+  <prematch type="pcre2">\{"hostname":</prematch>
+</decoder>
+
+<decoder name="falco-syslog-json">
+  <parent>falco-syslog-json</parent>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

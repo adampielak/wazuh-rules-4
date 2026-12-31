@@ -1,0 +1,746 @@
+
+<decoder name="vault-audit">
+    <prematch>^[vault audit]</prematch>
+    <plugin_decoder offset="after_prematch">JSON_Decoder</plugin_decoder>
+</decoder>
+<decoder name="vault">
+  <program_name>^vault$</program_name>
+</decoder>
+<decoder name="vault-fields">
+  <parent>vault</parent>
+  <regex type="pcre2">\[(\w+)\]\s+([\w\.-]+):\s+(.*)</regex>
+  <order>vault_level, vault_component, vault_message</order>
+</decoder>
+<decoder name="vault-fields">
+  <parent>vault</parent>
+  <regex type="pcre2">from ([\d\.]+):(\d+)</regex>
+  <order>srcip, srcport</order>
+</decoder>
+<decoder name="vault-seal">
+  <program_name>^vault-seal$</program_name>
+</decoder>
+<decoder name="vault-seal-fields">
+  <parent>vault-seal</parent>
+  <regex type="pcre2">(\w+)\s+-\s+(\w.+)</regex>
+  <order>vault_seal_level, vault_seal_message</order>
+</decoder>
+<decoder name="yara_decoder">
+    <prematch>wazuh-yara:</prematch>
+</decoder>
+<decoder name="yara_decoder1">
+    <parent>yara_decoder</parent>
+    <regex>wazuh-yara: (\S+) - Scan result: (\S+) (\S+)</regex>
+    <order>log_type, yara_rule, yara_scanned_file</order>
+</decoder>
+<decoder name="yara_decoder1">
+    <parent>yara_decoder</parent>
+    <regex>wazuh-yara: (\S+) - Successfully deleted: (\S+) (\S+)</regex>
+    <order>log_type, yara_rule, yara_scanned_file</order>
+</decoder>
+<decoder name="sysmon-linux">
+  <program_name>sysmon</program_name>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pEventID\p(\d+)\p/EventID\p</regex>
+  <order>system.eventId</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pKeywords\p(\.+)\p/Keywords\p</regex>
+  <order>system.keywords</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pLevel\p(\d+)\p/Level\p</regex>
+  <order>system.level</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pChannel\p(\.+)\p/Channel\p</regex>
+  <order>system.channel</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pOpcode\p(\d+)\p/Opcode\p</regex>
+  <order>system.opcode</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pVersion\p(\d+)\p/Version\p</regex>
+  <order>system.version</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pTimeCreated SystemTime="(\d+-\d+-\d+T\d+:\d+:\d+.\d+\w)"</regex>
+  <order>system.systemTime</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pEventRecordID\p(\d+)\p/EventRecordID\p</regex>
+  <order>system.eventRecordID</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">"\sThreadID="(\d+)"/\p</regex>
+  <order>system.threadID</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pComputer\p(\.+)\p/Computer\p</regex>
+  <order>system.computer</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pTask\p(\d+)\p/Task\p</regex>
+  <order>system.task</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pExecution\sProcessID="(\d+)"</regex>
+  <order>system.processID</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="OriginalFileName"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.originalFileName</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Image"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.image</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Product"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.product</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ParentProcessGuid"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.parentProcessGuid</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Description"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.description</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="LogonGuid"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.logonGuid</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ParentCommandLine"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.parentCommandLine</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ProcessGuid"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.processGuid</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="LogonId"\p(\d+)\p/Data\p</regex>
+  <order>eventdata.logonId</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ParentProcessId"\p(\d+)\p/Data\p</regex>
+  <order>eventdata.parentProcessId</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ProcessId"\p(\d+)\p/Data\p</regex>
+  <order>eventdata.processId</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="CurrentDirectory"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.currentDirectory</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="UtcTime"\p(\d+-\d+-\d+T\d+:\d+:\d+.\d+\w)\p/Data\p</regex>
+  <order>eventdata.utcTime</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Hashes"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.hashes</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ParentImage"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.parentImage</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="RuleName"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.ruleName</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Company"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.company</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="CommandLine"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.commandLine</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="IntegrityLevel"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.integrityLevel</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="FileVersion"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.fileVersion</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="User"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.user</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="TerminalSessionId"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.terminalSessionId</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ParentUser"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.parentUser</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Protocol"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.protocol</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Initiated"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.initiated</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="SourceIsIpv6"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.sourceIsIpv6</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="SourceIp"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.sourceIp</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="SourceHostname"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.sourceHostname</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="SourcePort"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.sourcePort</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="SourcePortName"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.sourcePortName</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="DestinationIsIpv6"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.destinationIsIpv6</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="DestinationIp"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.DestinationIp</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="DestinationHostname"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.destinationHostname</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="DestinationPort"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.destinationPort</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="DestinationPortName"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.destinationPortName</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="State"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.state</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Version"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.version</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="SchemaVersion"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.schemaVersion</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Device"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.device</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="TargetFilename"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.targetFilename</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="CreationUtcTime"\p(\d+-\d+-\d+T\d+:\d+:\d+.\d+\w)\p/Data\p</regex>
+  <order>eventdata.creationUtcTime</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Configuration"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.configuration</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="ConfigurationFileHash"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.configurationFileHash</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="IsExecutable"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.isExecutable</order>
+</decoder>
+<decoder name="sysmon-linux-child">
+  <parent>sysmon-linux</parent>
+  <regex offset="after_parent">\pData Name="Archived"\p(\.+)\p/Data\p</regex>
+  <order>eventdata.archived</order>
+</decoder>
+<decoder name="dependency_track">
+  <program_name>dependency_track</program_name>
+  <prematch>dependency_track: </prematch>
+  <plugin_decoder offset="after_prematch">JSON_Decoder</plugin_decoder>
+</decoder>
+<decoder name="gravityzone">
+  <program_name>CEF</program_name>
+  <prematch>GravityZone</prematch>
+</decoder>
+<decoder name="gravityzone_child">
+  <parent>gravityzone</parent>
+  <regex type="pcre2">.*(AntiMalware).*dvchost=(\S+) \S+ dvc=(\S+) \S+ BitdefenderGZMalwareType=(\S+) BitdefenderGZMalwareName=(.*) BitdefenderGZMalwareHash=(\S+) act=(\S+) filePath=(\S+) BitdefenderGZDetectionTime=(\S+).*BitdefenderGZCleanedMalwareCnt=(\d+) BitdefenderGZBlockedMalwareCnt=(\d+) BitdefenderGZDeletedMalwareCnt=(\d+) BitdefenderGZQuarantinedMalwareCnt=(\d+) BitdefenderGZIgnoredMalwareCnt=(\d+) BitdefenderGZPresentMalwareCnt=(\d+) suser=(\S+).*</regex>
+  <order>BitdefenderModule,DeviceHostName,DeviceIP,MalwareType,MalwareName,MalwareHash,Action,FilePath,DetectionTime,CleanedMalwareCount,BlockedMalwareCount,DeletedMalwareCount,QuarantinedMalwareCount,IgnoredMalwareCount,PresentMalwareCount,User</order>
+</decoder>
+<decoder name="mimecast">
+  <prematch type="pcre2">datetime=.*\|aCode=</prematch>
+</decoder>
+<decoder name="mimecast">
+  <prematch type="pcre2">datetime=.*\|acc=</prematch>
+</decoder>
+<decoder name="mimecast">
+  <prematch type="pcre2">datetime=.*Mimecast</prematch>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)datetime=(?:\\)?([^|]+)</regex>
+  <order>mimecast.datetime</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)aCode=(?:\\)?([^|]+)</regex>
+  <order>mimecast.aCode</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)acc=(?:\\)?([^|]+)</regex>
+  <order>mimecast.acc</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)IP=(?:\\)?([^|]+)</regex>
+  <order>mimecast.IP</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)RejType=(?:\\)?([^|]+)</regex>
+  <order>mimecast.RejType</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Error=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Error</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)RejCode=(?:\\)?([^|]+)</regex>
+  <order>mimecast.RejCode</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Dir=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Dir</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)headerFrom=(?:\\)?([^|]+)</regex>
+  <order>mimecast.headerFrom</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Sender=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Sender</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Rcpt=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Rcpt</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Act=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Act</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)RejInfo=(?:\\)?([^|]+)</regex>
+  <order>mimecast.RejInfo</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)TlsVer=(?:\\)?([^|]+)</regex>
+  <order>mimecast.TlsVer</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Cphr=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Cphr</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Hld=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Hld</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)AttSize=(?:\\)?([^|]+)</regex>
+  <order>mimecast.AttSize</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)IPNewDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.IPNewDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)IPReplyMismatch=(?:\\)?([^|]+)</regex>
+  <order>mimecast.IPReplyMismatch</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)AttCnt=(?:\\)?([^|]+)</regex>
+  <order>mimecast.AttCnt</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)IPInternalName=(?:\\)?([^|]+)</regex>
+  <order>mimecast.IPInternalName</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)AttNames=(?:\\)?([^|]+)</regex>
+  <order>mimecast.AttNames</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)MsgSize=(?:\\)?([^|]+)</regex>
+  <order>mimecast.MsgSize</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)MsgId=(?:\\)?([^|]+)</regex>
+  <order>mimecast.MsgId</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)IPThreadDict=(?:\\)?([^|]+)</regex>
+  <order>mimecast.IPThreadDict</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)IPSimilarDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.IPSimilarDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Delivered=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Delivered</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Err=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Err</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)ReceiptAck=(?:\\)?([^|]+)</regex>
+  <order>mimecast.ReceiptAck</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Subject=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Subject</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Attempt=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Attempt</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Snt=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Snt</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)UseTls=(?:\\)?([^|]+)</regex>
+  <order>mimecast.UseTls</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)MimecastIP=(?:\\)?([^|]+)</regex>
+  <order>mimecast.MimecastIP</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)fileName=(?:\\)?([^|]+)</regex>
+  <order>mimecast.fileName</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)sha256=(?:\\)?([^|]+)</regex>
+  <order>mimecast.sha256</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Size=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Size</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Recipient=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Recipient</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)SenderDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.SenderDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)fileExt=(?:\\)?([^|]+)</regex>
+  <order>mimecast.fileExt</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Virus=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Virus</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)sha1=(?:\\)?([^|]+)</regex>
+  <order>mimecast.sha1</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)SenderDomainInternal=(?:\\)?([^|]+)</regex>
+  <order>mimecast.SenderDomainInternal</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)fileMime=(?:\\)?([^|]+)</regex>
+  <order>mimecast.fileMime</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)CustomerIP=(?:\\)?([^|]+)</regex>
+  <order>mimecast.CustomerIP</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Route=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Route</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)md5=(?:\\)?([^|]+)</regex>
+  <order>mimecast.md5</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)SourceIP=(?:\\)?([^|]+)</regex>
+  <order>mimecast.SourceIP</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)UrlCategory=(?:\\)?([^|]+)</regex>
+  <order>mimecast.UrlCategory</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)ScanResultInfo=(?:\\)?([^|]+)</regex>
+  <order>mimecast.ScanResultInfo</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)URL=(?:\\)?([^|]+)</regex>
+  <order>mimecast.URL</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Receipient=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Receipient</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Definition=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Definition</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Hits=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Hits</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)Action=(?:\\)?([^|]+)</regex>
+  <order>mimecast.Action</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)TaggedExternal=(?:\\)?([^|]+)</regex>
+  <order>mimecast.TaggedExternal</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)TaggedMalicious=(?:\\)?([^|]+)</regex>
+  <order>mimecast.TaggedMalicious</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)InternalName=(?:\\)?([^|]+)</regex>
+  <order>mimecast.InternalName</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)CustomName=(?:\\)?([^|]+)</regex>
+  <order>mimecast.CustomName</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)NewDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.NewDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)SimilarInternalDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.SimilarInternalDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)SimilarCustomExternalDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.SimilarCustomExternalDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)SimilarMimecastExternalDomain=(?:\\)?([^|]+)</regex>
+  <order>mimecast.SimilarMimecastExternalDomain</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)ReplyMismatch=(?:\\)?([^|]+)</regex>
+  <order>mimecast.ReplyMismatch</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)ThreatDictionary=(?:\\)?([^|]+)</regex>
+  <order>mimecast.ThreatDictionary</order>
+</decoder>
+<decoder name="mimecast-siem-logs">
+  <parent>mimecast</parent>
+  <regex type="pcre2">(?i)reason=(?:\\)?([^|]+)</regex>
+  <order>mimecast.reason</order>
+</decoder>
+<decoder name="sentinelone">
+    <prematch>sentinel -  CEF:\d\|SentinelOne\|</prematch>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>\|SentinelOne\|\w+\|\S+\|\d+\|(\.*) -</regex>
+    <order>log_message1</order>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>\|SentinelOne\|\w+\|\S+\|\d+\|(\.*)\|\d+</regex>
+    <order>log_message2</order>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>\|SentinelOne\|\w+\|\S+\|\d+\|\.* machine (\.*)\|\d+</regex>
+    <order>endpoint</order>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>osName=(\w*)\s</regex>
+    <order>operating_system</order>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>fileHash=(\S+)\s</regex>
+    <order>file_hash</order>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>filePath=(\S+)\s</regex>
+    <order>file_path</order>
+</decoder>
+<decoder name="sentinelone">
+    <parent>sentinelone</parent>
+    <regex>activityID=(\S+)</regex>
+    <order>activity_id</order>
+</decoder>
+<decoder name="sentinelone">
+  <parent>sentinelone</parent>
+  <regex>suser=(\S+)</regex>
+  <order>suser</order>
+</decoder>
+<decoder name="mikrotik">
+  <prematch>^RouterOS7.1-logs: </prematch>
+</decoder>
+<decoder name="mikrotik1">
+  <parent>mikrotik</parent>
+  <regex type="pcre2">\S+ (\w+ \d+ \d+:\d+:\d+) MikroTik user (\S+) (.*?) from (\d+.\d+.\d+.\d+) via (\w+)</regex>
+  <order>logtimestamp, logged_user, action, ip_address, protocol</order>
+</decoder>
+<decoder name="mikrotik1">
+  <parent>mikrotik</parent>
+  <regex type="pcre2">\S+ (\w+ \d+ \d+:\d+:\d+) MikroTik dhcp-client on (\S+) (.*?) address (\d+.\d+.\d+.\d+)</regex>
+  <order>logtimestamp, interface, action, ip_address</order>
+</decoder>
+<decoder name="mikrotik1">
+  <parent>mikrotik</parent>
+  <regex type="pcre2">\S+ (\w+ \d+ \d+:\d+:\d+) MikroTik router (\S+)</regex>
+  <order>logtimestamp, action</order>
+</decoder>
+<decoder name="android_decoder_02">
+   <prematch>\.*Finsky</prematch>
+   <regex>\.*Successful (install) of (\.+) \.*</regex>
+   <order>action_name,package_name</order>
+</decoder>

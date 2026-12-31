@@ -1,0 +1,84 @@
+<group name="office365,office_defender,">
+  <rule id="109000" level="1">
+    <location>office_defender</location>
+    <description>Microsoft Defender for Endpoint: $(office_defender.id) $(office_defender.title).</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109001" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">alerts</field>
+    <description>Microsoft Defender for Endpoint: alerts list retrieved</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109002" level="3">
+    <if_sid>109001</if_sid>
+    <field name="office_defender.severity">Informational</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.severity) Alert: $(office_defender.title).</description>
+    <options>no_full_log</options>
+    <group>no_alert,</group>
+  </rule>
+  <rule id="109003" level="3">
+    <if_sid>109001</if_sid>
+    <field name="office_defender.severity">Low</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.severity) Alert: $(office_defender.title).</description>
+    <options>no_full_log</options>
+    <group>no_alert,</group>
+  </rule>
+  <rule id="109004" level="10">
+    <if_sid>109001</if_sid>
+    <field name="office_defender.severity">Medium</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.severity) Alert: $(office_defender.title).</description>
+    <options>no_full_log</options>
+    <group>no_alert,</group>
+  </rule>
+  <rule id="109005" level="11">
+    <if_sid>109001</if_sid>
+    <field name="office_defender.severity">High</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.severity) Alert: $(office_defender.title).</description>
+    <options>no_full_log</options>
+    <group>alert,</group>
+  </rule>
+  
+  <rule id="109010" level="0">
+    <if_sid>109000</if_sid>
+    <field name="query">indicators</field>
+    <description>Microsoft Defender for Endpoint: indicators list retrieved</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109011" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">machines</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.computerDnsName) Health Status $(office_defender.healthStatus).</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109012" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">domain</field>
+    <description>Microsoft Defender for Endpoint: domain alerts list retrieved</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109013" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">recommendations</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.recommendationName).</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109014" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">exposurescore</field>
+    <description>Microsoft Defender for Endpoint: Domain Exposure Score: $(office_defender.score).</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109015" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">software</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.name).</description>
+    <options>no_full_log</options>
+  </rule>
+  <rule id="109016" level="3">
+    <if_sid>109000</if_sid>
+    <field name="query">vulnerabilities</field>
+    <description>Microsoft Defender for Endpoint: $(office_defender.severity) Vulnerability: $(office_defender.productName).</description>
+    <options>no_full_log</options>
+  </rule>
+</group>

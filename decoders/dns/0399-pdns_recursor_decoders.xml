@@ -1,0 +1,40 @@
+<decoder name="pdns-recursor">
+    <program_name>^pdns-recursor$</program_name>
+    <prematch type="pcre2">\bmsg="</prematch>
+</decoder>
+
+<decoder name="pdns-recursor-fields">
+    <parent>pdns-recursor</parent>
+    <regex type="pcre2">\bmsg="([^"]*)"</regex>
+    <order>msg</order>
+</decoder>
+
+<decoder name="pdns-recursor-fields">
+    <parent>pdns-recursor</parent>
+    <regex type="pcre2">\bproto="(\w+)"</regex>
+    <order>protocol</order>
+</decoder>
+
+<decoder name="pdns-recursor-fields">
+    <parent>pdns-recursor</parent>
+    <regex type="pcre2">\bqname="([^"]*?)\.?"</regex>
+    <order>qname</order>
+</decoder>
+
+<decoder name="pdns-recursor-fields">
+    <parent>pdns-recursor</parent>
+    <regex type="pcre2">\bqtype="([^"]*)"</regex>
+    <order>qtype</order>
+</decoder>
+
+<decoder name="pdns-recursor-fields">
+    <parent>pdns-recursor</parent>
+    <regex type="pcre2">\bremote="\[?([0-9A-Fa-f:.]+?)\]?:(\d+)"</regex>
+    <order>srcip, srcport</order>
+</decoder>
+
+<decoder name="pdns-recursor-fields">
+    <parent>pdns-recursor</parent>
+    <regex type="pcre2">\brcode="(\d+)"</regex>
+    <order>rcode</order>
+</decoder>

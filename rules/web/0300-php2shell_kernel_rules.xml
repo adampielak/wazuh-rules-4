@@ -1,0 +1,64 @@
+<group name="local,php2shell,">
+
+  <rule id="100870" level="10">
+    <if_sid>1010</if_sid>
+    <decoded_as>kernel</decoded_as>
+    <regex type="pcre2">\b(?:ls)?(?:php|php-fpm|php-cgi)[\d.]*\[\d+\]: segfault</regex>
+    <description>PHP: Kernel logged a segmentation fault in a PHP process</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100871" level="10">
+    <regex type="pcre2">^\[\d{2}-\w{3}-\d{4} [\d:]+\] \w+: \[pool \S+\] child \d+ exited on signal (?:4|6|7|11) \(SIG</regex>
+    <description>PHP-FPM: Worker terminated by a fatal signal</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100872" level="10">
+    <if_sid>30100, 30103, 30303</if_sid>
+    <regex type="pcre2">child pid \d+ exit signal (?:Aborted|Bus error)</regex>
+    <description>Apache: Child process terminated by a fatal signal</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100873" level="12" frequency="3" timeframe="600">
+    <if_matched_sid>100871</if_matched_sid>
+    <same_location />
+    <description>PHP-FPM: Repeated worker crashes on one host within 10 minutes</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_anomaly,</group>
+  </rule>
+
+  <rule id="100874" level="8">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <match>upload_progress UAF probe</match>
+    <description>Web access log: Request with a PHP upload_progress probe user agent</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,attack,php2shell_reconnaissance,</group>
+  </rule>
+
+  <rule id="100875" level="8">
+    <location>bitninja-waf</location>
+    <match>upload_progress UAF probe</match>
+    <description>BitNinja WAF: Request with a PHP upload_progress probe user agent</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,attack,php2shell_reconnaissance,</group>
+  </rule>
+
+</group>
+

@@ -1,0 +1,44 @@
+<group name="sysmon,windows,sensor_health,">
+
+  <rule id="639300" level="10">
+    <if_sid>61606</if_sid>
+    <field name="win.eventdata.state">^Stopped$</field>
+    <description>Sysmon: service stopped on $(win.system.computer)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639301" level="10">
+    <if_sid>61102, 61107</if_sid>
+    <field name="win.system.eventID">^7031$|^7034$</field>
+    <field name="win.system.providerName">^Service Control Manager$</field>
+    <field name="win.eventdata.param1">^Sysmon$|^Sysmon64$|^Sysmon64a$</field>
+    <description>Sysmon: service $(win.eventdata.param1) terminated unexpectedly on $(win.system.computer)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="639302" level="8">
+    <if_sid>61600</if_sid>
+    <field name="win.system.eventID">^16$</field>
+    <description>Sysmon: configuration changed on $(win.system.computer)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <options>no_full_log</options>
+    <group>sysmon_event_16,</group>
+  </rule>
+
+  <rule id="639303" level="8" frequency="10" timeframe="600">
+    <if_matched_sid>61655</if_matched_sid>
+    <same_field>win.system.computer</same_field>
+    <description>Sysmon: repeated internal errors on $(win.system.computer)</description>
+    <options>no_full_log</options>
+    <group>sysmon_event_255,</group>
+  </rule>
+
+</group>

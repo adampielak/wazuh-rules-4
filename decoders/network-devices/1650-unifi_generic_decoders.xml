@@ -1,0 +1,4 @@
+<decoder name="unifi-custom">
+  <prematch>^\w\w\w \d\d \d\d:\d\d:\d\d:\d\d "\S+"</prematch>
+</decoder>
+

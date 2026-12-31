@@ -1,0 +1,88 @@
+
+
+<group name="local,syslog,unifi,">
+
+<rule id="106000" level="0">
+   <decoded_as>unifi-ap</decoded_as>
+   <description>UniFi: access point event</description>
+</rule>
+
+<rule id="106002" level="2">
+   <if_sid>106000</if_sid>
+   <status>^associated</status>
+   <description>UniFi: wireless station associated with access point</description>
+</rule>
+
+<rule id="106004" level="12">
+   <if_sid>106002</if_sid>
+   <field name="station.mac">00:00:5e:00:53:01</field>
+   <description>UniFi: blocklisted wireless station associated with access point</description>
+</rule>
+
+<rule id="106006" level="0">
+   <if_sid>106002</if_sid>
+   <field name="station.mac">00:00:5e:00:53:02</field>
+   <description>UniFi: excluded association events for station 00:00:5e:00:53:02</description>
+</rule>
+
+<rule id="106008" level="2">
+   <if_sid>106000</if_sid>
+   <status>disassociated</status>
+   <description>UniFi: wireless station disassociated from access point</description>
+</rule>
+
+<rule id="106010" level="0">
+   <if_sid>106000</if_sid>
+   <match>EVENT_STA_JOIN</match>
+   <description>UniFi: Station Join Event</description>
+</rule>
+  
+
+<rule id="106012" level="0">
+   <if_sid>106000</if_sid>
+   <match>EVENT_STA_LEAVE|ieee80211_sta_leave</match>
+   <description>UniFi: Station Leave Event</description>
+</rule>
+
+<rule id="106014" level="5">
+   <if_sid>106000</if_sid>
+   <match>has been tagged for rate-limiting</match>
+   <description>UniFi: Station Tagged for Rate-Limiting</description>
+</rule>
+
+<rule id="106200" level="0">
+   <decoded_as>unifi-switch</decoded_as>
+   <description>UniFi: switch event</description>
+</rule>
+
+<rule id="106202" level="5" frequency="18" timeframe="45" ignore="240">
+   <if_matched_sid>106200</if_matched_sid>
+
+   <match>TRAPMGR: Link Up:</match>
+   <description>UniFi: Switch Port Link Up</description>
+</rule>
+
+<rule id="106204" level="5">
+   <if_sid>106200</if_sid>
+   <match>TRAPMGR: Link Down:</match>
+   <description>UniFi: Switch Port Link Down</description>
+</rule>
+
+<rule id="106206" level="12">
+   <if_sid>106200</if_sid>
+   <match>elected as the new STP root|has elected a new STP root</match>
+   <description>UniFi: Switch STP Root Event</description>
+</rule>
+
+<rule id="106208" level="3" frequency="3" timeframe="120" ignore="60">
+   <if_matched_sid>106200</if_matched_sid>
+   <match>role changing</match>
+   <description>UniFi: Switch Port Role Change Event</description>
+</rule>
+
+<rule id="106399" level="3">
+   <if_sid>106200</if_sid>
+   <description>UniFi: Switch Event</description>
+</rule>
+
+</group>

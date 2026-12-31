@@ -1,0 +1,989 @@
+<group name="k8s,k8s_audit,">
+  <rule id="144007" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">secrets</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create secrets</description>
+  </rule>
+  <rule id="144008" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">update</field>
+     <field name="objectRef.resource">secrets</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to update secrets</description>
+  </rule>
+  <rule id="144009" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">secrets</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch secrets</description>
+  </rule>
+  <rule id="144010" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">secrets</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete secrets</description>
+  </rule>
+  <rule id="144011" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">configmaps</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create configmaps</description>
+  </rule>
+  <rule id="144012" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">update</field>
+     <field name="objectRef.resource">configmaps</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to update configmaps</description>
+  </rule>
+  <rule id="144013" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">configmaps</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch configmaps</description>
+  </rule>
+  <rule id="144014" level="7">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">configmaps</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete configmaps</description>
+  </rule>
+  <rule id="144015" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">serviceaccounts</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create serviceaccounts</description>
+  </rule>
+   <rule id="144016" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">serviceaccounts</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch serviceaccounts</description>
+  </rule>
+  <rule id="144017" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">serviceaccounts</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete serviceaccounts</description>
+  </rule>
+  <rule id="144018" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">deployments</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create deployments</description>
+  </rule>
+   <rule id="144019" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">deployments</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch deployments</description>
+  </rule>
+  <rule id="144020" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">deployments</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete deployments</description>
+  </rule>
+  <rule id="144021" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">namespaces</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create namespaces</description>
+  </rule>
+  <rule id="144022" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">namespaces</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch namespaces</description>
+  </rule>
+  <rule id="144023" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">namespaces</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete namespaces</description>
+  </rule>
+  <rule id="144024" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">pods</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create pods</description>
+  </rule>
+  <rule id="144025" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">pods</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch pods</description>
+  </rule>
+  <rule id="144026" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">pods</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete pods</description>
+  </rule>
+ <rule id="144027" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource">services</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:serviceaccount</field>
+    <description>k8s: Request to create services</description>
+  </rule>
+  <rule id="144028" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource">services</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:serviceaccount</field>
+    <description>k8s: Request to patch services</description>
+  </rule>
+  <rule id="144029" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource">services</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:serviceaccount</field>
+    <description>k8s: Request to delete services</description>
+  </rule>
+   <rule id="144030" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^roles$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create roles</description>
+  </rule>
+  <rule id="144031" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^roles$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch roles</description>
+  </rule>
+  <rule id="144032" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^roles$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete roles</description>
+  </rule>
+  <rule id="144033" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^clusterroles$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create clusterroles</description>
+  </rule>
+  <rule id="144034" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^clusterroles$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch clusterroles</description>
+  </rule>
+  <rule id="144035" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^clusterroles$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete clusterroles</description>
+  </rule>
+  <rule id="144036" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^rolebindings$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create rolebindings</description>
+  </rule>
+  <rule id="144037" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^rolebindings$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch rolebindings</description>
+  </rule>
+  <rule id="144038" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^rolebindings$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete rolebindings</description>
+  </rule>
+  <rule id="144039" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^clusterrolebindings$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create clusterrolebindings</description>
+  </rule>
+  <rule id="144040" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^clusterrolebindings$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch clusterrolebindings</description>
+  </rule>
+  <rule id="144041" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^clusterrolebindings$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete clusterrolebindings</description>
+  </rule>
+  <rule id="144042" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^tokenreviews$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create tokenreviews</description>
+  </rule>
+  <rule id="144043" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^tokenreviews$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch tokenreviews</description>
+  </rule>
+  <rule id="144044" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^tokenreviews$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete tokenreviews</description>
+  </rule>
+  <rule id="144045" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^nodes$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch nodes</description>
+  </rule>
+  <rule id="144046" level="12">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^nodes$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete nodes</description>
+  </rule>
+  <rule id="144047" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^ingresses$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create ingress</description>
+  </rule>
+  <rule id="144048" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^ingresses$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch ingress</description>
+  </rule>
+  <rule id="144049" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^ingresses$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete ingress</description>
+  </rule>
+   <rule id="144050" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^persistentvolumeclaims$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create persistentvolumeclaims</description>
+  </rule>
+  <rule id="144051" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^persistentvolumeclaims$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch persistentvolumeclaims</description>
+  </rule>
+  <rule id="144052" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^persistentvolumeclaims$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete persistentvolumeclaims</description>
+  </rule>
+    <rule id="144053" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^replicasets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create replicasets</description>
+  </rule>
+  <rule id="144054" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^replicasets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch replicasets</description>
+  </rule>
+  <rule id="144055" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^replicasets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete replicasets</description>
+  </rule>
+  <rule id="144056" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">update</field>
+     <field name="objectRef.resource" type="pcre2">^replicasets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to update replicasets</description>
+  </rule>
+  <rule id="144057" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^statefulsets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create statefulsets</description>
+  </rule>
+  <rule id="144058" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^statefulsets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch statefulsets</description>
+  </rule>
+  <rule id="144059" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^statefulsets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete statefulsets</description>
+  </rule>
+  <rule id="144060" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^daemonsets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create daemonsets</description>
+  </rule>
+  <rule id="144061" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^daemonsets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch daemonsets</description>
+  </rule>
+  <rule id="144062" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^daemonsets$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete daemonsets</description>
+  </rule>
+  <rule id="144063" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^jobs$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create jobs</description>
+  </rule>
+  <rule id="144064" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^jobs$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch jobs</description>
+  </rule>
+  <rule id="144065" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^jobs$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete jobs</description>
+  </rule>
+  <rule id="144066" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^cronjobs$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create cronjobs</description>
+  </rule>
+  <rule id="144067" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^cronjobs$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch cronjobs</description>
+  </rule>
+  <rule id="144068" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^cronjobs$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete cronjobs</description>
+  </rule>
+  <rule id="144069" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">create</field>
+     <field name="objectRef.resource" type="pcre2">^storageclasses$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to create storageclasses</description>
+  </rule>
+  <rule id="144070" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">patch</field>
+     <field name="objectRef.resource" type="pcre2">^storageclasses$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to patch storageclasses</description>
+  </rule>
+  <rule id="144071" level="11">
+    <decoded_as>json</decoded_as>
+     <field name="level">RequestResponse</field>
+     <field name="verb">delete</field>
+     <field name="objectRef.resource" type="pcre2">^storageclasses$</field>
+     <field name="stage">ResponseComplete</field>
+     <field name="user.username" type="pcre2" negate="yes">^system:</field>
+    <description>k8s: Request to delete storageclasses</description>
+  </rule>
+
+  <rule id="150002" level="0">
+
+    <decoded_as>json</decoded_as>
+    <field name="apiVersion">audit\.</field>
+    <description>k8s: Kubernetes audit log.</description>
+  </rule>
+  <rule id="150003" level="5">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"create</regex>
+    <description>k8s: Kubernetes request to create resource on pod.</description>
+  </rule>
+  <rule id="150004" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"delete</regex>
+    <description>k8s: Kubernetes request to delete resource on pod.</description>
+  </rule>
+  <rule id="150005" level="5">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"list</regex>
+    <description>k8s: Kubernetes request to list resource on pod.</description>
+  </rule>
+  <rule id="150006" level="5">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"update</regex>
+    <description>k8s: Kubernetes request to update resource on pod.</description>
+  </rule>
+  <rule id="150007" level="5">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"get</regex>
+    <description>k8s: Kubernetes request to get resource on pod.</description>
+  </rule>
+  <rule id="150008" level="5">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"watch</regex>
+    <description>k8s: Kubernetes request to watch resource on pod.</description>
+  </rule>
+  <rule id="150009" level="5">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">requestURI\":.+", \"verb\": \"patch</regex>
+    <description>k8s: Kubernetes request to patch resource on pod.</description>
+  </rule>
+  <rule id="150010" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb": "create".+"securityContext": {"privileged": true}</regex>
+    <description>k8s: Kubernetes privileged pod created in {namespace: $(ns) pod: $(pod)}</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="150011" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"code": (401|403)</regex>
+    <description>k8s: Unauthorized or forbidden API request.</description>
+    <mitre>
+      <id>T1078</id> 
+      <id>T1071</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150012" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/api/v1/namespaces/.+/secrets"</regex>
+    <description>k8s: Access attempt to Kubernetes secrets.</description>
+    <mitre>
+      <id>T1552.007</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150013" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/pods/.+/exec"</regex>
+    <description>k8s: Exec command executed inside container (possible lateral movement).</description>
+    <mitre>
+      <id>T1609</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150014" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/pods/.+/(attach|portforward)"</regex>
+    <description>k8s: Container interactive session or port forwarding.</description>
+    <mitre>
+      <id>T1021.004</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150015" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb": "create".+"securityContext":\s*{[^}]*"privileged":\s*true</regex>
+    <description>k8s: Privileged container created (potential privilege escalation).</description>
+    <mitre>
+      <id>T1611</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150016" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/(clusterroles|clusterrolebindings|rolebindings)"</regex>
+    <description>k8s: Role or ClusterRole binding modified.</description>
+    <mitre>
+      <id>T1098</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150017" level="6">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb": "create".+"serviceaccounts"</regex>
+    <description>k8s: New service account created.</description>
+    <mitre>
+      <id>T1136.003</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150018" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/configmaps"</regex>
+    <description>k8s: ConfigMap accessed or modified.</description>
+    <mitre>
+      <id>T1552</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150019" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/networkpolicies"</regex>
+    <description>k8s: NetworkPolicy object modified (network segmentation change).</description>
+    <mitre>
+      <id>T1565</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150020" level="6">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"userAgent": "kubelet.*"|"userAgent": "controller-manager.*"</regex>
+    <description>k8s: API activity by system component.</description>
+  </rule>
+
+  
+  <rule id="150021" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI": ".+/api/v1/namespaces/.+", "verb": "delete"</regex>
+    <description>k8s: Namespace deletion detected (potential destructive operation).</description>
+    <mitre>
+      <id>T1485</id> 
+    </mitre>
+  </rule>
+
+  
+  <rule id="150030" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"responseStatus":\s*\{[^}]*"code":\s*(401|403)</regex>
+    <description>k8s: Unauthorized or forbidden API request.</description>
+    <mitre><id>T1078</id><id>T1087</id></mitre>
+  </rule>
+
+  
+  <rule id="150031" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/api/v1/namespaces/[^/]+/secrets(?:[^"]*)"</regex>
+    <description>k8s: Access to Kubernetes secrets.</description>
+    <mitre><id>T1552.007</id></mitre>
+  </rule>
+
+  
+  <rule id="150032" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb":\s*"create".+?"requestURI":\s*".+?/serviceaccounts</regex>
+    <description>k8s: New ServiceAccount created.</description>
+    <mitre><id>T1136.003</id></mitre>
+  </rule>
+
+  
+  <rule id="150033" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb":\s*"create".+?"requestObject":\s*\{[^}]*"type":\s*"kubernetes\.io/service-account-token"</regex>
+    <description>k8s: ServiceAccount token secret created.</description>
+    <mitre><id>T1552</id><id>T1528</id></mitre>
+  </rule>
+
+  
+  <rule id="150034" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/apis/(rbac.authorization.k8s.io|authorization.k8s.io)/v1/(?:namespaces/[^/]+/)?(roles|rolebindings|clusterroles|clusterrolebindings)[^"]*"</regex>
+    <description>k8s: RBAC object modified (Role/Binding/ClusterRole).</description>
+    <mitre><id>T1098</id></mitre>
+  </rule>
+
+  
+  <rule id="150035" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/api/v1/namespaces/[^/]+/pods/[^/]+/(exec|attach|portforward)[^"]*"</regex>
+    <description>k8s: Interactive access (exec/attach/port-forward) into container.</description>
+    <mitre><id>T1609</id><id>T1021.004</id></mitre>
+  </rule>
+
+  
+  <rule id="150036" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb":\s*"create".+?"(requestObject|objectRef)".+?"securityContext":\s*\{[^}]*"privileged":\s*true</regex>
+    <description>k8s: Privileged container creation.</description>
+    <mitre><id>T1611</id></mitre>
+  </rule>
+
+  
+  <rule id="150037" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb":\s*"create".+?"(requestObject|objectRef)".+?"(hostNetwork|hostPID|hostIPC)":\s*true</regex>
+    <description>k8s: Pod with host* namespace (hostNetwork/hostPID/hostIPC) requested.</description>
+    <mitre><id>T1611</id></mitre>
+  </rule>
+
+  
+  <rule id="150038" level="6">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/api/v1/namespaces/[^/]+/configmaps[^"]*"</regex>
+    <description>k8s: ConfigMap accessed or modified.</description>
+    <mitre><id>T1552</id></mitre>
+  </rule>
+
+  
+  <rule id="150039" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/apis/networking.k8s.io/[^/]+/namespaces/[^/]+/networkpolicies[^"]*"</regex>
+    <description>k8s: NetworkPolicy modified (segmentation change).</description>
+    <mitre><id>T1562</id></mitre>
+  </rule>
+
+  
+  <rule id="150040" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/apis/networking.k8s.io/[^/]+/namespaces/[^/]+/ingresses[^"]*"</regex>
+    <description>k8s: Ingress modified (exposure change).</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+
+  
+  <rule id="150041" level="10">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/api/v1/namespaces/[^"]+",\s*"verb":\s*"delete"</regex>
+    <description>k8s: Namespace deletion detected.</description>
+    <mitre><id>T1485</id></mitre>
+  </rule>
+
+  
+  <rule id="150042" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/api/v1/nodes/[^"]+"</regex>
+    <description>k8s: Node object accessed/modified.</description>
+    <mitre><id>T1562.001</id></mitre>
+  </rule>
+
+  
+  <rule id="150043" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb":\s*"create".+?"securityContext":\s*\{[^}]*("runAsUser":\s*0|\"capabilities\":\s*\{[^}]*"add":\s*\[[^\]]*(NET_ADMIN|SYS_ADMIN)[^\]]*\])</regex>
+    <description>k8s: High-privilege pod securityContext (UID 0 or dangerous capabilities).</description>
+    <mitre><id>T1611</id></mitre>
+  </rule>
+
+  
+  <rule id="150044" level="6">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/apis/run\.ai/[^/]+/projects[^"]*"</regex>
+    <description>k8s: Run:AI Project accessed/modified.</description>
+  </rule>
+
+  
+  <rule id="150045" level="9">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"objectRef":\s*\{[^}]*"resource":\s*"kubearmorclusterpolicies"</regex>
+    <description>k8s: KubeArmor policy created/modified/deleted.</description>
+    <mitre><id>T1562</id></mitre>
+  </rule>
+
+  
+  <rule id="150046" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/apis/authentication\.k8s\.io/v1/tokenreviews"</regex>
+    <description>k8s: TokenReview API used.</description>
+  </rule>
+
+  
+  <rule id="150047" level="6">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"username":\s*"system:anonymous"</regex>
+    <description>k8s: Request by system:anonymous.</description>
+  </rule>
+
+  
+  <rule id="150048" level="8">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/api/v1/namespaces/[^/]+/pods/[^"]+",\s*"verb":\s*"delete"</regex>
+    <description>k8s: Pod deletion.</description>
+    <mitre><id>T1485</id></mitre>
+  </rule>
+
+  
+  <rule id="150049" level="10">
+    <if_sid>150031</if_sid>
+    <regex type="pcre2">"/api/v1/namespaces/kube-system/secrets</regex>
+    <description>k8s: Secret access in kube-system namespace.</description>
+    <mitre><id>T1552.007</id></mitre>
+  </rule>
+
+  
+  <rule id="150050" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"verb":\s*"(create|patch|update)".+?"/api/v1/namespaces/[^/]+/services[^"]*".+?"requestObject":\s*\{[^}]*"type":\s*"(NodePort|LoadBalancer)"</regex>
+    <description>k8s: Service exposure change (NodePort/LoadBalancer).</description>
+    <mitre><id>T1190</id></mitre>
+  </rule>
+
+  
+  <rule id="150051" level="7">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"/api/v1/namespaces/[^/]+/(persistentvolumeclaims|persistentvolumes)[^"]*"</regex>
+    <description>k8s: Persistent Volume/Claim accessed or modified.</description>
+    <mitre><id>T1485</id><id>T1020</id></mitre>
+  </rule>
+
+  
+  
+  <rule id="150052" level="3">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"requestURI":\s*"/(readyz|livez)"</regex>
+    <description>k8s: Burst of readiness/liveness probes.</description>
+  </rule>
+
+  
+  
+  <rule id="150053" level="6">
+    <if_sid>150002</if_sid>
+    <regex type="pcre2">"responseStatus":\s*\{[^}]*"code":\s*4\d\d|"responseStatus":\s*\{[^}]*"code":\s*5\d\d</regex>
+    <description>k8s: Burst of failed API requests (4xx/5xx).</description>
+  </rule>
+
+</group>
+
+<group name="json,k8s,kubernetes_audit,">
+  <rule id="920200" level="0">
+
+    <location>k8s</location>
+    <field name="apiVersion">audit</field>
+    <description>k8s: Kubernetes audit log.</description>
+  </rule>
+  <rule id="920201" level="9">
+    <if_sid>920200</if_sid>
+    <regex type="pcre2">"verb": "create".+"securityContext": {"privileged": true}</regex>
+    <description>k8s: Kubernetes privileged pod created in {namespace: $(ns) pod: $(pod)}</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+  </rule>
+  <rule id="920202" level="3">
+    <if_sid>920200</if_sid>
+    <regex type="pcre2">"verb": "delete".+"resource": "pods"</regex>
+    <description>k8s: Kubernetes request to delete pod: $(pod)</description>
+  </rule>
+  <rule id="920203" level="3">
+    <if_sid>920200</if_sid>
+    <regex type="pcre2">"verb": "create".+"resource": "pods".+"securityContext":(?! {"privileged": true})</regex>
+    <description>k8s: Kubernetes request to create pod: $(pod)</description>
+  </rule>
+</group>
+
+<group name="syslog,k8s,">
+  <rule id="93000" level="0" noalert="1">
+      <decoded_as>k8s-syslog</decoded_as>
+      <description>Kubernetes: Grouping for the k8s rules.</description>
+  </rule>
+  <rule id="903001" level="2">
+      <if_sid>93000</if_sid>
+      <description>Kubernetes: "$(rule) - $(priority) - $(output)" has an error</description>
+      <field name="priority">Notice|Info|Debug</field>
+  </rule>
+  <rule id="903002" level="3">
+      <if_sid>93000</if_sid>
+      <description>Kubernetes: "$(rule) - $(priority) - $(output)" has an error</description>
+      <field name="priority">Warning</field>
+  </rule>
+  <rule id="903003" level="6">
+      <if_sid>93000</if_sid>
+      <description>Kubernetes: "$(rule) - $(priority) - $(output)" has an error</description>
+      <field name="priority">Error</field>
+  </rule>
+  <rule id="903004" level="12">
+      <if_sid>93000</if_sid>
+      <description>Kubernetes: "$(rule) - $(priority) - $(output)" has an error</description>
+      <field name="priority">Critical|Emergency|Alert</field>
+  </rule>
+</group>

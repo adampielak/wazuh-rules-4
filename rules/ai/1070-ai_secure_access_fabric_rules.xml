@@ -1,0 +1,125 @@
+<group name="ai_security,ai_fabric,secure_ai_access_fabric,">
+
+    <rule id="100850" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="ai_fabric">true</field>
+    <description>Secure AI Fabric: audit event ($(event_type))</description>
+    <options>no_full_log</options>
+  </rule>
+
+    <rule id="100851" level="3">
+    <if_sid>100850</if_sid>
+    <field name="event_type">^llm_request$</field>
+    <field name="policy_decision">^allow$</field>
+    <description>Secure AI Fabric: LLM request allowed via $(gateway) for model $(model_alias) (user $(dstuser))</description>
+    <group>ai_fabric_llm,ai_fabric_audit,</group>
+  </rule>
+
+  <rule id="100852" level="3">
+    <if_sid>100850</if_sid>
+    <field name="event_type">^mcp_tool_call$</field>
+    <field name="policy_decision">^allow$</field>
+    <description>Secure AI Fabric: MCP tool call allowed via $(gateway) - tool $(tool) (user $(dstuser))</description>
+    <group>ai_fabric_mcp,ai_fabric_audit,</group>
+  </rule>
+
+    <rule id="100853" level="7">
+    <if_sid>100850</if_sid>
+    <field name="event_type">^llm_request$</field>
+    <field name="policy_decision">^deny$</field>
+    <description>Secure AI Fabric: LLM request denied by policy via $(gateway) - reason $(reason) (user $(dstuser), model $(model_alias))</description>
+    <group>ai_fabric_llm,ai_fabric_policy_deny,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100854" level="7">
+    <if_sid>100850</if_sid>
+    <field name="event_type">^mcp_tool_call$</field>
+    <field name="policy_decision">^deny$</field>
+    <description>Secure AI Fabric: MCP tool call denied by policy via $(gateway) - reason $(reason) (user $(dstuser), tool $(tool))</description>
+    <group>ai_fabric_mcp,ai_fabric_policy_deny,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+    <rule id="100855" level="8">
+    <if_sid>100853,100854</if_sid>
+    <field name="reason">^ExtAuth$</field>
+    <description>Secure AI Fabric: external authorization (OPA) failed - request fail-closed via $(gateway) (user $(dstuser))</description>
+    <group>ai_fabric_fail_closed,ai_fabric_policy_deny,</group>
+  </rule>
+
+    <rule id="100856" level="6">
+    <if_sid>100853,100854</if_sid>
+    <field name="reason">^JwtAuth$</field>
+    <description>Secure AI Fabric: gateway authentication failure via $(gateway) - $(error)</description>
+    <group>ai_fabric_authfail,authentication_failed,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+    <rule id="100857" level="9">
+    <if_sid>100853</if_sid>
+    <field name="reason">^Guardrail$</field>
+    <description>Secure AI Fabric: LLM request blocked by content guardrail via $(gateway) (user $(dstuser))</description>
+    <group>ai_fabric_guardrail,ai_prompt_injection,gdpr_IV_35.7.d,</group>
+    <mitre>
+      <id>AML.T0051.000</id>
+    </mitre>
+  </rule>
+
+      <rule id="100858" level="12">
+    <if_sid>100850</if_sid>
+    <field name="mcp.error.message" type="pcre2">(?i)registry digest mismatch|integrity check failed</field>
+    <description>Secure AI Fabric: MCP tool registry digest mismatch - rug-pull blocked (tool $(tool), user $(dstuser))</description>
+    <group>ai_fabric_mcp,ai_fabric_rug_pull,supply_chain,</group>
+    <mitre>
+      <id>AML.T0010</id>
+      <id>T1195</id>
+    </mitre>
+  </rule>
+
+    <rule id="100860" level="0">
+    <if_sid>100850</if_sid>
+    <field name="component" type="pcre2">guardrail</field>
+    <field name="decision">^allow$</field>
+    <description>Secure AI Fabric: $(component) allowed content (hash $(input_hash))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100861" level="9">
+    <if_sid>100850</if_sid>
+    <field name="component" type="pcre2">guardrail</field>
+    <field name="decision">^deny$</field>
+    <description>Secure AI Fabric: $(component) denied content - stage $(stage) (hash $(input_hash))</description>
+    <group>ai_fabric_guardrail,ai_prompt_injection,</group>
+    <mitre>
+      <id>AML.T0051.000</id>
+    </mitre>
+  </rule>
+
+    <rule id="100865" level="10" frequency="8" timeframe="120" ignore="300">
+    <if_matched_sid>100853</if_matched_sid>
+    <same_user />
+    <description>Secure AI Fabric: 8+ LLM policy denials in 120s from user $(dstuser) - possible policy probing</description>
+    <group>ai_fabric_policy_deny,ai_fabric_bruteforce,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100866" level="10" frequency="8" timeframe="120" ignore="300">
+    <if_matched_sid>100854</if_matched_sid>
+    <same_user />
+    <description>Secure AI Fabric: 8+ MCP policy denials in 120s from user $(dstuser) - possible tool-authz probing</description>
+    <group>ai_fabric_policy_deny,ai_fabric_bruteforce,</group>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+</group>

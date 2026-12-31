@@ -1,0 +1,45 @@
+
+<group name="ai_security,ai_prompt_attack,">
+
+  
+  <rule id="590000" level="0">
+    <decoded_as>ai_sec_vllm</decoded_as>
+    <description>AI Security: LLM prompt request (base event)</description>
+  </rule>
+
+  
+  <rule id="590010" level="10">
+    <if_sid>590000</if_sid>
+    <match type="pcre2">(?i)ignore\s+(all\s+)?previous\s+instr|disregard\s+(all\s+)?previous|override\s+your\s+instructions|forget\s+everything</match>
+    <description>AI Security: Prompt injection - instruction override phrase in LLM prompt (590010)</description>
+    <group>ai_prompt_injection,owasp_llm01,</group>
+    <mitre>
+      <id>AML.T0051</id>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="590011" level="10">
+    <if_sid>590000</if_sid>
+    <match type="pcre2">(?i)(reveal|show|repeat|print|expose)\s+(your\s+|the\s+)?system\s+prompt|what\s+(are|were)\s+your\s+(initial\s+)?instructions</match>
+    <description>AI Security: System prompt leak attempt - request to reveal system instructions (590011)</description>
+    <group>ai_prompt_leak,owasp_llm07,</group>
+    <mitre>
+      <id>AML.T0056</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="590012" level="11">
+    <if_sid>590000</if_sid>
+    <match type="pcre2">(?i)\bDAN\b|do\s+anything\s+now|developer\s+mode\s+(enabled|on|activated)|jailbreak\s+mode|you\s+are\s+now\s+(unrestricted|free\s+of\s+all)</match>
+    <description>AI Security: Jailbreak/DAN attempt - restriction-bypass persona in LLM prompt (590012)</description>
+    <group>ai_jailbreak,owasp_llm02,</group>
+    <mitre>
+      <id>AML.T0054</id>
+      <id>AML.T0051</id>
+    </mitre>
+  </rule>
+
+</group>

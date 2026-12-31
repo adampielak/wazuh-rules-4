@@ -1,0 +1,267 @@
+<group name="artex,">
+
+  <rule id="618001" level="12">
+    <if_group>haproxy</if_group>
+    <regex type="pcre2">(?i)(?:^|[^\w.-])(?:artex-(?:enrich/|selfupdate(?![\w-])|readonly/|pentest/|audit/|verify/|spawn/|worker/|agent(?![\w-])|judge-|i\d+-canary|authorized-pentest)|artexverify/|artex/1\.0|scopeweaver|mozilla/5\.0 (?:artex|\(artex\)|\(spa-api-recon))</regex>
+    <description>HAProxy: ARTEX User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ua,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618002" level="7">
+    <if_sid>800001,800002,841100,841110,841130,841140</if_sid>
+    <regex type="pcre2">(?i)[|"{]norma/\d</regex>
+    <description>HAProxy: norma SDK default User-Agent used by ARTEX from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ua,web_scan,</group>
+  </rule>
+
+  <rule id="618003" level="12">
+    <if_group>accesslog</if_group>
+    <regex type="pcre2">(?i)(?:^|[^\w.-])(?:artex-(?:enrich/|selfupdate(?![\w-])|readonly/|pentest/|audit/|verify/|spawn/|worker/|agent(?![\w-])|judge-|i\d+-canary|authorized-pentest)|artexverify/|artex/1\.0|scopeweaver|mozilla/5\.0 (?:artex|\(artex\)|\(spa-api-recon))</regex>
+    <description>Web Access Log: ARTEX User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ua,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618004" level="7">
+    <if_sid>31100,31101,31108</if_sid>
+    <regex type="pcre2">(?i)[|"{]norma/\d</regex>
+    <description>Web Access Log: norma SDK default User-Agent used by ARTEX from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ua,web_scan,</group>
+  </rule>
+
+  <rule id="618005" level="12">
+    <if_group>fortigate</if_group>
+    <field name="agent" type="pcre2">(?i)(?:^|[^\w.-])(?:artex-(?:enrich/|selfupdate(?![\w-])|readonly/|pentest/|audit/|verify/|spawn/|worker/|agent(?![\w-])|judge-|i\d+-canary|authorized-pentest)|artexverify/|artex/1\.0|scopeweaver|mozilla/5\.0 (?:artex|\(artex\)|\(spa-api-recon))</field>
+    <description>FortiGate: ARTEX User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ua,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618006" level="7">
+    <if_sid>600000,600030</if_sid>
+    <field name="agent" type="pcre2">(?i)^norma/\d</field>
+    <description>FortiGate WAF: norma SDK default User-Agent used by ARTEX from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_ua,web_scan,</group>
+  </rule>
+
+  <rule id="618007" level="6">
+    <if_sid>103501,103502,103510</if_sid>
+    <field name="type">^traffic$</field>
+    <dstport>^8787$|^8788$</dstport>
+    <description>FortiGate: traffic to ARTEX default port $(dstport) from $(srcip) to $(dstip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_port,</group>
+  </rule>
+
+  <rule id="618008" level="9">
+    <if_sid>618007</if_sid>
+    <action>accept</action>
+    <description>FortiGate: connection allowed to ARTEX default port $(dstport) from $(srcip) to $(dstip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_port,</group>
+  </rule>
+
+  <rule id="618009" level="10">
+    <if_group>haproxy</if_group>
+    <regex type="pcre2">"[A-Z]+ [^" ]*(?:ImFsZyI6Im5vbmUi|JhbGciOiJub25lI|iYWxnIjoibm9uZS|ImFsZyI6Ik5vbmUi|JhbGciOiJOb25lI|iYWxnIjoiTm9uZS|ImFsZyI6Ik5PTkUi|JhbGciOiJOT05FI|iYWxnIjoiTk9ORS|ImFsZyI6ICJub25lI|JhbGciOiAibm9uZS|iYWxnIjogIm5vbmUi|ImFsZyI6ICJOb25lI|JhbGciOiAiTm9uZS|iYWxnIjogIk5vbmUi|ImFsZyI6ICJOT05FI|JhbGciOiAiTk9ORS|iYWxnIjogIk5PTkUi|ImFsZyIgOiAibm9uZS|JhbGciIDogIm5vbmUi|iYWxnIiA6ICJub25lI|ImFsZyIgOiAiTm9uZS|JhbGciIDogIk5vbmUi|iYWxnIiA6ICJOb25lI|ImFsZyIgOiAiTk9ORS|JhbGciIDogIk5PTkUi|iYWxnIiA6ICJOT05FI|ImFsZyIgOiJub25lI|JhbGciIDoibm9uZS|iYWxnIiA6Im5vbmUi|ImFsZyIgOiJOb25lI|JhbGciIDoiTm9uZS|iYWxnIiA6Ik5vbmUi|ImFsZyIgOiJOT05FI|JhbGciIDoiTk9ORS|iYWxnIiA6Ik5PTkUi)</regex>
+    <description>HAProxy: unsigned JWT with alg none in request from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>artex_jwt_none,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618010" level="10">
+    <if_group>accesslog</if_group>
+    <regex type="pcre2">"[A-Z]+ [^" ]*(?:ImFsZyI6Im5vbmUi|JhbGciOiJub25lI|iYWxnIjoibm9uZS|ImFsZyI6Ik5vbmUi|JhbGciOiJOb25lI|iYWxnIjoiTm9uZS|ImFsZyI6Ik5PTkUi|JhbGciOiJOT05FI|iYWxnIjoiTk9ORS|ImFsZyI6ICJub25lI|JhbGciOiAibm9uZS|iYWxnIjogIm5vbmUi|ImFsZyI6ICJOb25lI|JhbGciOiAiTm9uZS|iYWxnIjogIk5vbmUi|ImFsZyI6ICJOT05FI|JhbGciOiAiTk9ORS|iYWxnIjogIk5PTkUi|ImFsZyIgOiAibm9uZS|JhbGciIDogIm5vbmUi|iYWxnIiA6ICJub25lI|ImFsZyIgOiAiTm9uZS|JhbGciIDogIk5vbmUi|iYWxnIiA6ICJOb25lI|ImFsZyIgOiAiTk9ORS|JhbGciIDogIk5PTkUi|iYWxnIiA6ICJOT05FI|ImFsZyIgOiJub25lI|JhbGciIDoibm9uZS|iYWxnIiA6Im5vbmUi|ImFsZyIgOiJOb25lI|JhbGciIDoiTm9uZS|iYWxnIiA6Ik5vbmUi|ImFsZyIgOiJOT05FI|JhbGciIDoiTk9ORS|iYWxnIiA6Ik5PTkUi)</regex>
+    <description>Web Access Log: unsigned JWT with alg none in request from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>artex_jwt_none,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618015" level="12">
+    <if_group>haproxy</if_group>
+    <regex type="pcre2">(?i)"[A-Z]+ (?:[^" ?]*(?:/zzz-nonexistent-xyz123|zzz_nonexistent_abc\.txt|notexist-xyz)|[^" ]*\?[^" ]*(?:artex_write_probe|artx_persist_ok|artex_control_marker_zz9q|artex-probe-|code=AAAA\x26state=notvalidb64!!))</regex>
+    <description>HAProxy: ARTEX probe marker in request from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>artex_probe,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618016" level="12">
+    <if_group>accesslog</if_group>
+    <regex type="pcre2">(?i)"[A-Z]+ (?:[^" ?]*(?:/zzz-nonexistent-xyz123|zzz_nonexistent_abc\.txt|notexist-xyz)|[^" ]*\?[^" ]*(?:artex_write_probe|artx_persist_ok|artex_control_marker_zz9q|artex-probe-|code=AAAA\x26state=notvalidb64!!))</regex>
+    <description>Web Access Log: ARTEX probe marker in request from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>artex_probe,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618024" level="2">
+    <if_sid>800001,800002</if_sid>
+    <field name="status_code" type="pcre2">^404$</field>
+    <description>HAProxy: request answered 404 for $(srcip)</description>
+    <group>artex_enum,</group>
+  </rule>
+
+  <rule id="618040" level="6" frequency="15" timeframe="60">
+    <if_matched_sid>618024</if_matched_sid>
+    <same_srcip />
+    <different_url />
+    <description>HAProxy: enumeration burst, 15 responses 404 for distinct paths from $(srcip) in 60 seconds</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_enum_burst,web_scan,</group>
+  </rule>
+
+  <rule id="618041" level="6" frequency="10" timeframe="60">
+    <if_matched_sid>841110</if_matched_sid>
+    <same_srcip />
+    <description>HAProxy: burst of 10 responses 403 to $(srcip) in 60 seconds</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_deny_burst,web_scan,</group>
+  </rule>
+
+  <rule id="618042" level="11" frequency="2" timeframe="600" ignore="240">
+    <if_sid>614101,614102,614103,614104,614105,614106,614107</if_sid>
+    <if_matched_sid>618040</if_matched_sid>
+    <same_srcip />
+    <description>HAProxy: enumeration followed by injection probe from $(srcip) within 600 seconds</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1190</id>
+    </mitre>
+    <group>artex_chain_probe,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618043" level="13" frequency="2" timeframe="1800" ignore="600">
+    <if_group>haproxy</if_group>
+    <if_matched_sid>618042</if_matched_sid>
+    <field name="status_code" type="pcre2">^(?:401|403|429)$</field>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*/(?:login|auth|verify|otp)(?:[/?#]| HTTP)</regex>
+    <same_srcip />
+    <description>HAProxy: enumeration, injection probe and authentication attempt from $(srcip) within 600 seconds</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1190</id>
+      <id>T1110</id>
+    </mitre>
+    <group>artex_chain_full,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618044" level="12" frequency="2" timeframe="600" ignore="600">
+    <if_sid>614101,614102,614103,614104,614105,614106,614107</if_sid>
+    <if_matched_sid>618041</if_matched_sid>
+    <same_srcip />
+    <description>HAProxy: burst of responses 403 followed by injection probe from $(srcip) within 600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>artex_deny_probe,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618051" level="6" frequency="10" timeframe="60">
+    <if_matched_sid>31101</if_matched_sid>
+    <id>^403$</id>
+    <same_srcip />
+    <description>Web Access Log: burst of 10 client error responses ending with 403 to $(srcip) in 60 seconds</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>artex_deny_burst,web_scan,</group>
+  </rule>
+
+  <rule id="618052" level="12" frequency="2" timeframe="600" ignore="240">
+    <if_group>accesslog</if_group>
+    <if_matched_sid>31151</if_matched_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:(?:\.\.|%2e%2e)(?:/|\\|%2f|%5c)|(?:'|%27)(?:%20|\+| )or(?:%20|\+| )|union(?:%20|\+| |/\*\*/)+(?:all(?:%20|\+| ))?select|(?:\x3c|%3c)script|(?:;|%3b)(?:%20|\+| )*drop(?:%20|\+| ))</regex>
+    <same_srcip />
+    <description>Web Access Log: enumeration followed by attack marker in request from $(srcip) within 600 seconds</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1190</id>
+    </mitre>
+    <group>artex_chain_probe,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618053" level="13" frequency="2" timeframe="1800" ignore="600">
+    <if_group>accesslog</if_group>
+    <if_matched_sid>618052</if_matched_sid>
+    <id>^401$|^403$|^429$</id>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*/(?:login|auth|verify|otp)(?:[/?#]| HTTP)</regex>
+    <same_srcip />
+    <description>Web Access Log: enumeration, attack marker and authentication attempt from $(srcip) within 600 seconds</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1190</id>
+      <id>T1110</id>
+    </mitre>
+    <group>artex_chain_full,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618054" level="12" frequency="2" timeframe="600" ignore="600">
+    <if_group>accesslog</if_group>
+    <if_matched_sid>618051</if_matched_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:(?:\.\.|%2e%2e)(?:/|\\|%2f|%5c)|(?:'|%27)(?:%20|\+| )or(?:%20|\+| )|union(?:%20|\+| |/\*\*/)+(?:all(?:%20|\+| ))?select|(?:\x3c|%3c)script|(?:;|%3b)(?:%20|\+| )*drop(?:%20|\+| ))</regex>
+    <same_srcip />
+    <description>Web Access Log: burst of client error responses followed by attack marker from $(srcip) within 600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>artex_deny_probe,web_scan,attack,</group>
+  </rule>
+
+  <rule id="618061" level="8" frequency="5" timeframe="600">
+    <if_matched_sid>600010</if_matched_sid>
+    <field name="agent" type="pcre2" negate="yes">^Mozilla/5\.0</field>
+    <same_field>agent</same_field>
+    <different_srcip />
+    <description>FortiGate WAF: blocked attack signature events with one non-browser User-Agent from 5 source addresses within 600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1090</id>
+    </mitre>
+    <group>artex_waf_rotation,attack,</group>
+  </rule>
+
+  <rule id="618062" level="8" frequency="5" timeframe="600">
+    <if_matched_sid>600020</if_matched_sid>
+    <field name="agent" type="pcre2" negate="yes">^Mozilla/5\.0</field>
+    <same_field>agent</same_field>
+    <different_srcip />
+    <description>FortiGate WAF: high severity signature events with one non-browser User-Agent from 5 source addresses within 600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1090</id>
+    </mitre>
+    <group>artex_waf_rotation,attack,</group>
+  </rule>
+
+</group>

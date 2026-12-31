@@ -1,0 +1,9 @@
+<group name="haproxy,web,accesslog,">
+
+  <rule id="800001" level="2">
+    <decoded_as>haproxy</decoded_as>
+    <description>Haproxy: Successful http method $(protocol) request from $(srcip).</description>
+    <group>haproxy-waf</group>
+  </rule>
+
+</group>

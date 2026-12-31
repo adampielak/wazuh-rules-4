@@ -1,0 +1,81 @@
+
+<group name="vmware-esxi-syslog,vmware,">
+
+    
+  <rule id="111060" level="0">
+    <if_sid>111016</if_sid>
+    <regex type="pcre2">@127\.0\.0\.1 logged in</regex>
+    <description>VMware ESXi: local loopback API/console login suppressed (non-security service session).</description>
+    <options>no_full_log</options>
+    <group>vmware_esxi_loopback_login,</group>
+  </rule>
+
+  <rule id="111061" level="0">
+    <if_sid>111017</if_sid>
+    <regex type="pcre2">@127\.0\.0\.1 logged out</regex>
+    <description>VMware ESXi: local loopback API/console logout suppressed (non-security service session).</description>
+    <options>no_full_log</options>
+    <group>vmware_esxi_loopback_logout,</group>
+  </rule>
+
+    <rule id="111062" level="0">
+    <if_sid>111016</if_sid>
+    <field name="process_name">^sps$</field>
+    <description>VMware vCenter SPS: policy-service log line misparsed as ESXi login - suppressed.</description>
+    <options>no_full_log</options>
+    <group>vmware_sps_false_login,</group>
+  </rule>
+
+    
+  <rule id="111063" level="0">
+    <if_sid>111032</if_sid>
+    <regex type="pcre2">\[SystemEvent\]|populateSystemEvent</regex>
+    <description>VMware NSX Manager: infrastructure health/system event (INFO) - not a security event, suppressed.</description>
+    <options>no_full_log</options>
+    <group>vmware_nsx_health,</group>
+  </rule>
+
+  
+    <rule id="111064" level="3">
+    <if_sid>111023</if_sid>
+    <regex type="pcre2">Deletion of file or directory /vmfs/volumes/</regex>
+    <description>VMware ESXi: datastore file/directory removed under /vmfs/volumes (storage housekeeping) on $(esxi_host).</description>
+    <options>no_full_log</options>
+    <group>vmware_esxi_datastore_housekeeping,</group>
+  </rule>
+
+  
+  <rule id="111065" level="0">
+    <if_sid>111011</if_sid>
+    <regex type="pcre2">Created virtual machine vCLS-</regex>
+    <description>VMware ESXi: vSphere Cluster Services (vCLS) helper VM created by vCenter automation - suppressed.</description>
+    <options>no_full_log</options>
+    <group>vmware_vcls_automation,</group>
+  </rule>
+
+  <rule id="111066" level="0">
+    <if_sid>111013</if_sid>
+    <regex type="pcre2">\bvCLS-\S+ on\s</regex>
+    <description>VMware ESXi: vSphere Cluster Services (vCLS) helper VM powered off by vCenter automation - suppressed.</description>
+    <options>no_full_log</options>
+    <group>vmware_vcls_automation,</group>
+  </rule>
+
+  <rule id="111067" level="0">
+    <if_sid>111025</if_sid>
+    <regex type="pcre2">Removed vCLS-</regex>
+    <description>VMware ESXi: vSphere Cluster Services (vCLS) helper VM removed by vCenter automation - suppressed.</description>
+    <options>no_full_log</options>
+    <group>vmware_vcls_automation,</group>
+  </rule>
+
+    
+  <rule id="111068" level="3">
+    <if_sid>111028</if_sid>
+    <regex type="pcre2">(Password was changed for account vpxuser|vc_username="unknown"[^\]]*account_management)</regex>
+    <description>VMware ESXi: vpxuser service-account password rotated by vCenter (routine host reconnect) on $(esxi_host).</description>
+    <options>no_full_log</options>
+    <group>vmware_vpxuser_rotation,</group>
+  </rule>
+
+</group>

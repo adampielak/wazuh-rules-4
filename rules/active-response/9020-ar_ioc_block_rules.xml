@@ -1,0 +1,52 @@
+<group name="ar_ioc,">
+  <rule id="129910" level="10">
+    <if_sid>31100,31108</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>Web: attack pattern from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129911" level="10">
+    <if_sid>5710,5716,5760</if_sid>
+    <regex type="pcre2">^(?!(?:.*\sfrom\s){2})</regex>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>SSHD: failed authentication from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129912" level="10">
+    <if_sid>603012</if_sid>
+    <regex type="pcre2">^(?!(?:.*\sfrom\s){2})</regex>
+    <description>SSHD: brute force from external source address $(srcip), single source token</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129913" level="10">
+    <if_sid>603014</if_sid>
+    <regex type="pcre2">^(?!(?:.*\sfrom\s){2})</regex>
+    <description>SSHD: brute force with non-existent users from external source address $(srcip), single source token</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+
+  <rule id="129927" level="8">
+    <if_group>haproxy</if_group>
+    <list field="srcip" lookup="address_match_key">etc/lists/misp-blocklist-ipv4</list>
+    <description>HAProxy: request from MISP IOC listed IP $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>ar_block,</group>
+  </rule>
+</group>

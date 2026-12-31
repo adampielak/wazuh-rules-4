@@ -1,0 +1,472 @@
+<group name="local,php2shell,">
+
+  <rule id="101011" level="3">
+    <if_sid>31122</if_sid>
+    <url type="pcre2">\.php</url>
+    <description>Web access log: HTTP 500 returned by a PHP endpoint</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101012" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>101011</if_matched_sid>
+    <same_srcip />
+    <description>Web access log: Repeated HTTP 500 from PHP endpoints on one source, consistent with OOM probe requests</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101013" level="4">
+    <if_sid>31123</if_sid>
+    <url type="pcre2">\.php</url>
+    <description>Web access log: HTTP 503 returned by a PHP endpoint</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101014" level="11" frequency="4" timeframe="90">
+    <if_matched_sid>101013</if_matched_sid>
+    <same_srcip />
+    <description>Web access log: Repeated HTTP 503 from PHP endpoints on one source, consistent with workers dying mid-request</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1499</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101020" level="8">
+    <if_sid>31420</if_sid>
+    <match>Allowed memory size of</match>
+    <regex type="pcre2">Allowed memory size of \d+ bytes exhausted</regex>
+    <description>PHP: Request aborted after exhausting its memory limit</description>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101021" level="12" frequency="3" timeframe="180">
+    <if_matched_sid>101020</if_matched_sid>
+    <same_location />
+    <description>PHP: Repeated memory-limit aborts on one host, the signature of iterative OOM probes</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1499</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101022" level="12">
+    <if_sid>101020</if_sid>
+    <regex type="pcre2">in Unknown on line \d+</regex>
+    <description>PHP: Memory-limit abort with no source location, matching the published OOM probe error</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101023" level="8">
+    <match>Session ID is too long or contains illegal characters</match>
+    <description>PHP: Session id from the request rejected as malformed, the arming probe response</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101024" level="6">
+    <match>Failed to read session data</match>
+    <description>PHP: Session data unreadable during request startup</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101030" level="10">
+    <if_sid>1010</if_sid>
+    <decoded_as>kernel</decoded_as>
+    <regex type="pcre2">\b(?:apache2|httpd)[\d.]*\[\d+\]: segfault</regex>
+    <description>Kernel: Segmentation fault in an Apache process</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,php2shell_crash_signal,</group>
+  </rule>
+
+  <rule id="101040" level="12">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">\.htaccess$</field>
+    <description>File integrity monitoring: .htaccess added or modified, a step used to persist an auto_prepend_file payload</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,php2shell_persist,php2shell_persist_write,</group>
+  </rule>
+
+  <rule id="101041" level="12">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">^/tmp/.*\.php$</field>
+    <description>File integrity monitoring: PHP file created in /tmp, the webshell path used by published exploits</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,php2shell_persist,</group>
+  </rule>
+
+  <rule id="101050" level="6">
+    <match>PHP_SESSION_UPLOAD_PROGRESS</match>
+    <description>PHP2Shell: PHP upload progress field name present in a logged request body</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,php2shell_arm,</group>
+  </rule>
+
+  <rule id="101051" level="10">
+    <match>PHPSESSID</match>
+    <regex type="pcre2">Content-Disposition:\s*(?:form-data;\s*)?name="?PHPSESSID"?(?=[;\s]|$)</regex>
+    <description>PHP2Shell: Session id supplied in a multipart body field instead of a cookie</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,php2shell_arm,php2shell_arm_multipart,</group>
+  </rule>
+
+  <rule id="101052" level="12">
+    <match>boundary=</match>
+    <regex type="pcre2">boundary="?S{17}"?(?=[;\s]|$)</regex>
+    <description>PHP2Shell: Multipart boundary matching the published PHP2Shell PoC probe</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,</group>
+  </rule>
+
+  <rule id="101053" level="12">
+    <match>filename=</match>
+    <regex type="pcre2">(?i)filename="[^"]*(?:\x3C\?php|%3C(?:\?|%3F)php|\|O:[0-9]+:)</regex>
+    <description>PHP2Shell: PHP code or a serialized object embedded in a multipart filename</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>php2shell_body,php2shell_arm,php2shell_arm_multipart,</group>
+  </rule>
+
+  <rule id="101054" level="11">
+    <match>auto_prepend_file</match>
+    <regex type="pcre2">auto_prepend_file\s*=</regex>
+    <description>PHP2Shell: auto_prepend_file assignment in a logged request, the persistence primitive</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>php2shell_persist,php2shell_persist_write,</group>
+  </rule>
+
+  <rule id="101060" level="3">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">"(?:GET|HEAD) /(?:phpinfo|info|phpversion|version|status|test|pi|i|php|nosession)\.php[^"]* HTTP/[0-9.]+"</regex>
+    <description>Web access log: Request for a PHP version or configuration disclosure page</description>
+    <mitre>
+      <id>T1592.004</id>
+    </mitre>
+    <group>web,php2shell_recon,</group>
+  </rule>
+
+  <rule id="101061" level="1">
+    <if_sid>31101</if_sid>
+    <regex type="pcre2">"(?:GET|HEAD) [^"]*\.php[^"]* HTTP/[0-9.]+" 404</regex>
+    <options>no_log</options>
+    <description>Web access log: Request for a missing PHP endpoint</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,php2shell_recon,</group>
+  </rule>
+
+  <rule id="101087" level="6" frequency="10" timeframe="120">
+    <if_matched_sid>101061</if_matched_sid>
+    <same_srcip />
+    <description>Web access log: PHP path enumeration, 10 missing endpoints from one source in 120 seconds</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web,php2shell_recon,</group>
+  </rule>
+
+  <rule id="101062" level="12">
+    <match>zend_mm_heap corrupted</match>
+    <description>PHP: Zend allocator heap corruption reported by the PHP engine</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1499</id>
+    </mitre>
+    <group>php2shell_crash,php2shell_crash_signal,</group>
+  </rule>
+
+  <rule id="101032" level="14" frequency="5" timeframe="300">
+    <if_matched_group>php2shell_crash_signal</if_matched_group>
+    <same_location />
+    <description>PHP: Repeated worker crashes or OOM kills on one host, consistent with an active corruption campaign</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1499</id>
+    </mitre>
+    <group>service_availability,php2shell_crash,</group>
+  </rule>
+
+  <rule id="101063" level="15" frequency="2" timeframe="300">
+    <if_matched_group>php2shell_arm</if_matched_group>
+    <regex type="pcre2">zend_mm_heap corrupted|segfault at|Allowed memory size of</regex>
+    <description>PHP: Worker corruption within 300 seconds of a session upload-progress arming probe</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_correlate,</group>
+  </rule>
+
+  <rule id="101064" level="10">
+    <match>Failed to decode session object|Session object destruction failed</match>
+    <description>PHP: Session payload rejected at decode, the serialize handler mismatch</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101065" level="8">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">\.user\.ini$</field>
+    <description>File integrity monitoring: .user.ini added or modified, an alternate auto_prepend_file sink</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,php2shell_persist,php2shell_persist_write,</group>
+  </rule>
+
+  <rule id="101066" level="13">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?:^|/)(?:pwn|shell|cmd|c99|r57|wso|upshell)\.php$|\.p2s[^/]*\.php$</field>
+    <description>File integrity monitoring: PHP file with a webshell name created on the host</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,php2shell_persist,</group>
+  </rule>
+
+  <rule id="101067" level="11">
+    <match>php-fpm|php-cgi|apache2|httpd</match>
+    <regex type="pcre2">(?m)^(?![^\r\n]*"(?:proc\.)?cmdline":"sh -c -- head -n1 /etc/example-release")(?!\[\d+\]\[\d+\]\[[^\]\r\n]+\]\[info\]: \[\{adaptive_monitoring\}\]: Adaptive Monitoring Counter Data: )(?=[^\r\n]*(?:php-fpm|php-cgi|apache2|httpd))(?=[^\r\n]*(?:/bin/(?:ba|da)?sh\b|cmd\.exe|powershell))</regex>
+    <description>PHP2Shell: Web server or PHP worker process spawned a shell</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>php2shell_exec,</group>
+  </rule>
+
+  <rule id="101068" level="11">
+    <match>/dev/tcp|/dev/udp|mkfifo|SOCK_STREAM</match>
+    <regex type="pcre2">/dev/(?:tcp|udp)/[^\s"\x27]+|mkfifo\s+\S+|socket\.socket\([^\r\n]*SOCK_STREAM</regex>
+    <description>PHP2Shell: Reverse shell primitive in a logged command line</description>
+    <mitre>
+      <id>T1059.004</id>
+      <id>T1071</id>
+    </mitre>
+    <group>php2shell_exec,</group>
+  </rule>
+
+  <rule id="101069" level="10">
+    <match>php-fpm|php-cgi|apache2|httpd</match>
+    <regex type="pcre2">(?m)^(?!\[\d+\]\[\d+\]\[[^\]\r\n]+\]\[info\]: \[\{adaptive_monitoring\}\]: Adaptive Monitoring Counter Data: )(?=[^\r\n]*(?:php-fpm|php-cgi|apache2|httpd))(?=(?:[^\r\n]*[^\w.\r\n-])?(?:curl|wget|ncat|socat)\b(?!/\d))</regex>
+    <description>PHP2Shell: Web server or PHP worker process ran a network utility</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>php2shell_exec,</group>
+  </rule>
+
+  <rule id="101070" level="12">
+    <match>P2S</match>
+    <regex type="pcre2">\x3C\x3C\x3CP2S\x3E\x3E\x3E</regex>
+    <description>PHP2Shell: Marker of the v2 auto_prepend webshell in a response or log line</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>php2shell_persist,</group>
+  </rule>
+
+  <rule id="101071" level="10">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">"(?:GET|POST) [^"]*\?[^"]*auth_pass=[^"\x26\s]*[\x26;][^"\s]*cmd=</regex>
+    <description>Web access log: Request using the dropped webshell authentication and command parameters</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>web,php2shell_persist,</group>
+  </rule>
+
+  <rule id="101072" level="10">
+    <match>boundary=</match>
+    <regex type="pcre2">boundary="?(?:C{10}|S{17}|----php2shellscanner)</regex>
+    <description>PHP2Shell: Multipart boundary fingerprint of a published exploit client</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,</group>
+  </rule>
+
+  <rule id="101073" level="6">
+    <if_sid>31101</if_sid>
+    <regex type="pcre2">"(?:POST|PUT|PATCH) [^"]*\.php[^"]* HTTP/[0-9.]+" 41[37]</regex>
+    <description>Web access log: Request body to a PHP endpoint rejected as too large, consistent with an OOM probe</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101074" level="15" frequency="2" timeframe="300">
+    <if_matched_group>php2shell_persist_write</if_matched_group>
+    <regex type="pcre2">zend_mm_heap corrupted|segfault at</regex>
+    <description>PHP: Worker corruption within 300 seconds of an auto_prepend_file or .htaccess persistence write</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1505.003</id>
+    </mitre>
+    <group>php2shell_correlate,</group>
+  </rule>
+
+  <rule id="101075" level="14" frequency="2" timeframe="300">
+    <if_matched_group>php2shell_arm_multipart</if_matched_group>
+    <if_sid>31120</if_sid>
+    <same_srcip />
+    <regex type="pcre2">"(?:POST|PUT) [^"]*\.php[^"]* HTTP/[0-9.]+" 5\d\d</regex>
+    <description>Web access log: Failing PHP request from a source that already sent a multipart session-injection probe</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_correlate,</group>
+  </rule>
+
+  <rule id="101076" level="12">
+    <match>Content-Disposition</match>
+    <regex type="pcre2">Content-Disposition:\s*name=[^\r\n]*(?:\[[a-z]*\]){10,}</regex>
+    <description>PHP2Shell: Multipart field name with a deep array chain, the shape of the OOM probe builder</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,</group>
+  </rule>
+
+  <rule id="101077" level="10">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">"(?:GET|POST) [^"]*/sess_[A-Za-z0-9,-]{15,}[^"]* HTTP/</regex>
+    <description>Web access log: Request path points at a PHP session file, the include step of the injection chain</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101078" level="6">
+    <if_sid>31410</if_sid>
+    <match>POST Content-Length of</match>
+    <regex type="pcre2">POST Content-Length of \d+ bytes exceeds the limit of</regex>
+    <description>PHP: POST body larger than post_max_size discarded</description>
+    <mitre>
+      <id>T1499.003</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101079" level="6">
+    <if_sid>31410</if_sid>
+    <match>Multipart body parts limit exceeded</match>
+    <description>PHP: Request exceeded max_multipart_body_parts, the shape of the part-flood probes</description>
+    <mitre>
+      <id>T1499.003</id>
+    </mitre>
+    <group>php2shell_php,</group>
+  </rule>
+
+  <rule id="101080" level="5">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">[?\x26]q\d{7}=[^\x26\s"]*(?:\x26q\d{7}=[^\x26\s"]*){2,}</regex>
+    <description>Web access log: Three or more seven-digit q parameters, the 9bie client transport marker</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_recon,</group>
+  </rule>
+
+  <rule id="101081" level="7">
+    <if_sid>31120</if_sid>
+    <regex type="pcre2">"(?:GET|POST|PUT|PATCH) [^"]*\.php[^"]* HTTP/[0-9.]+" 502</regex>
+    <description>Web access log: HTTP 502 from a PHP endpoint, the signature of a FastCGI worker dying mid-request</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1499</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101082" level="5">
+    <match>chunked</match>
+    <regex type="pcre2">(?i)Transfer-Encoding:\s*chunked</regex>
+    <description>PHP2Shell: Chunked request body, used to bypass post_max_size before the upload-progress handler runs</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,</group>
+  </rule>
+
+  <rule id="101083" level="8">
+    <match>filename=</match>
+    <regex type="pcre2">filename="[^"]{400,}</regex>
+    <description>PHP2Shell: Oversized multipart filename, the session inflation step</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,</group>
+  </rule>
+
+  <rule id="101084" level="10">
+    <match>PHPSESSID=</match>
+    <regex type="pcre2">Set-Cookie:\s*PHPSESSID=[^A-Za-z0-9,;-]</regex>
+    <description>PHP2Shell: Session cookie whose value starts with a non-session byte, the heap leak in the response</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_body,</group>
+  </rule>
+
+  <rule id="101085" level="10">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">"(?:GET|POST) [^"]*/(?:apache2?|nginx|httpd)/(?:access|error)\.log[^"]* HTTP/</regex>
+    <description>Web access log: Request path points at a web server log file, the include step of log poisoning</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+  <rule id="101086" level="12">
+    <if_sid>31100, 31101, 31108, 31120, 31123</if_sid>
+    <regex type="pcre2">\x3C\?php[^"]*"$</regex>
+    <description>Web access log: PHP open tag inside the closing quoted header of an access log line, the log poisoning write</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>web,php2shell_http,</group>
+  </rule>
+
+</group>

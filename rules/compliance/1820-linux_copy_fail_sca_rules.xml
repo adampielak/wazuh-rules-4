@@ -1,0 +1,71 @@
+<group name="sca,copy_fail,cve_2026_31431,linux,">
+  
+
+  <rule id="133310" level="12">
+    <if_group>sca</if_group>
+    <field name="sca.check.id">^113301$</field>
+    <field name="sca.check.result">^failed$</field>
+    <description>Linux: Copy Fail mitigation missing, algif_aead modprobe block not configured (CVE-2026-31431)</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>vulnerability,hardening_failure,</group>
+  </rule>
+
+  <rule id="133311" level="13">
+    <if_group>sca</if_group>
+    <field name="sca.check.id">^113302$</field>
+    <field name="sca.check.result">^failed$</field>
+    <description>Linux: algif_aead kernel module loaded, exposed to Copy Fail (CVE-2026-31431)</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>vulnerability,kernel_exposure,</group>
+  </rule>
+
+  <rule id="133312" level="10">
+    <if_group>sca</if_group>
+    <field name="sca.check.id">^113303$</field>
+    <field name="sca.check.result">^failed$</field>
+    <description>Linux: Copy Fail mitigation evidence file missing (CVE-2026-31431)</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>vulnerability,hardening_gap,</group>
+  </rule>
+
+  <rule id="133313" level="9">
+    <if_group>sca</if_group>
+    <field name="sca.check.id">^113304$</field>
+    <field name="sca.check.result">^failed$</field>
+    <description>Linux: reboot or kernel update state indicates residual Copy Fail exposure (CVE-2026-31431)</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>vulnerability,patch_hygiene,</group>
+  </rule>
+
+  <rule id="133314" level="8">
+    <if_group>sca</if_group>
+    <field name="sca.check.id">^113305$</field>
+    <field name="sca.check.result">^failed$</field>
+    <description>Linux: container seccomp profile does not block AF_ALG used by Copy Fail (CVE-2026-31431)</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>vulnerability,container_hardening,</group>
+  </rule>
+
+  
+  <rule id="133319" level="11">
+    <if_group>sca</if_group>
+    <field name="sca.policy" type="pcre2">^Linux hardening policy for Copy Fail \(CVE-2026-31431\)$</field>
+    <field name="sca.check.id" type="pcre2" negate="yes">^11330[1-5]$</field>
+    <field name="sca.check.result">^failed$</field>
+    <description>Linux: host potentially vulnerable to Copy Fail (CVE-2026-31431), failed SCA control $(sca.check.id) - $(sca.check.title)</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>vulnerability,copy_fail,</group>
+  </rule>
+</group>

@@ -1,0 +1,20 @@
+
+<decoder name="trivy-decoder">
+  <prematch>^Trivy:</prematch>
+</decoder>
+
+<decoder name="trivy-decoder-fields">
+  <parent>trivy-decoder</parent>
+  <regex offset="after_parent">"(\.+)","(\.+)","(\.+)","(\.+)","(\.+)","(\.+)"</regex>
+  <order>image, package, version, vulnerability_id, severity, description</order>
+</decoder>
+
+<decoder name="kyverno-monitor">
+  <prematch>{"integration":"kyverno"</prematch>
+</decoder>
+
+<decoder name="kyverno-monitor-fields">
+  <parent>kyverno-monitor</parent>
+  <use_own_name>true</use_own_name>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>

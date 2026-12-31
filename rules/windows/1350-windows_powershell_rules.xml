@@ -1,0 +1,34 @@
+<group name="windows,powershell,">
+
+  <rule id="604000" level="12">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)\b(Invoke-Mimikatz|Invoke-Shellcode|Invoke-ReflectivePEInjection|Invoke-DllInjection|Invoke-TokenManipulation|Invoke-Kerberoast|Invoke-DCSync|Get-GPPPassword|Get-LSASecret|Invoke-PowerDump|Out-Minidump|Invoke-NinjaCopy|Invoke-Inveigh|Invoke-PsExec|Invoke-PowerShellTCP|Invoke-UserHunter|PowerUp|PowerView)\b|\bmimikatz\b</field>
+    <description>PowerShell: Known offensive tool name in script block</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="604001" level="8">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?is)(DownloadString|DownloadFile|DownloadData|Invoke-WebRequest|Start-BitsTransfer|Net\.WebClient).{0,200}(\bIEX\b|Invoke-Expression)|(\bIEX\b|Invoke-Expression).{0,200}(DownloadString|Net\.WebClient|Invoke-WebRequest)</field>
+    <description>PowerShell: Download cradle with in-memory execution in script block</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1105</id>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="604002" level="12">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)amsiInitFailed|AmsiUtils|amsiContext|AmsiScanBuffer</field>
+    <description>PowerShell: AMSI bypass pattern in script block</description>
+    <options>no_full_log</options>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+  </rule>
+
+</group>

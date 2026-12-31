@@ -1,0 +1,11 @@
+<group name="squid,analyst_fp_tuning,">
+
+    <rule id="935003" level="0">
+    <if_sid>35003</if_sid>
+    <srcip>192.0.2.10</srcip>
+    <url type="pcre2">^/v1/com/eset/</url>
+    <description>Squid: Bad request from ESET client 192.0.2.10 (relative-URI to proxy) - client misconfiguration, muted</description>
+    <group>squid,fp_muted,</group>
+  </rule>
+
+</group>

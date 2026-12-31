@@ -1,0 +1,74 @@
+<group name="dcgm,nvidia,">
+
+  <rule id="232000" level="0">
+    <decoded_as>dcgm-hostengine</decoded_as>
+    <description>DCGM: nv-hostengine log event ($(component))</description>
+    <group>dcgm_info,</group>
+  </rule>
+
+  <rule id="232001" level="2">
+    <if_sid>232000</if_sid>
+    <field name="log_level">^INFO$</field>
+    <description>DCGM: Informational event from $(component)</description>
+    <group>dcgm_info,</group>
+  </rule>
+
+  <rule id="232002" level="4">
+    <if_sid>232000</if_sid>
+    <field name="log_level">^WARNING$</field>
+    <description>DCGM: Warning from $(component): $(extra_data)</description>
+    <group>dcgm_warning,</group>
+  </rule>
+
+  <rule id="232003" level="5">
+    <if_sid>232000</if_sid>
+    <field name="log_level">^ERROR$</field>
+    <description>DCGM: Error from component $(component)</description>
+    <group>dcgm_error,</group>
+  </rule>
+
+  <rule id="232010" level="5">
+    <if_sid>232003</if_sid>
+    <field name="component">^NvSwitch$</field>
+    <match>Failed to get telemetry values from nvsdm</match>
+    <description>DCGM: NvSwitch telemetry retrieval failure (nvsdm error)</description>
+    <group>dcgm_nvswitch,dcgm_telemetry_error,</group>
+  </rule>
+
+  <rule id="232011" level="4">
+    <if_sid>232003</if_sid>
+    <match>GetFieldGroupFields</match>
+    <description>DCGM: GetFieldGroupFields failure (ret=$(extra_data))</description>
+    <group>dcgm_error,</group>
+  </rule>
+
+  <rule id="232020" level="7">
+    <if_sid>232003</if_sid>
+    <field name="component">^Health$</field>
+    <match>power violation</match>
+    <description>DCGM: GPU power violation detected - thermal/power throttling active</description>
+    <group>dcgm_health,gpu_power_violation,</group>
+    <mitre><id>T1499</id></mitre>
+  </rule>
+
+  <rule id="232021" level="9" frequency="5" timeframe="60">
+    <if_matched_sid>232020</if_matched_sid>
+    <description>DCGM: Multiple GPU power violations on $(hostname) - possible sustained thermal event</description>
+    <group>dcgm_health,gpu_power_violation,dcgm_repeated,</group>
+    <mitre><id>T1499</id></mitre>
+  </rule>
+
+  <rule id="232022" level="6">
+    <if_sid>232003</if_sid>
+    <field name="component">^Health$</field>
+    <description>DCGM: Health system warning from $(hostname): $(extra_data)</description>
+    <group>dcgm_health,</group>
+  </rule>
+
+  <rule id="232030" level="5">
+    <if_sid>232003</if_sid>
+    <description>DCGM: Unclassified error on $(hostname): $(extra_data)</description>
+    <group>dcgm_error,</group>
+  </rule>
+
+</group>

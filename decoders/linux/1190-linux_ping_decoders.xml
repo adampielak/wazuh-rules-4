@@ -1,0 +1,10 @@
+<decoder name="PING-OK">
+  <program_name>^PING-OK</program_name>
+  <prematch>^PING-OK: (\S+)</prematch>
+</decoder>
+
+<decoder name="PING-OK1">
+  <parent>PING-OK</parent>
+  <regex>PING-OK: (\S+)</regex>
+  <order>dstip</order>
+</decoder>

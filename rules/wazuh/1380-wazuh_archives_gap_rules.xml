@@ -1,0 +1,66 @@
+<group name="archives_gap,">
+
+  <rule id="612001" level="7">
+    <if_sid>1002,5100</if_sid>
+    <regex type="pcre2">EXT4-fs (?:error \(device \S+\)|\(\S+\): (?:error count since last fsck|initial error at|last error at))</regex>
+    <description>Linux kernel: EXT4 filesystem errors recorded, filesystem check required.</description>
+    <group>kernel,filesystem_error,</group>
+  </rule>
+
+  <rule id="612002" level="6">
+    <if_sid>1002,5100</if_sid>
+    <regex type="pcre2">mce: \[Hardware Error\]|EDAC \S+ MC\d+: HANDLING MCE MEMORY ERROR|EDAC MC\d+: \d+ (?:CE|UE) </regex>
+    <description>Linux kernel: machine check or memory hardware error reported.</description>
+    <group>kernel,hardware_error,</group>
+  </rule>
+
+  <rule id="612003" level="5">
+    <if_sid>1002,5100</if_sid>
+    <regex type="pcre2">traps: \S+\[\d+\] general protection (?:fault|ip:)</regex>
+    <description>Linux kernel: process terminated by general protection fault.</description>
+    <group>kernel,process_crash,</group>
+  </rule>
+
+  <rule id="612010" level="5">
+    <if_sid>1002,5400,5403</if_sid>
+    <match>pam_ssh_agent_auth: Failed Authentication</match>
+    <description>sudo: pam_ssh_agent_auth authentication failed.</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>sudo,authentication_failed,</group>
+  </rule>
+
+  <rule id="612020" level="7">
+    <if_sid>80700</if_sid>
+    <regex type="pcre2">type=SERVICE_STOP .*unit=(?:suricata|wazuh-agent|auditd|osqueryd|falcon-sensor|clamav-daemon|fail2ban|apparmor|rsyslog|syslog-ng|ufw|firewalld|nftables|shorewall|crowdstrike\S*|sentinelone\S*|elastic-agent|filebeat|zabbix-agent2?) .*res=failed</regex>
+    <description>Linux audit: security or logging service stopped with failure.</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>audit,service_failure,</group>
+  </rule>
+
+  <rule id="612030" level="7">
+    <if_sid>1002</if_sid>
+    <program_name>^suricata</program_name>
+    <regex type="pcre2">E: (?:af-packet|pcap|nfq|netmap): .*(?:failed|No such device)|E: threads: .*failed</regex>
+    <description>Suricata: packet capture failed to start, sensor not inspecting traffic.</description>
+    <group>suricata,ids_failure,</group>
+  </rule>
+
+  <rule id="612032" level="5">
+    <program_name>^suricata</program_name>
+    <regex type="pcre2">E: detect(?:-[a-z-]+)?: </regex>
+    <description>Suricata: detection signatures failed to load.</description>
+    <group>suricata,ids_failure,</group>
+  </rule>
+
+  <rule id="612040" level="6">
+    <if_sid>1002</if_sid>
+    <regex type="pcre2">\[\d+\]: ERROR\s+Failed to execute (?:un)?ban jail '</regex>
+    <description>Fail2ban: ban action failed, offending address not blocked.</description>
+    <group>fail2ban,active_response_failure,</group>
+  </rule>
+
+</group>

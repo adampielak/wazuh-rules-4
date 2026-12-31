@@ -1,0 +1,14 @@
+#!/bin/sh
+# Wodle entrypoint: source the env file (creds + tunables, mode 0640
+# root:wazuh, never inlined in ossec.conf) then exec the monitor. Wazuh's
+# wodle command runs this as the wazuh user.
+set -e
+ENV_FILE="/var/ossec/etc/silent-agent-monitor.env"
+# set -a: every var the env file defines is exported so the Python monitor
+# sees it via os.environ (a bare `. file` only sets shell vars, not env vars,
+# and the script would silently fall back to its CHANGE_ME defaults -> 401).
+set -a
+[ -r "$ENV_FILE" ] && . "$ENV_FILE"
+set +a
+DIR=$(dirname "$0")
+exec /var/ossec/framework/python/bin/python3 "$DIR/silent_agent_monitor.py" "$@"

@@ -1,0 +1,157 @@
+<group name="kubernetes,k8s_security,">
+
+  
+  <rule id="232400" level="0">
+    <decoded_as>json</decoded_as>
+    <location>k8s</location>
+    <field name="apiVersion" type="pcre2">^audit\.k8s\.io</field>
+    <description>K8s: Kubernetes audit API event received</description>
+    <group>k8s_audit,k8s_apiserver_audit,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232401" level="3">
+    <if_sid>232400</if_sid>
+    <match type="pcre2">"verb":"(create|update|patch|delete)"</match>
+    <description>K8s: write operation in audit log on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_write_op,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232410" level="8">
+    <if_sid>232400</if_sid>
+    <match>"code":403</match>
+    <description>K8s: RBAC Forbidden (403) - unauthorized API access on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_rbac,k8s_forbidden,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232411" level="8" frequency="5" timeframe="60">
+    <if_matched_sid>232410</if_matched_sid>
+    <same_field>items.user.username</same_field>
+    <description>K8s: repeated RBAC Forbidden (403) from same SA - possible misconfiguration or RBAC probe on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_rbac,k8s_forbidden,k8s_repeated_403,</group>
+    <mitre>
+      <id>T1548</id>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232412" level="9">
+    <if_sid>232410</if_sid>
+    <match type="pcre2">"namespace":"(kube-system|kyverno|calico-system|tigera-operator|calico-apiserver)"</match>
+    <description>K8s: RBAC Forbidden (403) on sensitive namespace on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_rbac,k8s_forbidden,k8s_sensitive_ns,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232413" level="1">
+    <if_sid>232400</if_sid>
+    <match>"username":"system:anonymous"</match>
+    <description>K8s: anonymous (unauthenticated) API request on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_anonymous,</group>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232414" level="13">
+    <if_sid>232413</if_sid>
+    <match>"code":403</match>
+    <field name="items.sourceIPs" type="pcre2" negate="yes">^192.0.2.33$|^192.0.2.34$</field>
+    <description>K8s: anonymous user RBAC probe (403) on $(sourceIPs) - potential unauthorized access attempt</description>
+    <group>k8s_audit,k8s_rbac,k8s_anonymous,k8s_attack,</group>
+    <mitre>
+      <id>T1078</id>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232415" level="9">
+    <if_sid>232401</if_sid>
+    <match type="pcre2">"resource":"secrets"</match>
+    <description>K8s: write operation on Secrets in audit log on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_write_op,k8s_secrets,</group>
+    <mitre>
+      <id>T1552</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232416" level="9">
+    <if_sid>232401</if_sid>
+    <match type="pcre2">"resource":"(clusterroles|clusterrolebindings|roles|rolebindings)"</match>
+    <description>K8s: RBAC role modification in audit log on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_write_op,k8s_rbac_mod,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232417" level="9">
+    <if_sid>232400</if_sid>
+    <match type="pcre2">"verb":"delete".*"resource":"(networkpolicies|globalnetworkpolicies|tiers)"</match>
+    <description>K8s: network policy deleted in audit log on $(sourceIPs) - potential security policy weakening</description>
+    <group>k8s_audit,k8s_write_op,k8s_network_policy,</group>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232418" level="7">
+    <if_sid>232401</if_sid>
+    <match type="pcre2">"resource":"serviceaccounts".*"subresource":"token"</match>
+    <description>K8s: ServiceAccount token creation in audit log on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_token,</group>
+    <mitre>
+      <id>T1528</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232420" level="8">
+    <if_sid>232329</if_sid>
+    <field name="k8s_response_code" type="pcre2">^4\d\d$</field>
+    <description>Kyverno: SA received 4xx response ($(k8s_response_code)) from apiserver on $(sourceIPs)</description>
+    <group>k8s_audit,kyverno_audit,k8s_forbidden,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232421" level="7">
+    <if_sid>232410</if_sid>
+    <match>"username":"system:serviceaccount:</match>
+    <description>K8s: service account RBAC Forbidden (403) - check SA permissions on $(sourceIPs)</description>
+    <group>k8s_audit,k8s_rbac,k8s_sa_forbidden,</group>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232422" level="9">
+    <if_sid>232401</if_sid>
+    <match type="pcre2">"subresource":"(exec|attach|portforward)"</match>
+    <description>K8s: pod exec/attach/portforward in audit log on $(sourceIPs) - verify authorized</description>
+    <group>k8s_audit,k8s_exec,</group>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+</group>

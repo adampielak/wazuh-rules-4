@@ -1,0 +1,103 @@
+
+
+<group name="misp,threat_intel,ioc_enrichment,">
+
+  
+
+  <rule id="102280" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="ioc_hits.ips.indicator">\.+</field>
+    <description>MISP IOC: malicious IP match $(ioc_hits.ips.indicator) - $(ioc_hits.ips.event_info)</description>
+    <mitre>
+      <id>T1071</id>
+      <id>T1090</id>
+    </mitre>
+    <group>misp_ioc_hit,ioc_ip,threat_intel,</group>
+  </rule>
+
+  <rule id="102281" level="15">
+    <decoded_as>json</decoded_as>
+    <field name="ioc_hits.hashes.indicator">\.+</field>
+    <description>MISP IOC: malicious hash match $(ioc_hits.hashes.indicator) - malware confirmed - $(ioc_hits.hashes.event_info)</description>
+    <mitre>
+      <id>T1204</id>
+      <id>T1059</id>
+    </mitre>
+    <group>misp_ioc_hit,ioc_hash,threat_intel,</group>
+  </rule>
+
+  <rule id="102282" level="13">
+    <decoded_as>json</decoded_as>
+    <field name="ioc_hits.domains.indicator">\.+</field>
+    <description>MISP IOC: malicious domain match $(ioc_hits.domains.indicator) - $(ioc_hits.domains.event_info)</description>
+    <mitre>
+      <id>T1071.004</id>
+      <id>T1566.002</id>
+    </mitre>
+    <group>misp_ioc_hit,ioc_domain,threat_intel,</group>
+  </rule>
+
+  <rule id="102283" level="13">
+    <decoded_as>json</decoded_as>
+    <field name="ioc_hits.urls.indicator">\.+</field>
+    <description>MISP IOC: malicious URL match $(ioc_hits.urls.indicator) - $(ioc_hits.urls.event_info)</description>
+    <mitre>
+      <id>T1566.002</id>
+      <id>T1204.001</id>
+    </mitre>
+    <group>misp_ioc_hit,ioc_url,threat_intel,</group>
+  </rule>
+
+  
+  <rule id="102284" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="ioc_hits.ips.indicator">\.+</field>
+    <field name="ioc_hits.ips.country">\.+</field>
+    <description>MISP IOC: malicious IP $(ioc_hits.ips.indicator) ($(ioc_hits.ips.country)) - $(ioc_hits.ips.category)</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>misp_ioc_hit,ioc_ip,ioc_geo,threat_intel,</group>
+  </rule>
+
+</group>
+
+<group name="misp_zmq,threat_intel,">
+
+  
+  <rule id="102285" level="13">
+    <if_sid>102273</if_sid>
+    <field name="misp.topic">attribute</field>
+    <field name="misp.data.Attribute.to_ids">1|true</field>
+    <description>MISP ZMQ: new IOC attribute to_ids=1 - $(misp.data.Attribute.type): $(misp.data.Attribute.value)</description>
+    <mitre>
+      <id>T1071</id>
+      <id>T1566</id>
+    </mitre>
+    <group>misp_zmq,ioc_published,to_ids,threat_intel,</group>
+  </rule>
+
+  
+  <rule id="102286" level="11">
+    <if_sid>102273</if_sid>
+    <field name="misp.topic">event</field>
+    <field name="misp.data.Event.threat_level_id">^[12]$</field>
+    <description>MISP ZMQ: new threat intelligence event published - threat level high/medium: $(misp.data.Event.info)</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>misp_zmq,event_published,high_threat,threat_intel,</group>
+  </rule>
+
+  
+  <rule id="102287" level="10">
+    <if_sid>102273</if_sid>
+    <field name="misp.topic">sighting</field>
+    <description>MISP ZMQ: sighting - IOC confirmed in the monitored environment</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>misp_zmq,sighting,threat_intel,</group>
+  </rule>
+
+</group>

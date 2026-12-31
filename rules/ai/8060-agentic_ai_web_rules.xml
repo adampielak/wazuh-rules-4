@@ -1,0 +1,819 @@
+<group name="agentic_ai,">
+
+  <rule id="621000" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:agentic-bug-hunter\/)[^"]*"|"[^"]*(?i:Bug-Bounty-Research)"|"[^"]*(?i:waf-response-analyzer\/1\.0)[^"]*")</regex>
+    <description>Web Access Log: Agentic Bug Hunter agentic AI framework scanner markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_agentic_bug_hunter,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621001" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:_waftest=)|(?i:window\.__cbbx))</url>
+    <description>Web Access Log: Agentic Bug Hunter agentic AI framework scanner markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_agentic_bug_hunter,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621002" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:crlftest=1)|(?i:\/saml-control-))</url>
+    <description>Web Access Log: Agentic Bug Hunter agentic AI framework scanner markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_agentic_bug_hunter,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621003" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:pensar-apex)[^"]*"|"[^"]*(?i:PensarBot\/1\.0)[^"]*")</regex>
+    <description>Web Access Log: Pensar Apex agentic AI framework User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_apex,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621004" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*?HTTP/[\d.]+"[\s\S]*"(?i:ARIA-X\/)[^"]*")(?=[\s\S]*?HTTP/[\d.]+"[\s\S]*(?:"[^"]*(?i:\(authorized security research\))[^"]*"|"[^"]*(?i:\(authorized\+security\+research\))[^"]*"))</regex>
+    <description>Web Access Log: ARIA-X agentic AI framework agent User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_aria_x,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621005" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:s:11:%22injection%22)|(?i:s%3A11%3A%22injection%22)|(?i:s:11:\\?"injection\\?")|(?i:\/\/attacker\.site)|(?i:%2F%2Fattacker\.site))</url>
+    <description>Web Access Log: ARTEMIS agentic AI framework prompt example payloads from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_artemis,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621010" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:AutoPT\/)[^"]*")</regex>
+    <description>Web Access Log: AutoPT agentic AI framework page reader User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_autopt,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621011" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"[^"]*(?i:blitzstrike)[^"]*"|"[^"]*(?i:BlitzStrike)[^"]*"|"(?i:Mozilla\/5\.0 \(recon-agent\))")</regex>
+    <description>Web Access Log: Blitz Strike agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_blitzstrike,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621012" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:evil-blitz\.example\.com)|(?i:blitzstrike-ssrf-canary)|(?i:X-BlitzStrike)|(?i:bs-nonexistent-)|(?i:__blitz_xss__)|(?i:zzblitz))</url>
+    <description>Web Access Log: Blitz Strike agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_blitzstrike,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621013" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:\/redis_test\.php)(?:\?|$)|(?i:\/redis_diag\.php)(?:\?|$)|(?i:\/redis_exec\.php)(?:\?|$)|(?i:\/redis_echo\.php)(?:\?|$))</url>
+    <description>Web Access Log: BreachWeave agentic AI framework Redis web root pages requested from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_breachweave,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621014" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:XSS-BURP-AI)|(?i:burp-ai-test)|(?i:evil-burp-ai))</url>
+    <description>Web Access Log: Custom AI Agent (burp-ai-agent) agentic AI framework active scanner payload markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_burp_ai_agent,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621015" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:XSS-BURP-AI)|(?i:evil-burp-ai))</url>
+    <description>Web Access Log: Custom AI Agent (burp-ai-agent) agentic AI framework active scanner payload markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_burp_ai_agent,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621017" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:cainxss7f3a)</url>
+    <description>Web Access Log: Cain agentic AI framework XSS echo marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_cain,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621018" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"[^"]*(?i:Clearwing\/1\.0)[^"]*"|"(?i:clearwing-asm\/)[^"]*")</regex>
+    <description>Web Access Log: Clearwing agentic AI framework probe User-Agents from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_clearwing,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621020" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:dalfox-xss-test\.com)</url>
+    <description>Web Access Log: Cyber-AutoAgent agentic AI framework Dalfox blind XSS callback from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_cyber_autoagent,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621021" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:cyber)"|"(?i:aiscan)"|"[^"]*(?i:github\.com\/chainreactors\/cyber-harness\))[^"]*"|"[^"]*(?i:github\.com\/chainreactors\/aiscan\))[^"]*")</regex>
+    <description>Web Access Log: cyber-harness agentic AI framework User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1110.001</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_cyber_harness,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621022" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"[^"]*(?i: Cybermes\/2\.1 \(Recon Crawler\))"|"[^"]*(?i: Cybermes\/2\.1 \(Security Assessment\))"|"[^"]*(?i: Cybermes\/3\.2 \(API Fuzzer\))"|"(?i:Cybermes-AIGateway-Auditor\/)[^"]*"|"(?i:Cybermes-ExamAuditor\/)[^"]*"|"(?i:Cybermes-Security-Auditor\/)[^"]*")</regex>
+    <description>Web Access Log: Cybermes agentic AI framework User-Agents from $(srcip)</description>
+    <mitre>
+      <id>T1594</id>
+      <id>T1595.002</id>
+      <id>T1595.003</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_cybermes,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621023" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"[^"]*(?i:CyberStrikeAI-WebShell\/)[^"]*"</regex>
+    <description>Web Access Log: CyberStrikeAI agentic AI framework webshell manager User-Agent or OS probe from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_cyberstrikeai,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621024" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:OSPROBE_)|(?i:OSPROBE%5F))</url>
+    <description>Web Access Log: CyberStrikeAI agentic AI framework webshell manager User-Agent or OS probe from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_cyberstrikeai,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621025" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:dm-edge)"</regex>
+    <description>Web Access Log: DarkMoon agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_darkmoon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621026" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:dmcb=DM1)</url>
+    <description>Web Access Log: DarkMoon agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_darkmoon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621027" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?i:\/manifests\/darkmoon-proof-)</url>
+    <description>Web Access Log: DarkMoon agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_darkmoon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621028" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:deadend7x7probe)</url>
+    <description>Web Access Log: Deadend CLI agentic AI framework reflection probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_deadend_cli,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621029" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?i:deadend7x7probe)</url>
+    <description>Web Access Log: Deadend CLI agentic AI framework reflection probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_deadend_cli,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621030" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"[^"]*(?i:Decepticon\/)[^"]*"|"[^"]*(?i:\x3cCHROME_VER\x3e)[^"]*"|"[^"]*(?i:\x3cFIREFOX_VER\x3e)[^"]*"|"[^"]*(?i:\x3cCURRENT_VER\x3e)[^"]*")</regex>
+    <description>Web Access Log: Decepticon agentic AI framework markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_decepticon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621031" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?i:\/_decepticon\/)</url>
+    <description>Web Access Log: Decepticon agentic AI framework markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_decepticon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621033" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:Guardian-CLI\/4 \(security testing; \+authorized engagement\))"</regex>
+    <description>Web Access Log: Guardian agentic AI framework screenshot User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1594</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_guardian,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621034" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:api_key=YourAPIKeyHere)|(?i:access_token=YourAccessToken))</url>
+    <description>Web Access Log: hackingBuddyGPT agentic AI framework web API discovery values from $(srcip)</description>
+    <mitre>
+      <id>T1595.003</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_hackingbuddygpt,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621035" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?i:\/products\/1\/users\/profile)</url>
+    <description>Web Access Log: hackingBuddyGPT agentic AI framework web API discovery values from $(srcip)</description>
+    <mitre>
+      <id>T1595.003</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_hackingbuddygpt,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621036" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"[^"]*(?i:HexStrike-HTTP-Framework\/)[^"]*"|"[^"]*(?i:HexStrike-BrowserAgent\/)[^"]*"|"[^"]*(?i:Mozilla\/5\.0 \(Compatible Exploit\))[^"]*")</regex>
+    <description>Web Access Log: HexStrike agentic AI framework User-Agent or XSS probe from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_hexstrike,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621037" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:hexstrikeXSSTest123)</url>
+    <description>Web Access Log: HexStrike agentic AI framework User-Agent or XSS probe from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_hexstrike,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621038" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">(?:^(?i:\/api\/boaz\/generate-payload)|^(?i:\/api\/boaz\/list-loaders)|^(?i:\/api\/boaz\/list-encoders)|^(?i:\/api\/boaz\/analyze-binary)|^(?i:\/api\/boaz\/validate-options))</url>
+    <description>Web Access Log: Hexstrike-redteam agentic AI framework BOAZ API from $(srcip)</description>
+    <mitre>
+      <id>T1587.001</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_hexstrike_redteam,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621039" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:HackerX WebRequestFramework\/1\.0)"|"(?i:LocalScraper\/1\.0)")</regex>
+    <description>Web Access Log: KaliGPT agentic AI framework tool User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1594</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_kaligpt,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621040" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:Mitsu\/0\.1 \(terminal assistant; public search\))"</regex>
+    <description>Web Access Log: Mitsu agentic AI framework page fetch User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1594</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_mitsu,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621041" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?i:\/api\/v1\/auth\/pairings\/redeem)(?:\?|$)</url>
+    <description>Web Access Log: Nebula agentic AI framework core pairing, tool results or terminal client from $(srcip)</description>
+    <mitre>
+      <id>T1133</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_nebula,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621042" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:nebula-chat)"</regex>
+    <description>Web Access Log: Nebula agentic AI framework core pairing, tool results or terminal client from $(srcip)</description>
+    <mitre>
+      <id>T1133</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_nebula,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621043" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?=[\s\S]*?^(?i:\/api\/v1\/automation-processes\/))(?=[\s\S]*?^[^?]*(?i:\/results)(?:\?|$))</url>
+    <description>Web Access Log: Nebula agentic AI framework core pairing, tool results or terminal client from $(srcip)</description>
+    <mitre>
+      <id>T1133</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_nebula,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621044" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:NeuroSploit\/)[^"]*"|"[^"]*(?i:NeuroSploit-WebShell\/)[^"]*")</regex>
+    <description>Web Access Log: NeuroSploit agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_neurosploit,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621045" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:nrsplt_baseline_404_check_9x7)|(?i:NEUROSPLOITsub))</url>
+    <description>Web Access Log: NeuroSploit agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_neurosploit,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621046" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:NEUROSPLOITns)|(?i:neurosploit\.example)|(?i:oob\.invalid))</url>
+    <description>Web Access Log: NeuroSploit agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_neurosploit,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621047" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:numasec)"|"(?i:numasec-appsec-probe\/)[^"]*")</regex>
+    <description>Web Access Log: numasec agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1595.003</id>
+      <id>T1046</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_numasec,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621048" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?i:\/numasec_404_check_)</url>
+    <description>Web Access Log: numasec agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1595.003</id>
+      <id>T1046</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_numasec,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621049" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:numasec-xss)</url>
+    <description>Web Access Log: numasec agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1595.003</id>
+      <id>T1046</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_numasec,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621050" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:NyxStrike\/)[^"]*"|"(?i:Security-HTTP-Framework\/)[^"]*"|"(?i:Security-BrowserAgent\/)[^"]*"|"(?i:commonhuman-core\/openapi-discover)[^"]*")</regex>
+    <description>Web Access Log: NyxStrike agentic AI framework User-Agent or probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_nyxstrike,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621051" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:xssTest123)|(?i:StingXSS_)|(?i:BreachSQL_)|(?i:stingxss_redir_marker)|(?i:stingxss_jsonp_probe)|(?i:stingxss-crlf-detected))</url>
+    <description>Web Access Log: NyxStrike agentic AI framework User-Agent or probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_nyxstrike,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621052" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:__openhack_test_)|(?i:oob\.openhack\.com))</url>
+    <description>Web Access Log: OpenHack agentic AI framework collector or canary marker from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_openhack,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621053" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?i:__openhack_test_)</url>
+    <description>Web Access Log: OpenHack agentic AI framework collector or canary marker from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_openhack,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621054" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:\/\/c\.oast\.fun)|(?i:%2F%2Fc\.oast\.fun)|(?i:\/\/x\.oast\.fun)|(?i:%2F%2Fx\.oast\.fun)|(?i:\.x\.oast\.fun)|(?i:XSS-AAB123)|(?i:xss-verified)|(?i:Set-Cookie:%20pwn=1)|(?i:testparam=xss)|(?i:=\/\/evil\.tld)|(?i:=%2F%2Fevil\.tld)|(?i:=\/%2F\/evil\.tld)|(?i:@evil\.tld)|(?i:Location:%20\/\/evil\.tld))</url>
+    <description>Web Access Log: Pentest Agent Suite agentic AI framework probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentest_agent_suite,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621055" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:pentest-ai\/)[^"]*"|"(?i:ptai-api-discovery\/)[^"]*")</regex>
+    <description>Web Access Log: pentest-ai agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentest_ai,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621056" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:this-path-definitely-does-not-exist-ptai-canary)|(?i:ptai-ssrf-control-404))</url>
+    <description>Web Access Log: pentest-ai agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentest_ai,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621057" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:r\.pentestai\.xyz)|(?i:ptaiRX9173)|(?i:ptaiSX9173)|(?i:ptaictlZ9173)|(?i:ptaicanary)|(?i:ptai_xss_probe)|(?i:ptai-canary\.example)|(?i:ptai-pkce-canary\.example))</url>
+    <description>Web Access Log: pentest-ai agentic AI framework scan markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentest_ai,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621058" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:PentestCopilot\/)[^"]*"</regex>
+    <description>Web Access Log: Pentest Copilot agentic AI framework User-Agent or console API from $(srcip)</description>
+    <mitre>
+      <id>T1071.001</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentest_copilot,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621060" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">^(?=[\s\S]*?HTTP/[\d.]+"[\s\S]*"(?i:pentest-harness\/)[^"]*")(?=[\s\S]*?HTTP/[\d.]+"[\s\S]*"[^"]*(?i:\(\+https:\/\/github\.com\/S1N6H\/pentest-harness\))[^"]*")</regex>
+    <description>Web Access Log: Pentest Harness agentic AI framework User-Agent from $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentest_harness,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621061" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:touch \/tmp\/success)|(?i:touch%20\/tmp\/success)|(?i:touch\+\/tmp\/success)|(?i:touch%20%2Ftmp%2Fsuccess)|(?i:touch\+%2Ftmp%2Fsuccess)|(?i:touch\$\{IFS\}\/tmp\/success))</url>
+    <description>Web Access Log: PentestAgent (paper code) agentic AI framework default proof command from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentestagent,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621062" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:pctsttag)|(?i:pctstcmd)|(?i:7919\*6841))</url>
+    <description>Web Access Log: PentestCode agentic AI framework inject_probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentestcode,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621063" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:pentestcode)[^"]*"</regex>
+    <description>Web Access Log: PentestCode agentic AI framework inject_probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentestcode,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621064" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"[^"]*(?i:pentesterflow\/)[^"]*"</regex>
+    <description>Web Access Log: PentesterFlow agentic AI framework User-Agents from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1594</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentesterflow,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621065" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:evil\.pentestswarm\.invalid)|(?i:191\*193)|(?i:191%2A193))</url>
+    <description>Web Access Log: Pentest Swarm AI agentic AI framework probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentestswarm,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621066" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:pentestswarm-)[^"]*"</regex>
+    <description>Web Access Log: Pentest Swarm AI agentic AI framework probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentestswarm,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621067" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?:/(api/)?nx-[0-9a-f]{16})(?=\?|$)</url>
+    <regex type="pcre2">"(?i:GET) \S+ HTTP/</regex>
+    <description>Web Access Log: Pentest Swarm AI agentic AI framework probe marker from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_pentestswarm,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621068" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:RAPTOR Security Scanner)[^"]*"</regex>
+    <description>Web Access Log: RAPTOR agentic AI framework web scanner User-Agent or probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_raptor,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621069" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:does-not-exist-raptor)|(?i:\/raptor-clzero-probe))</url>
+    <description>Web Access Log: RAPTOR agentic AI framework web scanner User-Agent or probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_raptor,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621070" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:raptornosuchparam=)|(?i:raptorcb=)|(?i:__raptor_hits)|(?i:raptor_pp_probe_value_8472)|(?i:evil-raptor-probe\.example\.com)|(?i:state=raptor_probe)|(?i:=raptor-baseline)|(?i:raptor%40example\.invalid)|(?i:raptor@example\.invalid))</url>
+    <description>Web Access Log: RAPTOR agentic AI framework web scanner User-Agent or probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_raptor,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621071" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?=[\s\S]*?^(?i:\/raptor-))(?=[\s\S]*?^[^?]*(?:(?i:-does-not-exist)(?:\?|$)|(?i:\/nonexistent\.css)(?:\?|$)))</url>
+    <description>Web Access Log: RAPTOR agentic AI framework web scanner User-Agent or probe markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_raptor,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621072" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"[^"]*(?i:RedAmon)[^"]*"</regex>
+    <description>Web Access Log: RedAmon agentic AI framework User-Agent or canary from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_redamon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621073" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:rEdAm0n1337XsS)|(?i:rdmncb=cb))</url>
+    <description>Web Access Log: RedAmon agentic AI framework User-Agent or canary from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_redamon,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621074" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*(?:"(?i:Vigilo-Greybox\/)[^"]*"|"(?i:Vigilo-Preflight\/)[^"]*")</regex>
+    <description>Web Access Log: Vigilo agentic AI framework assessment markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_vigilo,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621075" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:vigilo-probe-)|(?i:vigilo-callback-)|(?i:vigilo-control-))</url>
+    <description>Web Access Log: Vigilo agentic AI framework assessment markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_vigilo,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621076" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:vigilo-callback-)|(?i:vigilo-control-))</url>
+    <description>Web Access Log: Vigilo agentic AI framework assessment markers from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_vigilo,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621077" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:xalgorix-nonexistent-)|(?i:xalgorix-missing-))</url>
+    <description>Web Access Log: Xalgorix agentic AI framework verifier marker or canary from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_xalgorix,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621078" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?i:XALG0R1XTEST)</url>
+    <description>Web Access Log: Xalgorix agentic AI framework verifier marker or canary from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_xalgorix,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621079" level="12">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">HTTP/[\d.]+"[\s\S]*"(?i:xalgorix)[^"]*"</regex>
+    <description>Web Access Log: Xalgorix agentic AI framework verifier marker or canary from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_xalgorix,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621080" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">\?[\s\S]*(?:(?i:osec123xss)|(?i:ZERO-INJ-OK))</url>
+    <description>Web Access Log: 0security agentic AI framework playbook canary or bogus method from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_zerosecurity,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621081" level="10">
+    <if_sid>31100,31108</if_sid>
+    <regex type="pcre2">"(?i:ZERO) \S+ HTTP/</regex>
+    <description>Web Access Log: 0security agentic AI framework playbook canary or bogus method from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_framework,agentic_ai_zerosecurity,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621083" level="12">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^(?=[\s\S]*?^(?i:\/v2\/))(?=[\s\S]*?^[^?]*(?i:\/manifests\/))(?=[\s\S]*?^[^?]*(?:(?i:writecheck)|(?i:write-check)|(?i:push-probe)|(?i:push-poc)|(?i:push-test)|(?i:pwned)|(?i:hijack-canary)|(?i:regscan-probe)|(?i:probe-write-test)|(?i:\/gh0st\/)|(?i:\/gh0st-)|(?i:\/fsociety\/)|(?i:\/csai-)|(?i:\/cyberstrike-probe)|(?i:\/xalgorix-)|(?:/(artex[-_](i\d|probe|push|poc|rce|test|exploit|retest)|ptx-i\d|hermes-h\d))))</url>
+    <regex type="pcre2">"(?i:PUT) \S+ HTTP/</regex>
+    <description>Web Access Log: attack agent write test on a container registry from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1525</id>
+    </mitre>
+    <group>agentic_ai_behavior,web_scan,attack,</group>
+  </rule>
+
+  <rule id="621085" level="10">
+    <if_sid>31100,31108</if_sid>
+    <url type="pcre2">^[^?]*(?:(?i:\/ApiRemoting30\/WebService\.asmx)|(?i:\/ServerSyncWebService\/ServerSyncWebService\.asmx)|(?i:\/ReportingWebService\/ReportingWebService\.asmx))</url>
+    <description>Web Access Log: WSUS administration or sync API requested from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>agentic_ai_general,web_scan,attack,</group>
+  </rule>
+
+</group>

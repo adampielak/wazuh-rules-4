@@ -1,0 +1,348 @@
+<group name="wordpress,nginx,web,">
+
+  <rule id="100930" level="14">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">"wp2shell"</regex>
+    <id>^2</id>
+    <description>WordPress: wp2shell tool user agent reached the application from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch,wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100931" level="8">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">"wp2shell"</regex>
+    <description>WordPress: wp2shell tool user agent probe (not served) from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch,attack,</group>
+  </rule>
+
+  <rule id="100932" level="7">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">\] "POST \S*(?:wp-json|rest_route=)(?:/|%2[Ff])batch(?:/|%2[Ff])v1</regex>
+    <description>WordPress: REST batch endpoint POST probe from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch,attack,</group>
+  </rule>
+
+  <rule id="100933" level="10">
+    <if_sid>100932</if_sid>
+    <id>^200$|^207$</id>
+    <description>WordPress: REST batch endpoint POST with HTTP 200 or 207 served to $(srcip), needs analysis</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch,wordpress_batch_served,wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100934" level="12">
+    <if_sid>100933</if_sid>
+    <regex type="pcre2">" 20[07] \d{6,}(?: |$)</regex>
+    <description>WordPress: REST batch endpoint returned a response over 100000 bytes to $(srcip), possible data exfiltration, needs analysis</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1041</id>
+    </mitre>
+    <group>wordpress_batch,wordpress_batch_served,wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100935" level="4">
+    <if_sid>100932</if_sid>
+    <id>^3|^401$|^403$|^503$</id>
+    <description>WordPress: REST batch endpoint POST redirected or blocked from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch,attack,</group>
+  </rule>
+
+  <rule id="100936" level="10" frequency="5" timeframe="10" ignore="60">
+    <if_matched_sid>100933</if_matched_sid>
+    <same_source_ip />
+    <same_location />
+    <description>WordPress: burst of REST batch endpoint requests served to $(srcip), exploitation attempt, source may be a CDN edge</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch_served,wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100937" level="10">
+    <if_sid>31301, 31410</if_sid>
+    <regex type="pcre2">class-wp-rest-server\.php on line 18(?:36|48)</regex>
+    <match>batch/v1</match>
+    <description>WordPress: PHP warning in REST server while handling batch request from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100938" level="14">
+    <if_sid>1</if_sid>
+    <match>UNION ALL SELECT</match>
+    <regex type="pcre2">_posts\.post_author</regex>
+    <description>WordPress: SQL injection payload (UNION ALL SELECT on posts table) leaked in PHP error log</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_exploit,attack,sql_injection,</group>
+  </rule>
+
+  <rule id="100939" level="6">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">\] "[A-Z]+ \S*action=updraft_central_ajaxcallback</regex>
+    <match>python-requests</match>
+    <description>WordPress: UpdraftPlus Central probe with scripted client from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100940" level="10">
+    <if_sid>100939</if_sid>
+    <id>^2</id>
+    <description>WordPress: UpdraftPlus Central endpoint answered scripted client with HTTP 2xx from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100941" level="6">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">" \d{3} \S+ "https?://[^"/]+/(?:[^"]*/)?xmlrpc\.php"</regex>
+    <description>WordPress: request with xmlrpc.php referer pattern typical of scanner from $(srcip)</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100942" level="3">
+    <if_sid>31100, 31101, 31108, 31120, 31509, 31530, 31531</if_sid>
+    <regex type="pcre2">\] "[A-Z]+ \S*wp-login\.php</regex>
+    <description>WordPress: login page request from $(srcip)</description>
+    <group>wordpress_login,</group>
+  </rule>
+
+  <rule id="100943" level="3">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">\] "[A-Z]+ \S*/wp-admin/(?:(?!admin-ajax\.php|admin-post\.php|load-|css/|js/|images/)[\w-]+\.php)?(?: |\?)</regex>
+    <description>WordPress: admin area page request from $(srcip)</description>
+    <group>wordpress_admin,</group>
+  </rule>
+
+  <rule id="100958" level="3">
+    <if_sid>100942</if_sid>
+    <regex type="pcre2">\] "POST \S*wp-login\.php(?:\?(?!\S*action=)\S*)? HTTP/[\d.]+" 302</regex>
+    <description>WordPress: login form POST answered with redirect to $(srcip)</description>
+    <group>wordpress_login_ok,</group>
+  </rule>
+
+  <rule id="100959" level="3">
+    <if_sid>100943</if_sid>
+    <id>^200$</id>
+    <regex type="pcre2" negate="yes">/wp-admin/(?:install|upgrade|setup-config)\.php</regex>
+    <description>WordPress: admin area page served with HTTP 200 to $(srcip)</description>
+    <group>wordpress_admin_ok,</group>
+  </rule>
+
+  <rule id="100960" level="3">
+    <if_sid>100942</if_sid>
+    <regex type="pcre2">\] "POST \S*wp-login\.php(?:\?(?!\S*action=)\S*)? HTTP/[\d.]+" 200</regex>
+    <description>WordPress: login form POST answered with HTTP 200 (login form shown again) to $(srcip)</description>
+    <group>wordpress_login_fail,</group>
+  </rule>
+
+  <rule id="100944" level="13" frequency="2" timeframe="60">
+    <if_sid>100958, 100959</if_sid>
+    <if_matched_group>wordpress_batch_served</if_matched_group>
+    <same_source_ip />
+    <same_location />
+    <description>WordPress: login redirect or admin page served to $(srcip) within 60 seconds after REST batch POST, needs analysis, source may be a CDN edge</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100964" level="13" frequency="2" timeframe="60">
+    <if_sid>100958, 100959</if_sid>
+    <if_matched_sid>100933</if_matched_sid>
+    <same_source_ip />
+    <same_location />
+    <description>WordPress: login redirect or admin page served to $(srcip) within 60 seconds after REST batch POST served with HTTP 200 or 207, needs analysis, source may be a CDN edge</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>wordpress_exploit,attack,</group>
+  </rule>
+
+  <rule id="100945" level="10" frequency="8" timeframe="30">
+    <if_matched_sid>100960</if_matched_sid>
+    <same_source_ip />
+    <same_location />
+    <description>WordPress: burst of failed login form submissions from $(srcip), possible brute force, source may be a CDN edge</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,attack,</group>
+  </rule>
+
+  <rule id="100946" level="7">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">\] "[A-Z]+ \S*author_exclude=\S*(?:\)|%29)</regex>
+    <description>WordPress: REST API author_exclude SQL injection style probe from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sql_injection,</group>
+  </rule>
+
+  <rule id="100947" level="12">
+    <if_sid>100946</if_sid>
+    <id>^2</id>
+    <description>WordPress: REST API author_exclude SQL injection style request served to $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sql_injection,</group>
+  </rule>
+
+  <rule id="100948" level="3">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">(?i)\] "GET \S*wp(?:/|%2F)v2(?:/|%2F)users(?:/|%2F)me\S*context=edit</regex>
+    <description>WordPress: REST API current user request with edit context from $(srcip)</description>
+    <mitre>
+      <id>T1087</id>
+    </mitre>
+  </rule>
+
+  <rule id="100949" level="6">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">(?i)\] "GET \S*(?:wp-json|rest_route=)(?:/|%2F)wp(?:/|%2F)v2(?:/|%2F)users(?!(?:/|%2F)me)</regex>
+    <description>WordPress: REST API user enumeration from $(srcip)</description>
+    <mitre>
+      <id>T1087</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100950" level="7">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">(?i)\] "[A-Z]+ \S*(?:/wp-content/plugins/apikey/apikey\.php|/wp-content/themes/[^/\s]+/db\.php|/wp-content/plugins/wp-(?:clearlineee|resortpack)/|/wp-content/s\.php|/wp-content/[^\s?]*/(?:ld|up|wp-logs)\.php|/(?:wp-bk-report|wp-doc|wp-tmp5|wp-up|wp-upd|wpdemos|wp-zip-plugin|searchreplacedb2)\.php)(?:\?\S*)? HTTP</regex>
+    <description>WordPress: request for known webshell or Balada Injector artifact path from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100951" level="12">
+    <if_sid>100950</if_sid>
+    <id>^2</id>
+    <description>WordPress: known webshell or Balada Injector artifact path served to $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100952" level="4">
+    <if_sid>100950</if_sid>
+    <id>^3|^401$|^403$|^503$</id>
+    <description>WordPress: known webshell or Balada Injector artifact path redirected or blocked from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100961" level="4">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">(?i)\] "[A-Z]+ \S*/wp-content/uploads/(?:[^\s?]*/)?(?!index\.php|ld\.php|up\.php|wp-logs\.php|wp-bk-report\.php|wp-doc\.php|wp-tmp5\.php|wp-up\.php|wp-upd\.php|wpdemos\.php|wp-zip-plugin\.php|searchreplacedb2\.php)[^/\s?]+\.php(?:\?\S*)? HTTP</regex>
+    <description>WordPress: request for PHP file under uploads from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100962" level="8">
+    <if_sid>100961</if_sid>
+    <id>^200$</id>
+    <description>WordPress: PHP file under uploads served with HTTP 200 to $(srcip), needs analysis</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100963" level="10">
+    <if_sid>100962</if_sid>
+    <regex type="pcre2">" \d{3} \S+ "[^"]*" "(?:-|python-requests[^"]*|curl/[^"]*|Go-http-client[^"]*|Wget[^"]*|)"\s*$</regex>
+    <description>WordPress: PHP file under uploads served with HTTP 200 to $(srcip) with empty or scripted user agent, needs analysis</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>attack,</group>
+  </rule>
+
+  <rule id="100953" level="12">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">(?i)\b(?:sometimesfree\.biz|destinyfernandi\.com|travelfornamewalking\.ga|statisticline\.com|legendarytable\.com|weatherplllatform\.com|classicpartnerships\.com|specialadves\.com|storerightdesicion\.com|gabriellalovecats\.com|transandfiestas\.ga|trackstatisticsss\.com|actraffic\.com|adtrafficjam\.com|bullgoesdown\.com|digestcolect\.com)|\b45\.9\.148\.48\b</regex>
+    <description>WordPress: Balada Injector domain or IP indicator in web access log from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_balada,attack,</group>
+  </rule>
+
+  <rule id="100954" level="12">
+    <if_sid>31301, 31410</if_sid>
+    <regex type="pcre2">(?i)\b(?:sometimesfree\.biz|destinyfernandi\.com|travelfornamewalking\.ga|statisticline\.com|legendarytable\.com|weatherplllatform\.com|classicpartnerships\.com|specialadves\.com|storerightdesicion\.com|gabriellalovecats\.com|transandfiestas\.ga|trackstatisticsss\.com|actraffic\.com|adtrafficjam\.com|bullgoesdown\.com|digestcolect\.com)|\b45\.9\.148\.48\b</regex>
+    <description>WordPress: Balada Injector domain or IP indicator in nginx error log</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_balada,attack,</group>
+  </rule>
+
+  <rule id="100955" level="13">
+    <if_sid>1</if_sid>
+    <regex type="pcre2">(?i)\b(?:sometimesfree\.biz|destinyfernandi\.com|travelfornamewalking\.ga|statisticline\.com|legendarytable\.com|weatherplllatform\.com|classicpartnerships\.com|specialadves\.com|storerightdesicion\.com|gabriellalovecats\.com|transandfiestas\.ga|trackstatisticsss\.com|actraffic\.com|adtrafficjam\.com|bullgoesdown\.com|digestcolect\.com)|\b45\.9\.148\.48\b</regex>
+    <description>WordPress: Balada Injector domain or IP indicator in log</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_balada,attack,</group>
+  </rule>
+
+  <rule id="100956" level="14">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)/wp-content/(?:uploads|mu-plugins)/.*\.php$</field>
+    <description>WordPress: PHP file added or modified under uploads or mu-plugins ($(file))</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>syscheck,attack,</group>
+  </rule>
+
+  <rule id="100957" level="10">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">(?i)/(?:wp-config\.php|\.htaccess)$|/wp-content/themes/[^/]+/(?:functions|404)\.php$</field>
+    <description>WordPress: critical configuration or theme file added or modified ($(file))</description>
+    <mitre>
+      <id>T1565.001</id>
+    </mitre>
+    <group>syscheck,</group>
+  </rule>
+
+</group>

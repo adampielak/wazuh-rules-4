@@ -1,0 +1,14 @@
+<group name="dns_monitor,">
+  <rule id="299062" level="2" overwrite="yes">
+    <if_sid>201204, 201205, 201206, 201207</if_sid>
+    <field name="dns_query" type="pcre2">(?i)(\.(azure\.com|amazonaws\.com|azurefd\.net|sharepoint\.com|windows\.net|cloudflarestorage\.com|fbcdn\.net|akadns\.net|awswaf\.com|cloudfront\.net|msedge\.net|teamviewer\.com|sentry\.io|surbl\.org|msbl\.org|support-intelligence\.net|dnsbl\.example|spamhaus\.org)\.?$|^(_amazonses|_mta-sts|default\._bimi|_cpanel-dcv[^.]*|msoid|_domainkey)\.)</field>
+    <description>DNS Monitor: $(dns_type) query for $(dns_query) to known cloud, CDN or DNSBL zone (suppressed)</description>
+  </rule>
+
+  <rule id="299065" level="2" overwrite="yes">
+    <if_sid>201204, 201205, 201206, 201207</if_sid>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)(\.(azure\.com|amazonaws\.com|azurefd\.net|sharepoint\.com|windows\.net|cloudflarestorage\.com|fbcdn\.net|akadns\.net|awswaf\.com|cloudfront\.net|msedge\.net|teamviewer\.com|sentry\.io|surbl\.org|msbl\.org|support-intelligence\.net|dnsbl\.example|spamhaus\.org)\.?$|^(_amazonses|_mta-sts|default\._bimi|_cpanel-dcv[^.]*|msoid|_domainkey)\.)</field>
+    <regex type="pcre2" negate="yes">(?:\+|q:) (?:TXT|NULL)\? (?!\S*(?:_domainkey|_dmarc)\.)(?=\S*[A-Za-z0-9]{16})(?=\S*\.\S*\.\S*\.)</regex>
+    <description>DNS Monitor: $(dns_type) query for $(dns_query) via $(dst_ip) matches tunneling heuristics (suppressed, see 299066)</description>
+  </rule>
+</group>

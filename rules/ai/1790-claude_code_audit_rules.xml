@@ -1,0 +1,43 @@
+<group name="claude_code,otel,claude_code_audit,">
+  <rule id="205003" level="0">
+    <decoded_as>json</decoded_as>
+    <regex type="pcre2">"key":"service\.name","value":\{"stringValue":"claude-code"\}</regex>
+    <description>Claude Code: audit event</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="205004" level="7">
+    <if_sid>205003</if_sid>
+    <regex type="pcre2">^(?=.*"claude_code\.tool_decision")(?=.*"key":"decision","value":\{"stringValue":"reject")</regex>
+    <description>Claude Code: tool call rejected</description>
+    <group>claude_code_anomaly,</group>
+  </rule>
+
+  <rule id="205005" level="5">
+    <if_sid>205003</if_sid>
+    <regex type="pcre2">"claude_code\.api_error"</regex>
+    <description>Claude Code: API request failed</description>
+    <group>claude_code_anomaly,</group>
+  </rule>
+
+  <rule id="205006" level="8">
+    <if_sid>205003</if_sid>
+    <regex type="pcre2">"claude_code\.(?:safety_event|api_refusal)"</regex>
+    <description>Claude Code: safety check or model refusal</description>
+    <group>claude_code_anomaly,</group>
+  </rule>
+
+  <rule id="205007" level="6">
+    <if_sid>205003</if_sid>
+    <regex type="pcre2">"claude_code\.permission_mode_changed"</regex>
+    <description>Claude Code: permission mode changed</description>
+    <group>claude_code_config,</group>
+  </rule>
+
+  <rule id="205008" level="3">
+    <if_sid>205003</if_sid>
+    <regex type="pcre2">"claude_code\.(?:managed_settings_resolved|mcp_server_connection|plugin_loaded)"</regex>
+    <description>Claude Code: managed settings, MCP server or plugin state event</description>
+    <group>claude_code_config,</group>
+  </rule>
+</group>

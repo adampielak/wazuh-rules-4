@@ -1,0 +1,159 @@
+<group name="falco,falco_syslog,">
+
+  
+  <rule id="232600" level="3">
+    <decoded_as>falco-syslog-json</decoded_as>
+    <description>Falco: runtime security event on $(hostname)</description>
+    <group>falco_event,</group>
+  </rule>
+
+  
+  <rule id="232601" level="3">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Debug$</field>
+    <description>Falco: Debug priority event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_debug,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232602" level="5">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Informational$</field>
+    <description>Falco: Informational priority event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_info,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232603" level="7">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Notice$</field>
+    <description>Falco: Notice priority event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_notice,</group>
+  </rule>
+
+  
+  <rule id="232604" level="8">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Warning$</field>
+    <description>Falco: Warning priority event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_warning,</group>
+    <mitre>
+      <id>T1083</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232605" level="10">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Error$</field>
+    <description>Falco: Error priority event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_error,</group>
+  </rule>
+
+  
+  <rule id="232606" level="10">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Critical$</field>
+    <description>Falco: Critical priority event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_critical,</group>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232607" level="12">
+    <if_sid>232600</if_sid>
+    <field name="priority">^Emergency$|^Alert$</field>
+    <description>Falco: EMERGENCY/ALERT event on $(hostname) - rule: $(rule)</description>
+    <group>falco_event,falco_emergency,</group>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+  </rule>
+
+  
+  
+  <rule id="232610" level="8">
+    <if_sid>232603</if_sid>
+    <field name="rule">^Run shell untrusted$|^Run shell in container$|^Spawned Shell$</field>
+    <description>Falco: shell spawned by untrusted process on $(hostname) - investigate $(output)</description>
+    <group>falco_event,falco_shell,falco_notice,</group>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+
+  <rule id="232609" level="0">
+    <if_sid>232603</if_sid>
+    <hostname>^example-web01$|^example-web02$|^example-web03$</hostname>
+    <field name="rule">^Run shell untrusted$</field>
+    <field name="output_fields.proc.pexe">^/usr/sbin/apache2$</field>
+    <field name="output_fields.user.name">^www-data$</field>
+    <field name="output_fields.proc.cmdline">^sh -c -- head -n1 /etc/example-release$</field>
+    <description>Falco: known release file check by apache2 on $(hostname) - not alerted</description>
+    <group>falco_event,falco_known_benign,</group>
+  </rule>
+
+  
+  <rule id="232611" level="10" frequency="10" timeframe="60">
+    <if_matched_sid>232610</if_matched_sid>
+    <description>Falco: repeated untrusted shell spawns on $(hostname) - possible RCE or web shell activity</description>
+    <group>falco_event,falco_shell,falco_rce,</group>
+    <mitre>
+      <id>T1059</id>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  
+  
+  <rule id="232612" level="8">
+    <if_sid>232604</if_sid>
+    <field name="rule">^Read sensitive file untrusted$|^Read sensitive file by root$|^Read Shell Configuration File$</field>
+    <description>Falco: sensitive file read on $(hostname) - possible credential access</description>
+    <group>falco_event,falco_file_read,falco_warning,</group>
+    <mitre>
+      <id>T1083</id>
+      <id>T1552</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232613" level="12">
+    <if_sid>232600</if_sid>
+    <field name="rule" type="pcre2">Container Escape|Namespace Escape|Privilege Escalation|Breakout</field>
+    <description>Falco: container escape attempt on $(hostname) - CRITICAL</description>
+    <group>falco_event,falco_container_escape,</group>
+    <mitre>
+      <id>T1611</id>
+      <id>T1068</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232614" level="7">
+    <if_sid>232600</if_sid>
+    <field name="rule" type="pcre2">Network Tool Launched|Contact IP Range|Unexpected outbound connection|wget|curl</field>
+    <description>Falco: network tool execution or unexpected connection on $(hostname)</description>
+    <group>falco_event,falco_network,</group>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232615" level="8">
+    <if_sid>232600</if_sid>
+    <field name="rule" type="pcre2">Write below root|Write below etc|Modifying shell configuration</field>
+    <description>Falco: system file write detected on $(hostname) - possible persistence</description>
+    <group>falco_event,falco_file_write,</group>
+    <mitre>
+      <id>T1543</id>
+    </mitre>
+  </rule>
+
+</group>

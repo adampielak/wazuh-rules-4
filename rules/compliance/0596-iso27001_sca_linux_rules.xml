@@ -1,0 +1,596 @@
+<group name="iso27001_2022,sca,iso27001_sca_evidence,">
+  <rule id="122200" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701001$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.5.9: $(sca.check.title) - failed</description>
+    <group>iso27001_A_5_9,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122201" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701001$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.5.9: $(sca.check.title) - passed</description>
+    <group>iso27001_A_5_9,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122202" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701002$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.2: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_2,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122203" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701002$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.2: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_2,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122204" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701003$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.2: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_2,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122205" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701003$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.2: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_2,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122206" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701004$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.5: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_5,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122207" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701004$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.5: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_5,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122208" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701005$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.5.17: $(sca.check.title) - failed</description>
+    <group>iso27001_A_5_17,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122209" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701005$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.5.17: $(sca.check.title) - passed</description>
+    <group>iso27001_A_5_17,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122210" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701006$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.5: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_5,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122211" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701006$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.5: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_5,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122212" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701007$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.5.18: $(sca.check.title) - failed</description>
+    <group>iso27001_A_5_18,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122213" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701007$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.5.18: $(sca.check.title) - passed</description>
+    <group>iso27001_A_5_18,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122214" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701008$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.2: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_2,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122215" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701008$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.2: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_2,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122216" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701009$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.18: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_18,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122217" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701009$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.18: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_18,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122218" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701010$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122219" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701010$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122220" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701011$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122221" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701011$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122222" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701012$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122223" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701012$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122224" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701013$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122225" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701013$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.15: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_15,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122226" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701014$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.16: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_16,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122227" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701014$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.16: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_16,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122228" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701015$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.17: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_17,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122229" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701015$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.17: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_17,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122230" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701016$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.20: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_20,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122231" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701016$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.20: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_20,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122232" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701017$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.22: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_22,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122233" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701017$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.22: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_22,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122234" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701018$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.20: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_20,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122235" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701018$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.20: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_20,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122236" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701019$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.24: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_24,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122237" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701019$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.24: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_24,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122238" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701020$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.24: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_24,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122239" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701020$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.24: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_24,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122240" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701021$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.8: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_8,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122241" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701021$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.8: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_8,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122242" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701022$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.7: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_7,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122243" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701022$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.7: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_7,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122244" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701023$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.12: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_12,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122245" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701023$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.12: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_12,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122246" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701024$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.7.10: $(sca.check.title) - failed</description>
+    <group>iso27001_A_7_10,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122247" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701024$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.7.10: $(sca.check.title) - passed</description>
+    <group>iso27001_A_7_10,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122248" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701025$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.13: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_13,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122249" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701025$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.13: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_13,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122250" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701026$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.6: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_6,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122251" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701026$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.6: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_6,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122252" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701027$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.21: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_21,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122253" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701027$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.21: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_21,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122254" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701028$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.23: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_23,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122255" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701028$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.23: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_23,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122256" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701029$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.26: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_26,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122257" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701029$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.26: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_26,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122258" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701030$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.31: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_31,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122259" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701030$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.31: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_31,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122260" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701031$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.32: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_32,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122261" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701031$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.32: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_32,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122262" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701032$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.32: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_32,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122263" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701032$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.32: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_32,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122264" level="7">
+    <if_sid>19007</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701033$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.34: $(sca.check.title) - failed</description>
+    <group>iso27001_A_8_34,iso27001_sca,evidence_fail,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="122265" level="3">
+    <if_sid>19008</if_sid>
+    <field name="sca.policy" type="pcre2">^ISO/IEC\ 27001:2022\ Linux\ Endpoint\ Evidence$</field>
+    <field name="sca.check.id">^2701033$</field>
+    <description>SCA: ISO/IEC 27001:2022 A.8.34: $(sca.check.title) - passed</description>
+    <group>iso27001_A_8_34,iso27001_sca,evidence_pass,technical_evidence,</group>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

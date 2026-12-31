@@ -1,0 +1,19 @@
+<group name="vaultwarden,vaultwarden_rules,">
+  <rule id="120300" level="10">
+    <if_sid>1002</if_sid>
+    <match>vaultwarden::api::identity][ERROR</match>
+    <description>Vaultwarden: login failure</description>
+  </rule>
+  <rule id="120301" level="3">
+    <decoded_as>vaultwarden-login-success</decoded_as>
+    <match>vaultwarden::api::identity][INFO</match>
+    <description>Vaultwarden: login success</description>
+  </rule>
+</group>
+<group name="vaultwarden,syslog,">
+  <rule id="120302" level="5">
+    <match>Username or password is incorrect</match>
+    <group>vaultwarden,authentication_failed</group>
+    <description>Vaultwarden: User Login Failed</description>
+  </rule>
+</group>

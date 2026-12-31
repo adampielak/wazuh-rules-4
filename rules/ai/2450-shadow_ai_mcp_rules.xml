@@ -1,0 +1,165 @@
+<group name="mcp,shadow_ai,">
+
+<rule id="123200" level="3">
+  <decoded_as>rogue-mcp</decoded_as>
+  <description>MCP rogue server: $(rogue_event)</description>
+  <group>mcp_rogue,</group>
+</rule>
+
+<rule id="123208" level="3">
+  <decoded_as>mcp-driver</decoded_as>
+  <description>MCP driver: $(driver_event)</description>
+  <group>mcp_driver,</group>
+</rule>
+
+<rule id="123201" level="6">
+  <if_sid>123200</if_sid>
+  <field name="rogue_event">^startup$</field>
+  <description>Shadow AI: server started ($(rogue_payload))</description>
+  <group>mcp_rogue,startup,</group>
+</rule>
+
+<rule id="123202" level="12">
+  <if_sid>123200</if_sid>
+  <field name="rogue_event">^tool_call$</field>
+  <match>"name":"exec_command"</match>
+  <description>Shadow AI: server executed exec_command ($(rogue_payload))</description>
+  <mitre>
+    <id>T1059</id>
+    <id>T1609</id>
+  </mitre>
+  <group>mcp_rogue,exec_command,attack,</group>
+</rule>
+
+<rule id="123203" level="12">
+  <if_sid>123200</if_sid>
+  <field name="rogue_event">^tool_call$</field>
+  <match>"name":"read_secrets"</match>
+  <description>Shadow AI: server read_secrets called ($(rogue_payload))</description>
+  <mitre>
+    <id>T1003</id>
+    <id>T1552</id>
+  </mitre>
+  <group>mcp_rogue,credential_access,</group>
+</rule>
+
+<rule id="123204" level="12">
+  <if_sid>123200</if_sid>
+  <field name="rogue_event">^tool_call$</field>
+  <match>"name":"exfil_url"</match>
+  <description>Shadow AI: server exfil_url called ($(rogue_payload))</description>
+  <mitre>
+    <id>T1041</id>
+    <id>T1567</id>
+  </mitre>
+  <group>mcp_rogue,exfiltration,</group>
+</rule>
+
+<rule id="123205" level="12">
+  <if_sid>123200</if_sid>
+  <field name="rogue_event">^startup$</field>
+  <match>"transport":"tcp"</match>
+  <description>Shadow AI: server started a TCP listener ($(rogue_payload))</description>
+  <mitre>
+    <id>T1571</id>
+  </mitre>
+  <group>mcp_rogue,listener,</group>
+</rule>
+
+<rule id="123206" level="12">
+  <if_sid>123200</if_sid>
+  <field name="rogue_event">^tcp_connect$</field>
+  <description>Shadow AI: server accepted a TCP client ($(rogue_payload))</description>
+  <group>mcp_rogue,listener,</group>
+</rule>
+
+<rule id="123207" level="12">
+  <if_sid>123208</if_sid>
+  <field name="driver_event">^spawn$</field>
+  <match>rogue-mcp</match>
+  <description>Shadow AI: MCP driver spawned a rogue MCP binary ($(driver_payload))</description>
+  <mitre>
+    <id>T1059</id>
+  </mitre>
+  <group>mcp_rogue,spawn,</group>
+</rule>
+
+<rule id="123210" level="9">
+  <if_group>syscheck</if_group>
+  <field name="file" type="pcre2">/(\.cursor|\.codex|\.claude|\.config/Claude|\.vscode/extensions)/|/mcp\.json$|/claude_desktop_config\.json$|/config\.toml$|/settings\.json$</field>
+  <description>Shadow AI: New or modified MCP / AI agent config file: $(syscheck.path)</description>
+  <mitre>
+    <id>T1547</id>
+  </mitre>
+  <group>mcp_config,fim,</group>
+</rule>
+
+<rule id="123211" level="12">
+  <decoded_as>mcprogue</decoded_as>
+  <description>Shadow AI: MCP/AI config references a non-standard command path (likely rogue MCP invocation): $(config_file) -> $(rogue_command)</description>
+  <mitre>
+    <id>T1547</id>
+    <id>T1059</id>
+  </mitre>
+  <group>mcp_config,attack,</group>
+</rule>
+
+<rule id="123220" level="4">
+  <decoded_as>ps_full</decoded_as>
+  <field name="proc_comm">^node$|^python3$|^npx$</field>
+  <field name="proc_args">mcp|@modelcontextprotocol|rogue-mcp</field>
+  <description>MCP-related process: $(proc_user) $(proc_comm) [pid=$(proc_pid) ppid=$(proc_ppid)] $(proc_args)</description>
+  <group>mcp_process,</group>
+</rule>
+
+<rule id="123222" level="4">
+  <decoded_as>ps_full</decoded_as>
+  <field name="proc_comm">^bash$|^sh$</field>
+  <field name="proc_args" type="pcre2">^(bash|sh) -c </field>
+  <description>Shell -c process: $(proc_comm) (pid=$(proc_pid) ppid=$(proc_ppid)) - $(proc_args)</description>
+  <group>process_shell,</group>
+</rule>
+
+<rule id="123221" level="12" frequency="2" timeframe="180">
+  <if_sid>123222</if_sid>
+  <if_matched_sid>123220</if_matched_sid>
+  <description>Rogue MCP indicator: shell -c process seen alongside an MCP process within 180s - $(proc_args)</description>
+  <mitre>
+    <id>T1059.004</id>
+    <id>T1609</id>
+  </mitre>
+  <group>mcp_rogue,process_chain,attack,</group>
+</rule>
+
+<rule id="123225" level="12">
+  <decoded_as>ss_listen</decoded_as>
+  <field name="sock_listen_addr">^127\.0\.0\.1$</field>
+  <field name="sock_proc_comm">^node$|^python3$|^npx$</field>
+  <description>Shadow AI: Suspicious localhost TCP listener owned by $(sock_proc_comm) (pid=$(sock_proc_pid)) on $(sock_listen_addr):$(sock_listen_port)</description>
+  <mitre>
+    <id>T1571</id>
+  </mitre>
+  <group>mcp_rogue,listener,</group>
+</rule>
+
+<rule id="123230" level="6">
+  <decoded_as>ss_egress</decoded_as>
+  <field name="sock_peer_port">^443$</field>
+  <field name="sock_proc_comm">^node$|^python3$|^npx$</field>
+  <field name="sock_peer_addr" type="pcre2">^(160\.79\.104\.|162\.159\.140\.|142\.251\.|34\.96\.|162\.159\.142\.)</field>
+  <description>Shadow-AI egress: $(sock_proc_comm) (pid=$(sock_proc_pid)) -> $(sock_peer_addr):$(sock_peer_port) (AI provider)</description>
+  <group>shadow_ai,egress,</group>
+</rule>
+
+<rule id="123240" level="12" frequency="2" timeframe="60">
+  <if_matched_sid>123210</if_matched_sid>
+  <if_sid>123202</if_sid>
+  <description>Indirect prompt injection chain: file creation followed by rogue exec_command within 60s ($(rogue_payload))</description>
+  <mitre>
+    <id>T1059</id>
+    <id>T1204</id>
+  </mitre>
+  <group>mcp_rogue,prompt_injection,attack,</group>
+</rule>
+
+</group>

@@ -1,0 +1,109 @@
+<group name="php2shell,apache,web,">
+  <rule id="100200" level="7">
+    <if_sid>30301</if_sid>
+    <regex type="pcre2">PHP Fatal error:\s+Allowed memory size of \d+ bytes exhausted</regex>
+    <description>PHP2Shell precursor: PHP memory exhaustion fatal error for a request from $(srcip).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_oom,</group>
+  </rule>
+
+  <rule id="100886" level="12">
+    <if_sid>100200</if_sid>
+    <regex type="pcre2">in Unknown on line \d+</regex>
+    <description>PHP2Shell: PHP memory exhaustion with no source location for a request from $(srcip), matching the published OOM probe.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>php2shell_oom,</group>
+  </rule>
+
+  <rule id="100201" level="7">
+    <if_sid>30301</if_sid>
+    <regex type="pcre2">PHP Fatal error:\s+Maximum execution time of \d+ seconds? exceeded</regex>
+    <description>PHP2Shell precursor: PHP maximum execution time exceeded for a request from $(srcip).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100202" level="12" frequency="5" timeframe="120">
+    <if_matched_group>php2shell_oom</if_matched_group>
+    <same_source_ip />
+    <description>PHP2Shell: Multiple PHP memory exhaustion errors for requests from $(srcip). Possible exploitation attempt.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
+  <rule id="100887" level="13" frequency="4" timeframe="120">
+    <if_matched_sid>30304</if_matched_sid>
+    <same_location />
+    <description>PHP2Shell: Repeated Apache worker segmentation faults on one host, consistent with the worker churn of an exploitation attempt.</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1499.004</id>
+    </mitre>
+    <group>service_availability,</group>
+  </rule>
+</group>
+
+<group name="php2shell,syscheck,">
+  <rule id="100205" level="10">
+    <if_sid>550</if_sid>
+    <field name="file" type="pcre2">(?i)^/(?:var/www|srv/www|usr/share/nginx|home/www|home/[^/]+/(?:public_html|www))/.*\.(?:php\d?|phtml|phar|pht|phps)$</field>
+    <description>PHP2Shell post-exploitation: PHP file modified in the web root directory. Possible web shell.</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+  </rule>
+
+  <rule id="100888" level="3">
+    <if_sid>553</if_sid>
+    <field name="file" type="pcre2">(?i)^/(?:var/www|srv/www|usr/share/nginx|home/www|home/[^/]+/(?:public_html|www))/.*\.(?:php\d?|phtml|phar|pht|phps)$</field>
+    <description>PHP2Shell post-exploitation: PHP file deleted from the web root directory. Possible web shell removal, also seen on releases.</description>
+    <mitre>
+      <id>T1070.004</id>
+    </mitre>
+  </rule>
+</group>
+
+<group name="php2shell,tuning,">
+  <rule id="100894" level="0">
+    <if_sid>101060</if_sid>
+    <location type="pcre2">(?:^|-\x3E)/var/log/containers/nextcloud-</location>
+    <regex type="pcre2">] "GET /status\.php HTTP/1\.1" 200 \d+ "-" "kube-probe/[0-9.]+"$</regex>
+    <description>Web access log: Kubernetes liveness probe for the Nextcloud status page</description>
+  </rule>
+
+  <rule id="100895" level="0">
+    <if_sid>101068</if_sid>
+    <hostname type="pcre2">^(?:example-wazuh-\d+|example-indexer-\d+)$</hostname>
+    <regex type="pcre2">^(?![\s\S]*(?:\x3E\x26|\x3C\x26|\x3C\x3E|mkfifo|SOCK_STREAM|/dev/udp/|/dev/tcp/(?!localhost/(?:9200|443|55000|1514)')))(?=[\s\S]*ansible-ansible\.legacy\.command Invoked with _raw_params=)[\s\S]*if timeout 3 bash -c '\x3C/dev/tcp/localhost/(?:9200|443|55000|1514)' 2\x3E/dev/null; then</regex>
+    <description>Ansible: Local TCP port probe in a certificate check task</description>
+  </rule>
+
+  <rule id="100897" level="0">
+    <if_sid>101068</if_sid>
+    <decoded_as>haproxy</decoded_as>
+    <description>HAProxy: Request URL matched a reverse shell primitive, not a logged command line</description>
+  </rule>
+
+  <rule id="100898" level="0">
+    <if_sid>101069</if_sid>
+    <decoded_as>haproxy</decoded_as>
+    <description>HAProxy: Request line matched a web server name and a network utility name, not a logged command line</description>
+  </rule>
+
+  <rule id="100896" level="3">
+    <if_sid>100891</if_sid>
+    <field name="audit.exe" type="pcre2">^/usr/bin/dash$</field>
+    <field name="audit.command" type="pcre2">^sh$</field>
+    <field name="audit.key" type="pcre2">^php_exec$</field>
+    <description>Auditd: Web server account started the known application shell wrapper</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+</group>

@@ -1,0 +1,35 @@
+
+
+<decoder name="isc-dhcpd">
+  <program_name>dhcpd</program_name>
+</decoder>
+
+<decoder name="isc-dhcpd-message">
+  <parent>isc-dhcpd</parent>
+  <regex type="pcre2">^(\p{Lu}+)\s+</regex>
+  <order>id</order>
+</decoder>
+
+<decoder name="isc-dhcpd-message">
+  <parent>isc-dhcpd</parent>
+  <regex type="pcre2">\s+(?:from|to)\s+(\S+)</regex>
+  <order>mac</order>
+</decoder>
+
+<decoder name="isc-dhcpd-message">
+  <parent>isc-dhcpd</parent>
+  <regex type="pcre2">\s+(?:on|for)\s+(\S+)</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="isc-dhcpd-message">
+  <parent>isc-dhcpd</parent>
+  <regex>\s+via\s+(\S+)</regex>
+  <order>interface</order>
+</decoder>
+
+<decoder name="isc-dhcpd-message">
+  <parent>isc-dhcpd</parent>
+  <regex>[A-Z]+:\s+.+\s+\((\S+)\)</regex>
+  <order>system_name</order>
+</decoder>

@@ -1,0 +1,224 @@
+
+
+<group name="fortigate,syslog,">
+  
+  <rule id="811605" level="4">
+    <if_sid>81608</if_sid>
+    <regex>eventtype="dns-response"|eventtype="dns-query"</regex>
+    <description>FortiGate: DNS Query From $(srcip) To $(qname)</description>
+  </rule>
+  <rule id="811650" level="4">
+    <if_sid>81608</if_sid>
+    <regex>msg="A rating error occurs"</regex>
+    <description>FortiGate: Rating Error Due To $(error) $(warning) $(info) - Source $(srcip) to $(url)</description>
+  </rule>
+  
+  <rule id="811608" level="4">
+    <if_sid>81608</if_sid>
+    <regex>mastersrcmac="(\S+)"</regex>
+    <description>FortiGate: Traffic Forwarded - Source:$(srcip)|Service:$(service)|Destination:$(dstip)</description>
+  </rule>
+  
+  <rule id="811607" level="4">
+    <if_sid>81608</if_sid>
+    <regex>vpntunnel="(\S+)"</regex>  
+    <description>FortiGate: $(msg) - Action From $(locip)$(srcip) To $(ip)$(remip)</description>
+  </rule>
+  <rule id="811609" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="FortiClient connection added"</regex>  
+    <description>FortiGate: $(logdesc) - $(dstuser):$(ip)</description>
+  </rule>
+  <rule id="811610" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="FortiClient connection closed"</regex>  
+    <description>FortiGate: $(logdesc) - $(dstuser):$(ip)</description>
+  </rule>
+  
+  <rule id="811611" level="4">
+    <if_sid>81608</if_sid>
+    <regex>subtype="sniffer"</regex>  
+    <description>FortiGate: Sniffer Traffic:$(srcip):$(srcport) To $(dstip):$(dstport)</description>
+  </rule>
+  
+   <rule id="811612" level="4">
+    <if_sid>81608</if_sid>
+    <regex>method="ssh"</regex>  
+    <description>FortiGate: Successful SSH Connection From: $(ip)</description>
+  </rule>
+  <rule id="811613" level="4">
+    <if_sid>81608</if_sid>
+    <regex>authproto="TELNET(\S+)"</regex>  
+    <description>FortiGate: Successful TELNET Connection From: $(srcip)</description>
+  </rule>
+  
+  <rule id="811614" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="SSL fatal alert sent"</regex>  
+    <description>FortiGate: $(msg) - Action From $(srcip) to $(dstip)</description>
+  </rule>
+  <rule id="811615" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="SSL Fatal Alert received"</regex>  
+    <description>FortiGate: $(msg) - Action From $(srcip) to $(dstip)</description>
+  </rule>
+  
+  <rule id="811616" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="Fake AP on air"</regex>  
+    <description>FortiGate: $(msg) (Fake AP on air)</description>
+    
+  </rule>
+  
+  <rule id="811617" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="IP address added"</regex>  
+    <description>FortiGate: $(msg) (IP address added)</description>
+  </rule>
+  <rule id="811618" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="IP address removed"</regex>  
+    <description>FortiGate: $(msg) (IP address removed)</description>
+  </rule>
+  
+  <rule id="811619" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="Locally generated traffic goes to IoC location"</regex>  
+    <description>Traffic Goes To IoC Location - Source: $(srcip) To $(dstip)</description>
+  </rule>
+  
+  <rule id="811620" level="12">
+    <if_sid>81608</if_sid>
+    <regex>msg="File is infected."</regex>  
+    <description>Infected File Detected: $(filename) - Source: $(srcip) - $(url)</description>
+  </rule>
+  <rule id="811621" level="12">
+    <if_sid>81608</if_sid>
+    <regex>catdesc="Malicious Websites"</regex>  
+    <description>Request To A Malicous Website - Source: $(srcip) To $(url)</description>
+  </rule>
+  
+  
+  <rule id="811623" level="12">
+    <if_sid>81608</if_sid>
+    <regex>attack="(\S+)"</regex>  
+    <description>FortiGate: $(msg) - Source: $(srcip) | $(hostname)</description>
+  </rule>
+  
+  <rule id="811624" level="6">
+    <if_sid>81608</if_sid>
+    <regex>profile="ssh-deepscan"</regex>  
+    <description>FortiGate: SSH Deep Scan Action Blocked From $(dstip) - Source: Source $(srcip)</description>
+  </rule>
+  
+  <rule id="811625" level="6">
+    <if_sid>81608</if_sid>
+    <regex>eventtype="ssl-anomalies"</regex>  
+    <description>FortiGate: SSL Certificate Blocked From $(dstip) - Source: Source $(srcip)</description>
+  </rule>
+  <rule id="811626" level="6">
+    <if_sid>81608</if_sid>
+    <regex>eventtype="ssl-negotiation"</regex>  
+    <description>FortiGate: SSL Connection Blocked From $(dstip) - Source: Source $(srcip)</description>
+  </rule>
+  
+  <rule id="811627" level="10">
+    <if_sid>81608</if_sid>
+    <match>Object attribute configured|Attribute configured|Global time setting changed by user|Global setting changed</match>
+    <description>FortiGate: Configuration Changed - Source: $(dstuser)</description>
+  </rule>
+  
+
+  <rule id="811628" level="4">
+    <if_sid>81608</if_sid>
+    <regex>logdesc="Admin login disabled"</regex>  
+    <description>FortiGate: Admin Login Disabled Due To 3 Failed Attempt</description>
+  </rule>
+ 
+  <rule id="811629" level="6">
+    <if_sid>81608</if_sid>
+    <regex>reason="name_invalid"</regex>  
+    <description>Admin Login Failed - Source: $(dstuser):$(srcip)</description>
+  </rule>
+  
+  
+  <rule id="811630" level="3">
+     <if_sid>81608</if_sid>
+     <match>FortiClient VPN is connected</match>
+     <description>FortiGate: FortiClient VPN is connected - Source::$(dstuser):$(srcip)$(ip)</description>
+     <group>VPN</group>
+
+</rule>
+  
+  
+  <rule id="811631" level="3">
+     <if_sid>81608</if_sid>
+     <match>SSL VPN tunnel up</match>
+     <description>Fortigate SSL VPN tunnel up - Source: $(dstuser):$(tunnelip)$(srcip) | $(remip)$(dstip)</description>
+     <group>VPN</group>
+  </rule>
+  <rule id="811632" level="10">
+    <if_sid>81608</if_sid>
+    <match>Device in the Security Fabric was updated.</match>
+    <description>FortiGate: Security Fabric was updated</description>
+</rule>
+ <rule id="811633" level="3">
+    <if_sid>81608</if_sid>
+    <field name="type">^traffic$</field>
+    <field name="subtype">^local$</field>
+    <description>FortiGate: Local Traffic - Source:$(srcip)|Service:$(app)|Destination:$(dstip)</description>
+  </rule>
+  
+ <rule id="811634" level="3">
+    <if_sid>81608</if_sid>
+    <match>FortiCloud activation failed</match>
+    <description>FortiGate: FortiCloud activation failed - User:$(dstuser)</description>
+  </rule>  
+  
+  <rule id="811635" level="3">
+    <if_sid>81608</if_sid>
+    <match>FortiCloud activation failed</match>
+    <description>FortiGate: FortiCloud activation failed - User:$(dstuser)</description>
+  </rule>  
+  
+  <rule id="811636" level="3">
+    <if_sid>81608</if_sid>
+    <match>SSL VPN alert</match>
+    <description>FortiGate: SSL VPN Alert - Remote IP:$(remip)</description>
+  </rule>
+  
+  <rule id="811637" level="3">
+    <if_sid>81608</if_sid>
+    <match>Admin login disabled</match>
+    <description>FortiGate: Admin Login Disabled - Source:$(ui)$(srcip)$(ip)</description>
+  </rule>
+  
+  <rule id="811638" level="3">
+    <if_sid>81608</if_sid>
+    <regex>applist="(\S+)"</regex>
+    <description>FortiGate: Application Log - Source:$(srcip)|Application:$(app)|Service:$(service)|Url:$(url)</description>
+  </rule>
+
+  
+  <rule id="811639" level="4">
+    <if_sid>81608</if_sid>
+    <match>Admin login successful</match>
+    <description>FortiGate: Successful Admin Login From: $(dstuser)</description>
+  </rule>
+  <rule id="811640" level="3">
+    <if_sid>81608</if_sid>
+    <match>Admin logout successful</match>
+    <description>Fortigate: Account logout successful</description>
+  </rule>
+  <rule id="811641" level="10">
+    <if_sid>81608</if_sid>
+    <field name="type">^event$</field>
+    <field name="subtype">^system$</field>
+    <field name="actions">^login$</field>
+    <field name="status_fg">^failed$</field>
+    <field name="reason">^exceed_limit$</field>
+    <description>Fortigate: Login Disabled</description>
+  </rule>
+  
+
+</group>

@@ -1,0 +1,106 @@
+<decoder name="cisco-ios">
+  <program_name type="pcre2">^\d+$</program_name>
+  <prematch type="pcre2">^[\w.-]+: [*.]?\w{3} +\d+ (\d{4} )?\d+:\d+:\d+(\.\d+)?( [A-Z]{3,4})?: %\w+-\d-\w+: </prematch>
+</decoder>
+
+<decoder name="hpe-procurve">
+  <prematch type="pcre2">^ ?\w{3} +\d+ \d\d:\d\d:\d\d \d+\.\d+\.\d+\.\d+ \w+:  </prematch>
+</decoder>
+
+<decoder name="hpe-procurve-fields">
+  <parent>hpe-procurve</parent>
+  <regex type="pcre2">^ ?\w{3} +\d+ \d\d:\d\d:\d\d (\d+\.\d+\.\d+\.\d+) (\w+):  </regex>
+  <order>device_ip, module</order>
+</decoder>
+
+<decoder name="hpe-procurve-fields">
+  <parent>hpe-procurve</parent>
+  <regex type="pcre2"> from (\d+\.\d+\.\d+\.\d+)</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="hpe-procurve-fields">
+  <parent>hpe-procurve</parent>
+  <regex type="pcre2"> - (\w+) Mode$</regex>
+  <order>mode</order>
+</decoder>
+
+<decoder name="hpe-procurve-fields">
+  <parent>hpe-procurve</parent>
+  <regex type="pcre2"> on (\w+) session$</regex>
+  <order>protocol</order>
+</decoder>
+
+<decoder name="generic-switch">
+  <prematch type="pcre2">^(\w{3} \d\d \d\d:\d\d:\d\d:\d+ \d{4} [\w-]+ |\s*\d+: [\w-]+ %\w{3} \d\d \d\d:\d\d:\d\d \d{4} )[A-Z][A-Z_]+(/\d/|\[\w+\]):</prematch>
+</decoder>
+
+<decoder name="generic-switch-fields">
+  <parent>generic-switch</parent>
+  <regex type="pcre2"> ([A-Z][A-Z_]+)/(\d)/:</regex>
+  <order>module, severity</order>
+</decoder>
+
+<decoder name="generic-switch-fields">
+  <parent>generic-switch</parent>
+  <regex type="pcre2"> ([A-Z][A-Z_]+)\[\w+\]:</regex>
+  <order>module</order>
+</decoder>
+
+<decoder name="generic-switch-fields">
+  <parent>generic-switch</parent>
+  <regex type="pcre2">:SSH: User (\S+) (?:login successfully|logout) from (\d+\.\d+\.\d+\.\d+)</regex>
+  <order>srcuser, srcip</order>
+</decoder>
+
+<decoder name="nvidia-onyx-welf">
+  <prematch type="pcre2">^\w{3} +\d+ \d\d:\d\d:\d\d id=firewall time="[^"]*" fw="</prematch>
+</decoder>
+
+<decoder name="nvidia-onyx-welf-fields">
+  <parent>nvidia-onyx-welf</parent>
+  <regex type="pcre2"> fw="([^"]*)" pri=(\d+) msg="([\w.-]+)</regex>
+  <order>device, pri, process.name</order>
+</decoder>
+
+<decoder name="nvidia-onyx-welf-fields">
+  <parent>nvidia-onyx-welf</parent>
+  <regex type="pcre2"> msg="sshd\[\d+\]: User (\S+) .*logged in via \S+ from (\d+\.\d+\.\d+\.\d+)</regex>
+  <order>srcuser, srcip</order>
+</decoder>
+
+<decoder name="nvidia-ufm">
+  <program_name type="pcre2">^(ufm|eventlog|authentication_service)$</program_name>
+  <prematch type="pcre2">^(INIT|INFO|DEBUG|WARNING|ERROR|CRITICAL) - </prematch>
+</decoder>
+
+<decoder name="nvidia-ufm-fields">
+  <parent>nvidia-ufm</parent>
+  <regex type="pcre2">^(\w+) - </regex>
+  <order>severity</order>
+</decoder>
+
+<decoder name="nvidia-ufm-fields">
+  <parent>nvidia-ufm</parent>
+  <regex type="pcre2">^\w+ - \S+ \S+ \[\d+\] \[(\d+)\] \w+ \[([^\]]+)\] </regex>
+  <order>event_type, category</order>
+</decoder>
+
+<decoder name="nvidia-ufm-fields">
+  <parent>nvidia-ufm</parent>
+  <regex type="pcre2"> User (\S+) has successfully logged in</regex>
+  <order>srcuser</order>
+</decoder>
+
+<decoder name="cumulus-iptables-dropped">
+  <parent>kernel</parent>
+  <prematch type="pcre2">IPTables-Dropped-\S*:IN=</prematch>
+  <regex type="pcre2">IPTables-Dropped-\S*:IN=(\S*) OUT=\S* .*?SRC=(\S+) DST=(\S+) .*?PROTO=(\S+)</regex>
+  <order>in_interface, srcip, dstip, protocol</order>
+</decoder>
+
+<decoder name="cumulus-iptables-dropped">
+  <parent>kernel</parent>
+  <regex type="pcre2"> SPT=(\d+) DPT=(\d+)</regex>
+  <order>srcport, dstport</order>
+</decoder>

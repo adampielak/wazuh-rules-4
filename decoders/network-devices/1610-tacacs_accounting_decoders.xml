@@ -1,0 +1,63 @@
+<decoder name="tacacs-acct">
+    <prematch type="pcre2">^[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d\t[^\t]+\t[^\t]*\t[^\t]*\t[^\t]*\t(?:start|stop|update)\t</prematch>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">^[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d\t([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t(start|stop|update)\t</regex>
+    <order>tacacs.nas, user, tacacs.tty, tacacs.rem_addr, action</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">^[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d\t[^\t]+\t[^\t]*\t[^\t]*\t(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\t</regex>
+    <order>srcip</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\ttask_id=(\d+)</regex>
+    <order>tacacs.task_id</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\tservice=([^\t]*)</regex>
+    <order>tacacs.service</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\tprotocol=([^\t]*)</regex>
+    <order>tacacs.protocol</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\tpriv-lvl=(\d+)</regex>
+    <order>tacacs.priv_lvl</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\tcmd=([^\t]*)</regex>
+    <order>tacacs.cmd</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\telapsed_time=(\d+)</regex>
+    <order>tacacs.elapsed_time</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\tevent=([^\t]*)</regex>
+    <order>tacacs.event</order>
+</decoder>
+
+<decoder name="tacacs-acct">
+    <parent>tacacs-acct</parent>
+    <regex type="pcre2">\treason="([^"]*)"</regex>
+    <order>tacacs.reason</order>
+</decoder>

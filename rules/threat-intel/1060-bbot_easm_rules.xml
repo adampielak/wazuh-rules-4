@@ -1,0 +1,247 @@
+<group name="bbot,bbot_scan,easm,">
+
+    <rule id="147000" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="bbot.event_type">\.+</field>
+    <description>BBOT: $(bbot.event_type) - $(bbot.data)</description>
+    <group>bbot,easm,</group>
+  </rule>
+
+    <rule id="147001" level="3">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">SCAN_START</field>
+    <description>BBOT: Scan started - $(bbot.data)</description>
+    <group>bbot,easm,scan_lifecycle,</group>
+  </rule>
+
+  <rule id="147002" level="3">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">SCAN_COMPLETE</field>
+    <description>BBOT: Scan completed - $(bbot.data)</description>
+    <group>bbot,easm,scan_lifecycle,</group>
+  </rule>
+
+  <rule id="147003" level="10">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">SCAN_ERROR</field>
+    <description>BBOT: Scan error - $(bbot.data)</description>
+    <group>bbot,easm,scan_lifecycle,error,</group>
+  </rule>
+
+    <rule id="147004" level="3">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">DNS_NAME</field>
+    <field name="bbot.is_new">false</field>
+    <description>BBOT: Known subdomain - $(bbot.data)</description>
+    <group>bbot,easm,dns,subdomain,</group>
+  </rule>
+
+  <rule id="147011" level="5">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">DNS_NAME</field>
+    <field name="bbot.is_new">true</field>
+    <description>BBOT: New subdomain discovered - $(bbot.data)</description>
+    <group>bbot,easm,dns,subdomain,new_finding,</group>
+  </rule>
+
+    <rule id="147020" level="5">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">OPEN_TCP_PORT</field>
+    <field name="bbot.is_new">false</field>
+    <description>BBOT: Known open port - $(bbot.data)</description>
+    <group>bbot,easm,port,open_port,</group>
+  </rule>
+
+  <rule id="147021" level="8">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">OPEN_TCP_PORT</field>
+    <field name="bbot.is_new">true</field>
+    <description>BBOT: New open port discovered - $(bbot.data)</description>
+    <group>bbot,easm,port,open_port,new_finding,</group>
+  </rule>
+
+    <rule id="147022" level="12">
+    <if_sid>147021</if_sid>
+    <field name="bbot.severity">HIGH|CRITICAL</field>
+    <description>BBOT: CRITICAL - High-risk port exposed externally - $(bbot.data)</description>
+    <group>bbot,easm,port,high_risk_port,new_finding,</group>
+  </rule>
+
+    <rule id="147030" level="5">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">FINDING</field>
+    <field name="bbot.severity">INFO</field>
+    <description>BBOT: Finding (INFO) - $(bbot.finding_name) on $(bbot.host)</description>
+    <group>bbot,easm,finding,</group>
+  </rule>
+
+  <rule id="147031" level="7">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">FINDING</field>
+    <field name="bbot.severity">LOW</field>
+    <description>BBOT: Finding (LOW) - $(bbot.finding_name) on $(bbot.host)</description>
+    <group>bbot,easm,finding,</group>
+  </rule>
+
+  <rule id="147032" level="10">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">FINDING</field>
+    <field name="bbot.severity">MEDIUM</field>
+    <description>BBOT: Finding (MEDIUM) - $(bbot.finding_name) on $(bbot.host)</description>
+    <group>bbot,easm,finding,</group>
+  </rule>
+
+  <rule id="147033" level="12">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">FINDING</field>
+    <field name="bbot.severity">HIGH</field>
+    <description>BBOT: Finding (HIGH) - $(bbot.finding_name) on $(bbot.host)</description>
+    <group>bbot,easm,finding,</group>
+  </rule>
+
+  <rule id="147034" level="14">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">FINDING</field>
+    <field name="bbot.severity">CRITICAL</field>
+    <description>BBOT: Finding (CRITICAL) - $(bbot.finding_name) on $(bbot.host)</description>
+    <group>bbot,easm,finding,critical,</group>
+  </rule>
+
+    <rule id="147040" level="14">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">VULNERABILITY</field>
+    <description>BBOT: External vulnerability confirmed - $(bbot.data) on $(bbot.host)</description>
+    <group>bbot,easm,vulnerability,critical,</group>
+  </rule>
+
+    <rule id="147050" level="3">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">TECHNOLOGY</field>
+    <field name="bbot.is_new">false</field>
+    <description>BBOT: Known technology - $(bbot.technology) on $(bbot.host)</description>
+    <group>bbot,easm,technology,</group>
+  </rule>
+
+  <rule id="147051" level="5">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">TECHNOLOGY</field>
+    <field name="bbot.is_new">true</field>
+    <description>BBOT: New technology detected - $(bbot.technology) on $(bbot.host)</description>
+    <group>bbot,easm,technology,new_finding,</group>
+  </rule>
+
+    <rule id="147060" level="3">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">URL</field>
+    <description>BBOT: Web endpoint - $(bbot.data)</description>
+    <group>bbot,easm,url,</group>
+  </rule>
+
+    <rule id="147070" level="5">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">EMAIL_ADDRESS</field>
+    <field name="bbot.is_new">false</field>
+    <description>BBOT: Known exposed email - $(bbot.data)</description>
+    <group>bbot,easm,email,</group>
+  </rule>
+
+  <rule id="147071" level="8">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">EMAIL_ADDRESS</field>
+    <field name="bbot.is_new">true</field>
+    <description>BBOT: New email address exposed - $(bbot.data)</description>
+    <group>bbot,easm,email,new_finding,</group>
+  </rule>
+
+    <rule id="147080" level="10">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">STORAGE_BUCKET</field>
+    <description>BBOT: Cloud storage bucket discovered - $(bbot.data)</description>
+    <group>bbot,easm,cloud,storage_bucket,</group>
+  </rule>
+
+    <rule id="147085" level="8">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">CODE_REPOSITORY</field>
+    <description>BBOT: Code repository found - $(bbot.data)</description>
+    <group>bbot,easm,code_repository,</group>
+  </rule>
+
+    <rule id="147090" level="14">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">PASSWORD</field>
+    <description>BBOT: CRITICAL - Credential leak detected - $(bbot.host)</description>
+    <group>bbot,easm,credential_leak,critical,</group>
+  </rule>
+
+  <rule id="147091" level="14">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">HASHED_PASSWORD</field>
+    <description>BBOT: CRITICAL - Hashed credential leak detected - $(bbot.host)</description>
+    <group>bbot,easm,credential_leak,critical,</group>
+  </rule>
+
+    <rule id="147095" level="3">
+    <if_sid>147000</if_sid>
+    <field name="bbot.event_type">WAF</field>
+    <description>BBOT: WAF detected - $(bbot.data) on $(bbot.host)</description>
+    <group>bbot,easm,waf,</group>
+  </rule>
+  
+  <rule id="100840" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="scan">^SCAN:</field>
+    <description>BBOT: Scanner event ($(type), scan $(scan))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100841" level="4">
+    <if_sid>100840</if_sid>
+    <field name="type">^DNS_NAME$</field>
+    <description>BBOT: New DNS_NAME $(data) (host $(data_json.url) $(netloc) $(resolved_hosts))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100842" level="7">
+    <if_sid>100840</if_sid>
+    <field name="type">^OPEN_TCP_PORT$</field>
+    <description>BBOT: New OPEN_TCP_PORT $(data) (host $(data_json.url) $(netloc) $(resolved_hosts))</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100843" level="5">
+    <if_sid>100840</if_sid>
+    <field name="type">^TECHNOLOGY$</field>
+    <description>BBOT: TECHNOLOGY fingerprint on $(data_json.url) $(netloc) $(resolved_hosts)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100844" level="10">
+    <if_sid>100840</if_sid>
+    <field name="type">^FINDING$</field>
+    <field name="data_json.confidence" type="pcre2">^HIGH$</field>
+    <description>BBOT: High-Confidence FINDING - $(data_json.name) on $(data_json.url) $(netloc) $(resolved_hosts)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100846" level="8">
+    <if_sid>100840</if_sid>
+    <field name="type">^WAF$</field>
+    <description>BBOT: WAF detected on $(data_json.host) - $(data_json.waf)</description>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="100849" level="0">
+    <if_sid>100840</if_sid>
+    <field name="type">^SCAN$</field>
+    <description>BBOT: Scan lifecycle $(data_json.name) - status $(data_json.status)</description>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

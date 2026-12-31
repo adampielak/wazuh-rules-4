@@ -1,0 +1,201 @@
+
+
+<decoder name="juniper">
+  <prematch>^\w+ \p \w+ \p\.+\p$</prematch>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>\w+ \p (\w+)</regex>
+  <order>info</order>
+</decoder>
+
+<decoder name="juniper-Child">
+    <parent>juniper</parent>
+    <regex>source-address="(\d+.\d+.\d+.\d+)"</regex>
+    <order>source-address</order>
+  </decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>source-port="(\d+)"</regex>
+  <order>source-port</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>destination-address="(\d+.\d+.\d+.\d+)"</regex>
+  <order>destination-address</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>destination-port="(\d+)"</regex>
+  <order>destination-port</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>connection-tag="(\d+)"</regex>
+  <order>connection-tag</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>service-name="(\w+\p*\w*)"</regex>
+  <order>service-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>nat-source-address="(\d+.\d+.\d+.\d+)"</regex>
+  <order>nat-source-address</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>nat-source-port="(\d+)"</regex>
+  <order>nat-source-port</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>nat-destination-address="(\d+.\d+.\d+.\d+)"</regex>
+  <order>nat-destination-address</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>nat-destination-port="(\d+)"</regex>
+  <order>nat-destination-port</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>nat-connection-tag="(\d+)"</regex>
+  <order>nat-connection-tag</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>src-nat-rule-type="(\w+\S*\w*)"</regex>
+  <order>src-nat-rule-type</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>src-nat-rule-name="(\w+\S*\w*)"</regex>
+  <order>src-nat-rule-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>dst-nat-rule-type="(\w+)"</regex>
+  <order>dst-nat-rule-type</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>dst-nat-rule-type="(\w+)"</regex>
+  <order>dst-nat-rule-type</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>protocol-id="(\d+)"</regex>
+  <order>protocol-id</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>policy-name="(\w+)"</regex>
+  <order>policy-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>source-zone-name="(\w+)"</regex>
+  <order>source-zone-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>destination-zone-name="(\w+)"</regex>
+  <order>destination-zone-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>source-vrf-name="(\w+\S*\w*)"</regex>
+  <order>source-vrf-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>destination-vrf-name="(\w+\S*\w*)"</regex>
+  <order>destination-vrf-name</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>session-id-32="(\d+)"</regex>
+  <order>session-id-32</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>username="(\w+\S*\w*)"</regex>
+  <order>username</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>roles="(\w+\S*\w*)"</regex>
+  <order>roles</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>packet-incoming-interface="(\w+)"</regex>
+  <order>packet-incoming-interface</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>application="(\w+)"</regex>
+  <order>application</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>nested-application="(\w+)"</regex>
+  <order>nested-application</order>
+</decoder>
+
+<decoder name="juniper-Child">
+  <parent>juniper</parent>
+  <regex>encrypted="(\w+)"</regex>
+  <order>encrypted</order>
+</decoder>
+
+<decoder name="juniper_dhcp_mac">
+  <prematch>DHCP/BOOTP chaddr ==</prematch>
+  <regex>\p(\w+.\d+)\p\.+chaddr == (\S+ \S+ \S+ \S+ \S+ \S+)</regex>
+  <order>dhcp_interface, srcmac</order>
+</decoder>
+
+<decoder name="juniper_dhcp_pdu">
+  <prematch>DHCP PDU from</prematch>
+  <regex>\p(\w+.\d+)\p\.+DHCP PDU from \S+ to (\d+.\d+.\d+.\d+)</regex>
+  <order>dhcp_interface, srcip</order>
+</decoder>
+<decoder name="juniper-srx-flow">
+  <program_name>^RT_FLOW$</program_name>
+  <prematch type="pcre2">RT_FLOW_SESSION_CLOSE:\s+session closed</prematch>
+</decoder>
+
+<decoder name="juniper-srx-flow-fields">
+  <parent>juniper-srx-flow</parent>
+  <regex type="pcre2">session closed ([^:]+):\s+(\d{1,3}(?:\.\d{1,3}){3})/(\d+)->(\d{1,3}(?:\.\d{1,3}){3})/(\d+)</regex>
+  <order>reason, srcip, srcport, dstip, dstport</order>
+</decoder>

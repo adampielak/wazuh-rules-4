@@ -1,0 +1,33 @@
+<decoder name="haproxy">
+  <program_name>^haproxy</program_name>
+</decoder>
+
+<decoder name="haproxy1">
+    <parent>haproxy</parent>
+    <regex>(\S+):(\S+) [(\S+)] (\S+) (\S+)/(\S+) (\S+/\S+/\S+/\S+/\S+) (\S+) (\S+)</regex>
+    <order>srcip, client_port, accept_date, frontend_name, backend_name, server_name, timer, status_code, response_lenght</order>
+</decoder>
+
+<decoder name="haproxy1">
+    <parent>haproxy</parent>
+    <regex offset="after_regex">- - (\S+) (\d+/\d+/\d+/\d+/\d+) (\d+/\d+)</regex>
+    <order>state, connections, queue</order>
+</decoder>
+
+<decoder name="haproxy1">
+    <parent>haproxy</parent>
+    <regex offset="after_regex">"(\w+) (\S+)</regex>
+    <order>http_method, http_url</order>
+</decoder>
+
+<decoder name="haproxy1">
+    <parent>haproxy</parent>
+    <regex>"\w+ (\S+) HTTP/</regex>
+    <order>url</order>
+</decoder>
+
+<decoder name="waf">
+    <parent>haproxy</parent>
+    <regex offset="after_parent">\.+ (\S+):(\d+) \.+ (\d+) (\d+) \w+ \w+ \S+ \S+ \S+ (\d+)/(\d+)/(\d+) "(\w+) (\S+)</regex>
+    <order>srcip,srcport,status_code,bytes,time_queue,time_backend,time_response,method,url</order>
+</decoder>

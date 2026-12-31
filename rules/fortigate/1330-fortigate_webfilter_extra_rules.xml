@@ -1,0 +1,33 @@
+<group name="fortigate,fortigate_webfilter,">
+
+  <rule id="600100" level="9">
+    <if_sid>100901,100902</if_sid>
+    <url type="pcre2">(?i)(union(?:\s|\+|%20|/\*.*?\*/)+(?:all(?:\s|\+|%20)+)?select|information_schema|sleep\s*\(\s*\d|benchmark\s*\(|extractvalue\s*\(|updatexml\s*\(|(?:'|%27)(?:\s|\+|%20)*(?:or|and)(?:\s|\+|%20)+(?:'|%27)?\d+(?:'|%27)?\s*=)</url>
+    <description>FortiGate WebFilter: SQL injection pattern in URL $(url) requested from $(srcip), action $(action).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_webfilter_sqli,attack,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="600101" level="9">
+    <if_sid>100901,100902</if_sid>
+    <url type="pcre2">(?i)(\x3Cscript|%3cscript|javascript:|%3csvg|\x3Csvg|onerror\s*=|onload\s*=|\x3Cimg[^\x3E]*onerror)</url>
+    <description>FortiGate WebFilter: cross-site scripting pattern in URL $(url) requested from $(srcip), action $(action).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_webfilter_xss,attack,pci_dss_6.5,</group>
+  </rule>
+
+  <rule id="600102" level="9">
+    <if_sid>100901,100902</if_sid>
+    <url type="pcre2">(?i)((?:\.\./|%2e%2e%2f|%2e%2e/|\.\.%2f){2,}|/etc/passwd|/windows/win\.ini|boot\.ini)</url>
+    <description>FortiGate WebFilter: path traversal pattern in URL $(url) requested from $(srcip), action $(action).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_webfilter_traversal,attack,pci_dss_6.5,</group>
+  </rule>
+
+</group>

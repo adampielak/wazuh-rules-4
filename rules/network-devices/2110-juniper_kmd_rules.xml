@@ -1,0 +1,39 @@
+<group name="juniper,junos_kmd,vpn,">
+  <rule id="200920" level="0">
+    <decoded_as>junos-kmd</decoded_as>
+    <description>Juniper SRX IKE: grouped kmd VPN messages</description>
+  </rule>
+
+  <rule id="200921" level="3">
+    <if_sid>200920</if_sid>
+    <field name="ike_error">^Timed out$</field>
+    <description>Juniper SRX IKE: $(negotiation) negotiation timed out for VPN $(vpn_name) with peer $(srcip)</description>
+    <mitre>
+      <id>T1133</id>
+    </mitre>
+  </rule>
+
+  <rule id="200922" level="5">
+    <if_sid>200920</if_sid>
+    <field name="ike_error">^No proposal chosen$</field>
+    <description>Juniper SRX IKE: $(negotiation) proposal mismatch for VPN $(vpn_name) with peer $(srcip)</description>
+  </rule>
+
+  <rule id="200923" level="6">
+    <if_sid>200920</if_sid>
+    <field name="ike_error">^IKE gateway configuration lookup failed</field>
+    <description>Juniper SRX IKE: negotiation attempt from unconfigured peer $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+  </rule>
+
+  <rule id="200924" level="8" frequency="8" timeframe="300">
+    <if_matched_sid>200923</if_matched_sid>
+    <same_source_ip />
+    <description>Juniper SRX IKE: repeated negotiation attempts from unconfigured peer $(srcip)</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+  </rule>
+</group>

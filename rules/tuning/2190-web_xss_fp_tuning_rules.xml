@@ -1,0 +1,14 @@
+
+<group name="web,attack,xss,fp_tuning,">
+
+  
+  <rule id="500354" level="0">
+    <if_sid>500304</if_sid>
+    <match type="pcre2">(?i)/api/v1/\w[\w-]*\?filterBy=|view-params=%7b|/plugins/servlet/gadgets/|/rest/servicedesk/|columnNames=</match>
+    <regex type="pcre2" negate="yes">(?i)%3c|%3e|&#x?(?:3c|3e|60|62);|script|javascript:|onerror|onload|alert\(|(?:\$|%24|%2524)(?:\{|%7b|%257b)|jndi|JHtqbmRp</regex>
+    <description>Web: Encoded API parameters of known applications, not XSS</description>
+    <group>fp_tuning,xss_fp,</group>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

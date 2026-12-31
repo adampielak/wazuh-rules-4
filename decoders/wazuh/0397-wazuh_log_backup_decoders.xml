@@ -1,0 +1,73 @@
+<decoder name="wazuh-log-backup">
+  <program_name>^wazuh-backup$</program_name>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2">wazuh-backup: ([A-Z_]+) host=(\S+)</regex>
+  <order>backup.event, backup.host</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> file=(\S+)</regex>
+  <order>backup.file</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> size=(\d+)</regex>
+  <order>backup.size</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> target_size=(\S+)</regex>
+  <order>backup.target_size</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> stored_as=(\S+)</regex>
+  <order>backup.stored_as</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> action=(\S+)</regex>
+  <order>backup.action</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> reason=(\S+)</regex>
+  <order>backup.reason</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> used_pct=(\d+)</regex>
+  <order>backup.used_pct</order>
+</decoder>
+
+<decoder name="wazuh-log-backup-fields">
+  <parent>wazuh-log-backup</parent>
+  <regex type="pcre2"> shipped=(\d+) corrupt=(\d+) failed=(\d+) conflict=(\d+) open=(\d+) pending=(\d+) seconds=(\d+)</regex>
+  <order>backup.shipped, backup.corrupt, backup.failed, backup.conflict, backup.open, backup.pending, backup.seconds</order>
+</decoder>
+
+<decoder name="asset-mapper-ingest-sweep">
+  <program_name>^asset-mapper-ingest-sweep$</program_name>
+</decoder>
+
+<decoder name="asset-mapper-ingest-sweep-node">
+  <parent>asset-mapper-ingest-sweep</parent>
+  <regex type="pcre2">^NODE node=(\S+) window_hours=(\d+) ok=(\d+) partial=(\d+) missing=(\d+) from=(\S+) to=(\S+)</regex>
+  <order>sweep.node, sweep.window_hours, sweep.ok, sweep.partial, sweep.missing, sweep.from, sweep.to</order>
+</decoder>
+
+<decoder name="asset-mapper-ingest-sweep-node">
+  <parent>asset-mapper-ingest-sweep</parent>
+  <regex type="pcre2"> missing_new=(\d+) partial_new=(\d+) known=(\d+) open=(\d+)</regex>
+  <order>sweep.missing_new, sweep.partial_new, sweep.known, sweep.open</order>
+</decoder>

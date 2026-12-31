@@ -1,0 +1,186 @@
+
+
+<group name="ai_security,ai_inference_gateway,">
+
+<rule id="821750" level="3">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.status_code">^200$</field>
+  <description>AI Inference: Request to LLM model served via Kourier gateway (audit) - model: $(ai.model)</description>
+  <group>ai_infer_audit,</group>
+</rule>
+
+<rule id="821751" level="3">
+  <decoded_as>ai_infer_vllm_direct_parsed</decoded_as>
+  <field name="ai.status_code">^200$</field>
+  <description>AI Inference: Direct vLLM/uvicorn request (200 OK) from $(ai.srcip) to $(ai.endpoint)</description>
+  <group>ai_infer_audit,</group>
+</rule>
+
+<rule id="821752" level="3">
+  <decoded_as>ai_infer_nginx_proxy_parsed</decoded_as>
+  <field name="ai.status_code">^200$</field>
+  <description>AI Inference: Request proxied via ingress-nginx to upstream $(ai.upstream_name) (audit)</description>
+  <group>ai_infer_audit,</group>
+</rule>
+
+<rule id="821753" level="7">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.status_code">^404$</field>
+  <description>AI Inference: Model endpoint returned 404 NR - model $(ai.model) unavailable or deployment failed</description>
+  <group>ai_infer_model_error,</group>
+  <mitre>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821754" level="10" frequency="5" timeframe="120" ignore="600">
+  <if_matched_sid>821753</if_matched_sid>
+  <same_field>ai.model</same_field>
+  <description>AI Inference: Repeated 404 NR for model $(ai.model) - 5+ failures in 120s, deployment likely broken</description>
+  <group>ai_infer_model_error,</group>
+</rule>
+
+<rule id="821755" level="8">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.status_code" type="pcre2">^4(?!04)\d\d$</field>
+  <description>AI Inference: Kourier gateway returned 4xx (not 404) for model $(ai.model) - possible auth or routing misconfiguration</description>
+  <group>ai_infer_model_error,authentication_failed,</group>
+  <mitre>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821756" level="7">
+  <decoded_as>ai_infer_vllm_direct_parsed</decoded_as>
+  <field name="ai.status_code">^[45]\d\d$</field>
+  <description>AI Inference: vLLM/uvicorn returned error $(ai.status_code) on $(ai.endpoint) from $(ai.srcip)</description>
+  <group>ai_infer_model_error,</group>
+</rule>
+
+<rule id="821757" level="9">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.resp_bytes" type="pcre2">^\d{6,}$</field>
+  <description>AI Inference: Large response (>100KB) from model $(ai.model) - possible data exfiltration or token flooding</description>
+  <group>ai_infer_anomaly,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0024</id>
+    <id>T1119</id>
+  </mitre>
+</rule>
+
+<rule id="821758" level="11">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.resp_bytes" type="pcre2">^\d{7,}$</field>
+  <description>AI Inference: Very large response (>1MB) from model $(ai.model) - high confidence data extraction or model inversion</description>
+  <group>ai_infer_anomaly,ai_excessive_consumption,</group>
+  <mitre>
+    <id>AML.T0024</id>
+    <id>AML.T0057</id>
+    <id>T1119</id>
+  </mitre>
+</rule>
+
+<rule id="821759" level="9">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.req_bytes" type="pcre2">^\d{6,}$</field>
+  <description>AI Inference: Large request body (>100KB) to model $(ai.model) - possible prompt stuffing or RAG poisoning payload</description>
+  <group>ai_infer_anomaly,ai_rag_abuse,</group>
+  <mitre>
+    <id>AML.T0043</id>
+    <id>AML.T0054</id>
+  </mitre>
+</rule>
+
+<rule id="821760" level="7">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.duration_ms" type="pcre2">^[6-9]\d{4,}$|^\d{6,}$</field>
+  <description>AI Inference: Request to model $(ai.model) took over 60 seconds - possible GPU resource exhaustion or DoS</description>
+  <group>ai_infer_anomaly,ai_excessive_consumption,</group>
+  <mitre>
+    <id>T1499</id>
+  </mitre>
+</rule>
+
+<rule id="821761" level="6">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.user_agent" type="pcre2">AsyncOpenAI/Python 2\.[0-7]\.</field>
+  <description>AI Inference: Request using outdated AsyncOpenAI SDK ($(ai.user_agent)) to model $(ai.model) - consider upgrading client</description>
+  <group>ai_infer_audit,</group>
+</rule>
+
+<rule id="821762" level="8">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.user_agent" negate="yes" type="pcre2">litellm|AsyncOpenAI|OpenAPI-Generator|kube-probe|python-httpx|curl|python-requests</field>
+  <field name="ai.user_agent" negate="yes">^-$</field>
+  <description>AI Inference: Unrecognized user agent accessing model $(ai.model): $(ai.user_agent) - possible unauthorized client</description>
+  <group>ai_infer_anomaly,</group>
+  <mitre>
+    <id>T1190</id>
+    <id>AML.T0029</id>
+  </mitre>
+</rule>
+
+<rule id="821763" level="9" frequency="50" timeframe="60" ignore="300">
+  <if_matched_sid>821750</if_matched_sid>
+  <same_field>ai.model</same_field>
+  <description>AI Inference: High request rate to model $(ai.model) - 50+ requests in 60s (possible DoS or automated extraction)</description>
+  <group>ai_infer_anomaly,ai_excessive_consumption,</group>
+  <mitre>
+    <id>T1499</id>
+    <id>AML.T0024</id>
+  </mitre>
+</rule>
+
+<rule id="821764" level="9" frequency="30" timeframe="60" ignore="300">
+  <if_matched_sid>821751</if_matched_sid>
+  <same_field>ai.srcip</same_field>
+  <description>AI Inference: High direct request rate from $(ai.srcip) to vLLM - 30+ in 60s (bypassing gateway rate limiting)</description>
+  <group>ai_infer_anomaly,ai_excessive_consumption,</group>
+  <mitre>
+    <id>T1499</id>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821765" level="3">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.model" type="pcre2">example-model-a</field>
+  <field name="ai.status_code">^200$</field>
+  <description>AI Inference: Model A inference request completed (audit) - $(ai.req_bytes)b req / $(ai.resp_bytes)b resp / $(ai.duration_ms)ms</description>
+  <group>ai_infer_model_a,ai_infer_audit,</group>
+</rule>
+
+<rule id="821766" level="3">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.model" type="pcre2">example-model-b</field>
+  <field name="ai.status_code">^200$</field>
+  <description>AI Inference: Model B inference request completed (audit) - $(ai.req_bytes)b req / $(ai.resp_bytes)b resp / $(ai.duration_ms)ms</description>
+  <group>ai_infer_model_b,ai_infer_audit,</group>
+</rule>
+
+<rule id="821768" level="9">
+  <decoded_as>ai_infer_kourier</decoded_as>
+  <field name="ai.model" negate="yes" type="pcre2">example-model-a|example-model-b|litellm</field>
+  <description>AI Inference: Request routed to unknown/unexpected model $(ai.model) on Kourier - unauthorized model deployment?</description>
+  <group>ai_infer_anomaly,ai_supply_chain,</group>
+  <mitre>
+    <id>AML.T0010</id>
+    <id>T1190</id>
+  </mitre>
+</rule>
+
+<rule id="821769" level="3">
+  <decoded_as>ai_infer_runai_backend</decoded_as>
+  <field name="ai.status_code">^200$</field>
+  <description>AI RunAI: Inference workload API call to $(ai.endpoint) completed (audit)</description>
+  <group>ai_infer_runai,ai_infer_audit,</group>
+</rule>
+
+<rule id="821770" level="7">
+  <decoded_as>ai_infer_runai_backend</decoded_as>
+  <field name="ai.status_code">^[45]\d\d$</field>
+  <description>AI RunAI: Inference workload API returned error $(ai.status_code) on $(ai.endpoint)</description>
+  <group>ai_infer_runai,ai_infer_model_error,</group>
+</rule>
+
+</group>

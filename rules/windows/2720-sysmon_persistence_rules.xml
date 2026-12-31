@@ -1,0 +1,103 @@
+<group name="windows,sysmon,persistence,">
+
+  <rule id="639900" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.eventType" type="pcre2">^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)^HKU\\+.+\\+mscfile\\+shell\\+open\\+command(?:\\+\(Default\))?$</field>
+    <description>Sysmon: mscfile open command set in a user hive by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1548.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="639901" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.eventType" type="pcre2">^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Control\\+Lsa\\+Notification Packages$</field>
+    <description>Sysmon: LSA notification packages changed by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1556.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="639902" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.eventType" type="pcre2">^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Control\\+Lsa\\+Authentication Packages$</field>
+    <description>Sysmon: LSA authentication packages changed by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1547.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="639903" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.eventType" type="pcre2">^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Control\\+Lsa\\+(?:OSConfig\\+)?Security Packages$</field>
+    <description>Sysmon: LSA security packages changed by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1547.005</id>
+    </mitre>
+  </rule>
+
+  <rule id="639904" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Policies\\+System\\+Audit\\+ProcessCreationIncludeCmdLine_Enabled$</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)^DWORD \(0x00000000\)$</field>
+    <description>Sysmon: command line logging in process creation events disabled by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1562.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="639905" level="8">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.eventType" type="pcre2">^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+Software\\+Microsoft\\+Office\\+16\.0\\+Outlook\\+Security\\+(?!OutlookSecureTempFolder$)[^\\]+$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)\\[7ZipRar].*sfx.*\\</field>
+    <description>Sysmon: Outlook security setting changed in the registry by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1112</id>
+    </mitre>
+  </rule>
+
+  <rule id="639906" level="10">
+    <if_sid>61613</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^[a-z]:\\+Windows\\+System32\\+wpbbin\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)\\(?:mshta|claude|cowork-svc|UMWorkerProcess)\.exe$</field>
+    <description>Sysmon: Windows Platform Binary Table file wpbbin.exe created by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1542.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="639907" level="8">
+    <if_sid>61613</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\+AppData\\+Roaming\\+Microsoft\\+Outlook\\+VbaProject\.OTM$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)\\UMWorkerProcess\.exe$</field>
+    <description>Sysmon: Outlook VBA project file created by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1137</id>
+    </mitre>
+  </rule>
+
+  <rule id="639908" level="10">
+    <if_sid>639907</if_sid>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)^[a-z]:\\+Program Files(?: \(x86\))?\\+.+\\+OUTLOOK\.EXE$</field>
+    <description>Sysmon: Outlook VBA project file created by a process other than Outlook, $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1137</id>
+    </mitre>
+  </rule>
+
+  <rule id="639909" level="10">
+    <if_sid>61613</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)^[a-z]:\\+Windows\\+System32\\+spool\\+prtprocs\\+.+\.dll$</field>
+    <field name="win.eventdata.image" type="pcre2" negate="yes">(?i)\\(?:mshta|rundll32|claude|cowork-svc|UMWorkerProcess)\.exe$</field>
+    <description>Sysmon: library created in the print processor directory by $(win.eventdata.image)</description>
+    <mitre>
+      <id>T1547.012</id>
+    </mitre>
+  </rule>
+
+</group>

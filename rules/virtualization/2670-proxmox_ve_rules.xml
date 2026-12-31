@@ -1,0 +1,64 @@
+<group name="syslog,proxmox-ve,">
+
+  <rule id="639200" level="5">
+    <if_sid>87203</if_sid>
+    <match>successful auth for user 'root@pam'</match>
+    <description>Proxmox VE: root@pam login</description>
+    <mitre>
+      <id>T1078.003</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <rule id="639201" level="8">
+    <if_sid>87200</if_sid>
+    <regex type="pcre2">starting task UPID:[^:]+:[0-9A-Fa-f]+:[0-9A-Fa-f]+:[0-9A-Fa-f]+:(?:qmdestroy|vzdestroy):</regex>
+    <description>Proxmox VE: guest destroy task started (VM or container)</description>
+    <mitre>
+      <id>T1485</id>
+    </mitre>
+    <group>proxmox_guest,</group>
+  </rule>
+
+  <rule id="639202" level="5">
+    <if_sid>87200</if_sid>
+    <regex type="pcre2">starting task UPID:[^:]+:[0-9A-Fa-f]+:[0-9A-Fa-f]+:[0-9A-Fa-f]+:(?:qmcreate|vzcreate|qmclone|vzclone|qmrestore|vzrestore):</regex>
+    <description>Proxmox VE: guest create, clone or restore task started</description>
+    <mitre>
+      <id>T1578.002</id>
+    </mitre>
+    <group>proxmox_guest,</group>
+  </rule>
+
+  <rule id="639203" level="8">
+    <if_sid>87200</if_sid>
+    <regex type="pcre2">starting task UPID:[^:]+:[0-9A-Fa-f]+:[0-9A-Fa-f]+:[0-9A-Fa-f]+:(?:imgdel|lvmremove|lvmthinremove|zfsremove|dirremove|wipedisk):</regex>
+    <description>Proxmox VE: disk image, storage pool removal or disk wipe task started</description>
+    <mitre>
+      <id>T1485</id>
+    </mitre>
+    <group>proxmox_storage,</group>
+  </rule>
+
+  <rule id="639204" level="7">
+    <program_name>^pvescheduler$|^vzdump$</program_name>
+    <regex type="pcre2">^ERROR: Backup of VM \d+ failed - </regex>
+    <description>Proxmox VE: scheduled guest backup failed</description>
+    <group>proxmox_backup,</group>
+  </rule>
+
+  <rule id="639205" level="7">
+    <if_sid>87200</if_sid>
+    <regex type="pcre2">^ERROR: Backup of VM \d+ failed - </regex>
+    <description>Proxmox VE: guest backup started from the API or web interface failed</description>
+    <group>proxmox_backup,</group>
+  </rule>
+
+  <rule id="639206" level="5" ignore="3600">
+    <program_name>^pvestatd$</program_name>
+    <match>error fetching datastores|is not online</match>
+    <description>Proxmox VE: a configured storage is unreachable</description>
+    <group>proxmox_storage,</group>
+  </rule>
+
+</group>

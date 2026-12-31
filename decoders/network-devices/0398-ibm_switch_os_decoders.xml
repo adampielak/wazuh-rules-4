@@ -1,0 +1,39 @@
+<decoder name="ibm-switch-os">
+  <prematch type="pcre2">^(?:EMERG|ALERT|CRIT|ERR|WARNING|NOTICE|INFO|DEBUG)\s+Switch OS \x3C\w+\x3E: </prematch>
+</decoder>
+
+<decoder name="ibm-switch-os-fields">
+  <parent>ibm-switch-os</parent>
+  <regex type="pcre2">^(\w+)\s+Switch OS \x3C(\w+)\x3E: </regex>
+  <order>ibm.severity,ibm.subsystem</order>
+</decoder>
+
+<decoder name="ibm-switch-os-fields">
+  <parent>ibm-switch-os</parent>
+  <regex type="pcre2">: (\S+)\((\w+)\) login from host (\S+)$</regex>
+  <order>srcuser,ibm.role,srcip</order>
+</decoder>
+
+<decoder name="ibm-switch-os-fields">
+  <parent>ibm-switch-os</parent>
+  <regex type="pcre2">(?i)failed login .*from host (\S+)$</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="ibm-switch-os-fields">
+  <parent>ibm-switch-os</parent>
+  <regex type="pcre2">\(host (\S+), user ([^)]+)\)$</regex>
+  <order>srcip,srcuser</order>
+</decoder>
+
+<decoder name="ibm-switch-os-fields">
+  <parent>ibm-switch-os</parent>
+  <regex type="pcre2">SSH message.*\(host (\S+)\)$</regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="ibm-switch-os-fields">
+  <parent>ibm-switch-os</parent>
+  <regex type="pcre2">NTP server (\S+) is unreachable</regex>
+  <order>ibm.ntp_server</order>
+</decoder>

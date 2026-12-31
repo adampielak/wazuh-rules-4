@@ -1,0 +1,109 @@
+<group name="wazuh_log_backup,">
+
+  <rule id="624000" level="0">
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <description>Wazuh log backup: Backup script event</description>
+  </rule>
+
+  <rule id="624001" level="10">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^SOURCE_CORRUPT$</field>
+    <description>Wazuh log backup: Archive file on $(backup.host) fails the gzip integrity check, kept in place</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+  <rule id="624002" level="10">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^VERIFY_FAILED$</field>
+    <description>Wazuh log backup: NFS copy from $(backup.host) does not match its source, source kept</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+  <rule id="624003" level="8">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^TRANSFER_FAILED$</field>
+    <description>Wazuh log backup: Copy to NFS failed on $(backup.host) after all retries, source kept</description>
+    <group>backup_failure,</group>
+  </rule>
+
+  <rule id="624004" level="12" frequency="4" timeframe="3600" ignore="3600">
+    <if_matched_sid>624003</if_matched_sid>
+    <same_field>backup.host</same_field>
+    <description>Wazuh log backup: Repeated NFS copy failures on $(backup.host) within one hour</description>
+    <group>backup_failure,</group>
+  </rule>
+
+  <rule id="624005" level="8">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^TARGET_CONFLICT$</field>
+    <description>Wazuh log backup: Different file already on NFS for a segment from $(backup.host), both kept</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+  <rule id="624006" level="10">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^NFS_UNAVAILABLE$</field>
+    <description>Wazuh log backup: NFS target not writable on $(backup.host), nothing shipped</description>
+    <group>backup_failure,</group>
+  </rule>
+
+  <rule id="624007" level="10">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^VAR_FULL$</field>
+    <description>Wazuh log backup: /var on $(backup.host) at $(backup.used_pct) percent while archives wait for shipping</description>
+    <group>backup_failure,</group>
+  </rule>
+
+  <rule id="624008" level="10">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^NOT_RUN$</field>
+    <description>Wazuh log backup: Backup did not run on $(backup.host), reason $(backup.reason)</description>
+    <group>backup_failure,</group>
+  </rule>
+
+  <rule id="624009" level="3">
+    <if_sid>1002,624000</if_sid>
+    <decoded_as>wazuh-log-backup</decoded_as>
+    <field name="backup.event">^SHIPPED$</field>
+    <field name="backup.stored_as" type="pcre2">\S</field>
+    <description>Wazuh log backup: Segment from $(backup.host) stored as $(backup.stored_as) next to a different file of the same name</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+  <rule id="624020" level="0">
+    <decoded_as>asset-mapper-ingest-sweep</decoded_as>
+    <description>Asset mapper ingest sweep: Sweep event</description>
+  </rule>
+
+  <rule id="624021" level="10">
+    <if_sid>624020</if_sid>
+    <field name="sweep.missing_new" type="pcre2">^[1-9]</field>
+    <description>Asset mapper ingest sweep: $(sweep.missing_new) new archive hours missing for node $(sweep.node), $(sweep.missing) of $(sweep.window_hours) missing in total</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+  <rule id="624022" level="7">
+    <if_sid>624020</if_sid>
+    <field name="sweep.missing_new">^0$</field>
+    <field name="sweep.partial_new" type="pcre2">^[1-9]</field>
+    <description>Asset mapper ingest sweep: $(sweep.partial_new) new truncated archive hours for node $(sweep.node), $(sweep.partial) of $(sweep.window_hours) truncated in total</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+  <rule id="624023" level="3">
+    <if_sid>624020</if_sid>
+    <field name="sweep.missing_new">^0$</field>
+    <field name="sweep.partial_new">^0$</field>
+    <field name="sweep.open" type="pcre2">^[1-9]</field>
+    <description>Asset mapper ingest sweep: Archive window of node $(sweep.node) still has $(sweep.open) incomplete hours, none new, $(sweep.known) in known gaps</description>
+    <group>backup_integrity,</group>
+  </rule>
+
+</group>

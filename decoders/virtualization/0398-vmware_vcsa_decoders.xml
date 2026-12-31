@@ -1,0 +1,79 @@
+<decoder name="vmware-vcsa">
+  <prematch type="pcre2">^1 \S+ \S+ (?:vmdir|ssoadminserver|svcaccountmgmt) - - \[Originator@6876 </prematch>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">^1 (\S+) (\S+) (\S+) - - </regex>
+  <order>logtimestamp, esxi_host, process_name</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">INFO: (Add|Modify|Delete) Entry \((.+), EID \d+\)\(from ([^)]*)\)\(by ([^)]*)\)\(via (\w+)\)</regex>
+  <order>vmdir_op, vmdir_dn, vmdir_src, vmdir_principal, vmdir_via</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">INFO: User account control - \(([^)]+)\): \((\w+)\) flag (\w+), new value=\((\w+)\)</regex>
+  <order>vmdir_dn, vmdir_uac_flag, vmdir_uac_action, vmdir_uac_value</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">ERROR: SASLSessionStep: sasl error \((-?\d+)\)</regex>
+  <order>vmdir_sasl_error</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">User \{Name: ([^,]+), Domain: ([^}]+)\} with role '([^']+)'</regex>
+  <order>srcuser, sso_domain, sso_role</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">\] User (Anonymous) is authorized for method call </regex>
+  <order>srcuser</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">is authorized for method call '(\w+)\.(\w+)'</regex>
+  <order>sso_service, sso_method</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">Changing Account Password for account: (\S+)</regex>
+  <order>dstuser</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">INFO: Password Modification Successful \(([^)]*)\)\. Bind DN: "([^"]*)"\. Modified DN: "([^"]*)"</regex>
+  <order>vmdir_src, vmdir_bind_dn, vmdir_dn</order>
+</decoder>
+
+<decoder name="vmware-vcsa-fields">
+  <parent>vmware-vcsa</parent>
+  <regex type="pcre2">INFO: MOD \d+,(\w+),([\w-]+): </regex>
+  <order>vmdir_mod_op, vmdir_mod_attr</order>
+</decoder>
+
+<decoder name="vctelemetry">
+  <program_name>^vctelemetry$</program_name>
+</decoder>
+
+<decoder name="vctelemetry-fields">
+  <parent>vctelemetry</parent>
+  <regex type="pcre2">^vcenter=(\S+) source=(\S+) events=(\d+) expected=(yes|no) status=(\S+) window=(\d+)</regex>
+  <order>vct_vcenter, vct_source, vct_events, vct_expected, vct_status, vct_window</order>
+</decoder>
+
+<decoder name="vctelemetry-fields">
+  <parent>vctelemetry</parent>
+  <regex type="pcre2"> bytes=(\d+) gap=([01])$</regex>
+  <order>vct_bytes, vct_gap</order>
+</decoder>

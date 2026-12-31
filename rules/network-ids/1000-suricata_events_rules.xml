@@ -1,0 +1,109 @@
+
+<group name="suricata,netflow,">
+        <rule id="182002" level="2">
+                <if_sid>86600</if_sid>
+                <options>no_full_log</options>
+                <description>Suricata: Traffic - $(event_type).</description>
+        </rule>
+</group>
+<group name="suricata,suricata_severity2,">
+        <rule id="182003" level="10">
+                <if_sid>86601</if_sid>
+                <field name="alert.severity">2</field>
+                <options>no_full_log</options>
+                <description>Suricata: Alert - $(alert.signature). Signature ID: $(alert.signature_id).</description>
+        </rule>
+</group>
+<group name="suricata,suricata_severity1,">
+        <rule id="182004" level="11">
+                <if_sid>86601</if_sid>
+                <field name="alert.severity">1</field>
+                <options>no_full_log</options>
+                <description>Suricata: Alert - $(alert.signature). Signature ID: $(alert.signature_id).</description>
+        </rule>
+</group>
+<group name="suricata,suricata_severity3,">
+        <rule id="182005" level="5">
+                <if_sid>86601</if_sid>
+                <field name="alert.severity">3</field>
+                <options>no_full_log</options>
+                <description>Suricata: Alert - $(alert.signature). Signature ID: $(alert.signature_id).</description>
+        </rule>
+</group>
+<group name="suricata,suricata_http,">
+        <rule id="182006" level="3">
+                <if_sid>86602</if_sid>
+                <options>no_full_log</options>
+                <description>Suricata: HTTP Traffic.</description>
+        </rule>
+</group>
+<group name="suricata,suricata_dns,">
+        <rule id="182007" level="0">
+                <if_sid>86603</if_sid>
+                <options>no_full_log</options>
+                <description>Suricata: DNS Traffic.</description>
+        </rule>
+</group>
+<group name="suricata,suricata_tls,">
+        <rule id="182008" level="0">
+                <if_sid>86604</if_sid>
+                <options>no_full_log</options>
+                <description>Suricata: TLS Traffic.</description>
+        </rule>
+</group>
+<group name="suricata,active_response,">
+ <rule id="182009" level="3">
+    <location>wazuh_suricata</location>
+    <description>Suricata: Alert - Wazuh Suricata Blocked IP. $(alert.signature) Signature ID: $(alert.signature_id).</description>
+    <options>no_full_log</options>
+  </rule>
+</group>
+<group name="suricata,suricata_severity1,">
+        <rule id="182011" level="0">
+                <if_sid>182004</if_sid>
+                <field name="alert.signature_id" type="pcre2">^3300246$</field>
+                <field name="src_ip" type="pcre2">^203\.0\.113\.20$</field>
+                <field name="dest_ip" type="pcre2">^203\.0\.113\.21$</field>
+                <options>no_full_log</options>
+                <description>Suricata: TLS1.0 alert suppressed for known benign client flow</description>
+        </rule>
+</group>
+<group name="suricata,suricata_severity1,suricata_repeat,">
+        <rule id="182013" level="6" frequency="2" timeframe="3600">
+                <if_matched_sid>182004</if_matched_sid>
+                <same_field>alert.signature_id</same_field>
+                <same_field>src_ip</same_field>
+                <options>no_full_log</options>
+                <description>Suricata: Repeated alert from the same source within one hour - $(alert.signature). Signature ID: $(alert.signature_id).</description>
+        </rule>
+</group>
+<group name="suricata,suricata_severity2,">
+        <rule id="182012" level="0">
+                <if_sid>182003</if_sid>
+                <field name="alert.signature_id" type="pcre2">^3301054$</field>
+                <field name="src_ip" type="pcre2">^203\.0\.113\.20$</field>
+                <field name="dest_ip" type="pcre2">^203\.0\.113\.21$</field>
+                <options>no_full_log</options>
+                <description>Suricata: .ru SNI TLS alert suppressed for known benign client flow</description>
+        </rule>
+</group>
+<group name="custom_active_response_rules,">
+  <rule id="182010" level="10" ignore="10" frequency="2" timeframe="20">
+    <if_sid>182003</if_sid>
+    <description>Suricata: Alert - PORT Scanning detected. $(alert.signature) Signature ID: $(alert.signature_id).</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+  </rule>
+</group>
+<group name="ids,suricata,">
+  <rule id="86602" level="3" overwrite= "yes">
+    <if_sid>86600</if_sid>
+    <field name="event_type">^http$</field>
+    <field name="http.url" negate="yes">^/wr2$</field>
+    <field name="http.url" negate="yes">^/we2$</field>
+    <field name="http.url" negate="yes">^/$</field>
+    <description>Suricata: HTTP event (URLs /, /wr2 and /we2 excluded)</description>
+    <options>no_full_log</options>
+  </rule>
+</group>

@@ -1,0 +1,12 @@
+<group name="mariadatabase,">
+  <rule id="100705" level="7" frequency="5" timeframe="30">
+    <if_matched_sid>270191</if_matched_sid>
+    <field name="mariadb.operation" type="pcre2">FAILED_CONNECT</field>
+    <same_field>mariadb.userhost</same_field>
+    <description>MariaDB: audit - Possible brute force attack from $(mariadb.username)@$(mariadb.userhost)</description>
+    <group>authentication_failures,</group>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+  </rule>
+</group>

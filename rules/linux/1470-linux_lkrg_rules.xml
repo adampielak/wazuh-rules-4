@@ -1,0 +1,132 @@
+<group name="lkrg,kernel,">
+
+  <rule id="638000" level="0">
+    <if_sid>5100</if_sid>
+    <match type="pcre2">LKRG: (?:ALERT|ALIVE|STATE|DYING|FAULT|FATAL|ISSUE|WATCH|DEBUG|FLOOD): </match>
+    <description>LKRG: Kernel runtime guard message</description>
+  </rule>
+
+  <rule id="638001" level="12">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: FATAL: </match>
+    <description>LKRG: Fatal error, kernel runtime protection is not active</description>
+    <group>lkrg_fatal,</group>
+  </rule>
+
+  <rule id="638002" level="10">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: FAULT: </match>
+    <description>LKRG: Internal fault in the kernel runtime guard</description>
+    <group>lkrg_fault,</group>
+  </rule>
+
+  <rule id="638003" level="8">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: DYING: </match>
+    <description>LKRG: Module is unloading or failed to initialize</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>lkrg_dying,</group>
+  </rule>
+
+  <rule id="638004" level="12">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: ALERT: </match>
+    <description>LKRG: Kernel integrity or exploitation alert</description>
+    <group>lkrg_alert,</group>
+  </rule>
+
+  <rule id="638005" level="5">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: ISSUE: </match>
+    <description>LKRG: Missing kernel feature or failed hook</description>
+    <group>lkrg_issue,</group>
+  </rule>
+
+  <rule id="638006" level="5">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: STATE: </match>
+    <description>LKRG: Runtime state or setting changed</description>
+    <group>lkrg_state,</group>
+  </rule>
+
+  <rule id="638007" level="3">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: WATCH: </match>
+    <description>LKRG: Watch detail logged</description>
+    <group>lkrg_watch,</group>
+  </rule>
+
+  <rule id="638008" level="3">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: ALIVE: </match>
+    <description>LKRG: Module status message</description>
+    <group>lkrg_alive,</group>
+  </rule>
+
+  <rule id="638009" level="0">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: DEBUG: </match>
+    <description>LKRG: Debug message</description>
+    <group>lkrg_debug,</group>
+  </rule>
+
+  <rule id="638010" level="0">
+    <if_sid>638000</if_sid>
+    <match type="pcre2">LKRG: FLOOD: </match>
+    <description>LKRG: Flood-level debug message</description>
+    <group>lkrg_debug,</group>
+  </rule>
+
+  <rule id="638011" level="14">
+    <if_sid>638004</if_sid>
+    <match type="pcre2">LKRG: ALERT: DETECT: Task: </match>
+    <description>LKRG: Process credential, seccomp or stack corruption detected</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>lkrg_detect,</group>
+  </rule>
+
+  <rule id="638012" level="14">
+    <if_sid>638004</if_sid>
+    <match type="pcre2">LKRG: ALERT: DETECT: </match>
+    <description>LKRG: Kernel code, module list, CPU or SELinux state tampering detected</description>
+    <mitre>
+      <id>T1014</id>
+    </mitre>
+    <group>lkrg_detect,</group>
+  </rule>
+
+  <rule id="638013" level="13">
+    <if_sid>638004</if_sid>
+    <match type="pcre2">LKRG: ALERT: BLOCK: </match>
+    <description>LKRG: Kernel integrity or exploitation attempt blocked</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>lkrg_block,</group>
+  </rule>
+
+  <rule id="638014" level="13">
+    <if_sid>638004</if_sid>
+    <match type="pcre2">LKRG: ALERT: ALLOW: </match>
+    <description>LKRG: Integrity violation accepted because enforcement is in log-only mode</description>
+    <mitre>
+      <id>T1068</id>
+    </mitre>
+    <group>lkrg_allow,</group>
+  </rule>
+
+  <rule id="638015" level="8">
+    <if_sid>638006</if_sid>
+    <match type="pcre2">LKRG: STATE: Changing '\w+_(?:enforce|validate)' from </match>
+    <description>LKRG: Enforcement or validation setting changed</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>lkrg_state,</group>
+  </rule>
+
+</group>

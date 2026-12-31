@@ -1,0 +1,88 @@
+<decoder name="keycloak-parent">
+  <prematch>iam.keycloak|org.keycloak|org.keycloak.events</prematch>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>(\d\d\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\p\d\d:\d\d)</regex>
+  <order>timestamp</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>\d\d:\d\d:\d\d,\d\d\d (\S+)\s+[(\S+)] \((\S+)\)</regex>
+  <order>facility,app-id,thread-id</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>type=(\S+),</regex>
+  <order>type</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>clientId=(\S+),</regex>
+  <order>clientId</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>userId=(\S+),</regex>
+  <order>userId</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>ipAddress=(\S+),</regex>
+  <order>ipAddress</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>error=(\S+),</regex>
+  <order>error</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>grant_type=(\S+),</regex>
+  <order>grant_type</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>refresh_token_type=(\S+),</regex>
+  <order>refresh_token_type</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>refresh_token_id=(\S+),</regex>
+  <order>refresh_token_id</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>email=(\S+),</regex>
+  <order>email</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>federatedId=(\S+),</regex>
+  <order>federatedId</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>roles=(\S+),</regex>
+  <order>roles</order>
+</decoder>
+
+<decoder name="keycloak-child">
+  <parent>keycloak-parent</parent>
+  <regex>client_auth_method=(\S+)</regex>
+  <order>client_auth_method</order>
+</decoder>
+

@@ -1,0 +1,64 @@
+<group name="ossec,syscheck,privilege_escalation,">
+
+  <rule id="639600" level="12">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">^/(?:home|tmp|var/tmp|dev/shm)/</field>
+    <field name="perm" type="pcre2">^(?:[-dlrwxsStT]*[sS][-rwxsStT]*|10[2-7][0-7]{3})$</field>
+    <description>Linux: SUID or SGID file in a user writable folder: $(file)</description>
+    <mitre>
+      <id>T1548.001</id>
+    </mitre>
+    <group>syscheck_file,</group>
+  </rule>
+
+  <rule id="639601" level="10">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">^/etc/sudoers(?:$|\.d/)</field>
+    <description>Linux: sudo policy added or changed: $(file)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>syscheck_file,</group>
+  </rule>
+
+  <rule id="639602" level="12">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">^/etc/ld\.so\.preload$</field>
+    <description>Linux: dynamic loader preload file added or changed: $(file)</description>
+    <mitre>
+      <id>T1574.006</id>
+    </mitre>
+    <group>syscheck_file,</group>
+  </rule>
+
+  <rule id="639603" level="8">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">^/etc/ld\.so\.conf(?:$|\.d/)</field>
+    <description>Linux: dynamic loader search path added or changed: $(file)</description>
+    <mitre>
+      <id>T1574.006</id>
+    </mitre>
+    <group>syscheck_file,</group>
+  </rule>
+
+  <rule id="639604" level="8">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">^/etc/(?:crontab$|cron\.(?:d|daily|hourly|weekly|monthly)/)</field>
+    <description>Linux: cron job added or changed: $(file)</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+    <group>syscheck_file,</group>
+  </rule>
+
+  <rule id="639605" level="8">
+    <if_sid>550, 554</if_sid>
+    <field name="file" type="pcre2">^/etc/logrotate\.(?:conf$|d/)</field>
+    <description>Linux: logrotate configuration added or changed: $(file)</description>
+    <mitre>
+      <id>T1053</id>
+    </mitre>
+    <group>syscheck_file,</group>
+  </rule>
+
+</group>

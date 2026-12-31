@@ -1,0 +1,119 @@
+<group name="etcd,etcd_cluster,">
+
+  
+  <rule id="232620" level="0">
+    <decoded_as>etcd-json</decoded_as>
+    <description>etcd: cluster event on $(hostname)</description>
+    <group>etcd_event,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232621" level="5">
+    <if_sid>232620</if_sid>
+    <field name="level">^warn$</field>
+    <description>etcd: warning on $(hostname) - $(msg)</description>
+    <group>etcd_event,etcd_warn,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232622" level="7">
+    <if_sid>232620</if_sid>
+    <field name="level">^error$</field>
+    <description>etcd: error on $(hostname) - $(msg)</description>
+    <group>etcd_event,etcd_error,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232623" level="10">
+    <if_sid>232620</if_sid>
+    <field name="level">^panic$|^fatal$</field>
+    <description>etcd: PANIC/FATAL on $(hostname) - cluster may be down</description>
+    <group>etcd_event,etcd_fatal,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  
+  <rule id="232625" level="5">
+    <if_sid>232621</if_sid>
+    <field name="msg">^apply request took too long$|^leadership transfer took too long$|^slow fdatasync$</field>
+    <description>etcd: slow operation on $(hostname) - possible storage or load issue ($(msg))</description>
+    <group>etcd_event,etcd_performance,</group>
+  </rule>
+
+  
+  <rule id="232626" level="7">
+    <if_sid>232621</if_sid>
+    <field name="msg">^failed to send out heartbeat on time$|^elected leader$|^lost leader$|^became leader$</field>
+    <description>etcd: leadership/heartbeat event on $(hostname) - $(msg)</description>
+    <group>etcd_event,etcd_leader,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232627" level="9" frequency="5" timeframe="120">
+    <if_matched_sid>232626</if_matched_sid>
+    <description>etcd: repeated leadership/heartbeat events on $(hostname) - cluster may be unstable</description>
+    <group>etcd_event,etcd_cluster_instability,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232628" level="6">
+    <if_sid>232621</if_sid>
+    <field name="msg" type="pcre2">failed to reach|failed to dial|dial tcp.*refused|peer.*not reachable</field>
+    <description>etcd: peer connectivity failure on $(hostname) - $(msg)</description>
+    <group>etcd_event,etcd_peer,</group>
+  </rule>
+
+  
+  <rule id="232629" level="0">
+    <if_sid>232620</if_sid>
+    <field name="msg" type="pcre2">compaction|snapshot|defrag</field>
+    <field name="level" type="pcre2" negate="yes">^(?:error|panic|fatal)$</field>
+    <description>etcd: maintenance operation on $(hostname) - $(msg)</description>
+    <group>etcd_event,etcd_maintenance,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232630" level="10">
+    <if_sid>232622</if_sid>
+    <field name="msg" type="pcre2">database space exceeded|no space left|mvcc: database space exceeded|quota exceeded</field>
+    <description>etcd: database space exhausted on $(hostname) - CLUSTER WRITE BLOCKED</description>
+    <group>etcd_event,etcd_disk,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  <rule id="232631" level="7">
+    <if_sid>232625</if_sid>
+    <field name="request" type="pcre2">registry/(?:policies|clusterpolicies|updatingpolicies|mutatingpolicies|cleanuppolicies|policyexceptions|admissionreports|clusteradmissionreports|backgroundscanreports|clusterbackgroundscanreports)\.kyverno\.io</field>
+    <description>etcd: slow read for Kyverno CRD - Kyverno polling etcd</description>
+    <group>etcd_event,etcd_performance,kyverno_etcd_load,</group>
+  </rule>
+
+  <rule id="232632" level="6">
+    <if_sid>232625</if_sid>
+    <field name="request" type="pcre2">registry/(?:pods|deployments|replicasets|statefulsets|daemonsets)/(?:example-platform|knative-serving|knative-eventing|gpu-operator)</field>
+    <description>etcd: slow read for workload in critical namespace on $(hostname) - took=$(took)</description>
+    <group>etcd_event,etcd_performance,etcd_critical_ns,</group>
+  </rule>
+
+  <rule id="232633" level="10" frequency="20" timeframe="60">
+    <if_matched_sid>232631</if_matched_sid>
+    <description>etcd: Kyverno CRD read STORM - 20+ slow reads in 60s, possible Kyverno misconfiguration or etcd overload</description>
+    <group>etcd_event,etcd_performance,kyverno_etcd_load,kyverno_etcd_storm,</group>
+  </rule>
+
+</group>

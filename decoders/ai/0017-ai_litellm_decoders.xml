@@ -1,0 +1,32 @@
+
+
+<decoder name="litellm_nginx">
+  <prematch type="pcre2"> \[[\w-]*litellm[\w-]*-4000\] </prematch>
+</decoder>
+
+<decoder name="litellm_nginx">
+  <parent>litellm_nginx</parent>
+  <regex type="pcre2">"(\w+) (\S+) HTTP/[\d.]+" (\d+) (\d+) "([^"]*)" "([^"]*)" (\d+) ([\d.]+) \[[\w-]*litellm[\w-]*-4000\] \[\] (\d+\.\d+\.\d+\.\d+:\d+) (\d+) ([\d.]+) (\d+) (\w+)$</regex>
+  <order>ai.http_method, ai.endpoint, ai.status_code, ai.resp_bytes, ai.referer, ai.user_agent, ai.req_bytes, ai.duration, ai.upstream_addr, ai.upstream_resp_bytes, ai.upstream_duration, ai.upstream_status, ai.request_id</order>
+</decoder>
+
+<decoder name="litellm_app">
+  <prematch type="pcre2">LiteLLM Proxy[ :-]</prematch>
+</decoder>
+
+<decoder name="litellm_app">
+  <parent>litellm_app</parent>
+  <regex type="pcre2">LiteLLM Proxy[ :-]+(\w+)\S*[ :-]+(\S+\.py):(\d+) - </regex>
+  <order>ai.log_level, ai.src_module, ai.src_line</order>
+</decoder>
+
+<decoder name="litellm_app">
+  <parent>litellm_app</parent>
+  <regex type="pcre2">Authentication Error - ([^.]+)\.</regex>
+  <order>ai.auth_error</order>
+</decoder>
+<decoder name="litellm_app">
+  <parent>litellm_app</parent>
+  <regex type="pcre2">\S+\.py:\d+ - (.+)$</regex>
+  <order>ai.error_msg</order>
+</decoder>

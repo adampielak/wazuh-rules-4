@@ -1,0 +1,169 @@
+<group name="web,accesslog,">
+  <rule id="31106" level="6" overwrite="yes">
+    <if_sid>31103, 31104, 31105</if_sid>
+    <id>^200</id>
+    <description>A web attack returned code 200 (success).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="31152" level="10" frequency="8" timeframe="120" overwrite="yes">
+    <if_matched_sid>31103</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple SQL injection attempts from same </description>
+    <description>source ip.</description>
+    <mitre>
+      <id>T1055</id>
+    </mitre>
+    <group>attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="31153" level="10" frequency="10" timeframe="120" overwrite="yes">
+    <if_matched_sid>31104</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple common web attacks from same source ip.</description>
+    <mitre>
+      <id>T1055</id>
+      <id>T1083</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="31154" level="10" frequency="10" timeframe="120" overwrite="yes">
+    <if_matched_sid>31105</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple XSS (Cross Site Scripting) attempts </description>
+    <description>from same source ip.</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.7,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="31168" level="12" overwrite="yes">
+    <if_sid>31108</if_sid>
+    <regex>"\(\)\s*{\s*\w*:;\s*}\s*;|"\(\)\s*{\s*\w*;\s*}\s*;</regex>
+    <description>Shellshock attack detected</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1190</id>
+    </mitre>
+    <info type="cve">CVE-2014-6271</info>
+    <info type="link">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2014-6271</info>
+    <group>attack,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="31169" level="15" overwrite="yes">
+    <if_sid>31108</if_sid>
+    <regex>"\(\)\s*{\s*_;\.*}\s*>_[\$\(\$\(\)\)]\s*{</regex>
+    <description>Shellshock attack detected</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1190</id>
+    </mitre>
+    <info type="cve">CVE-2014-6278</info>
+    <info type="link">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2014-6278</info>
+    <group>attack,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="web,appsec,attack,">
+  <rule id="31510" level="8" frequency="8" timeframe="30" overwrite="yes">
+    <if_matched_sid>31509</if_matched_sid>
+    <same_source_ip />
+    <description>CMS (WordPress or Joomla) brute force attempt.</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+   <group>pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.10,pci_dss_10.2.4,pci_dss_10.2.5,gdpr_IV_35.7.d,gdpr_IV_32.2,hipaa_164.312.b,nist_800_53_SA.11,nist_800_53_SI.4,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="web,accesslog,attack,">
+  <rule id="605002" level="10" overwrite="yes">
+    <if_sid>31100,31108,500304</if_sid>
+    <regex type="pcre2">(?i)^(?!(?-i:[^"]*\] "POST \S*(?:wp-json|rest_route=)(?:/|%2[Ff])batch(?:/|%2[Ff])v1)).*?(?:(/|%2f)(etc(/|%2f)(passwd|shadow)(?![\w.-])|proc(/|%2f)self(/|%2f)environ|windows(/|%2f)win\.ini))</regex>
+    <description>Web Access Log: Request for sensitive local file (local file inclusion attempt) from $(srcip)</description>
+    <mitre>
+      <id>T1083</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web_attack,local_file_inclusion,</group>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="wordpress,nginx,web,">
+  <rule id="100930" level="14" overwrite="yes">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">"wp2shell"</regex>
+    <id>^2</id>
+    <description>WordPress: wp2shell tool user agent reached the application from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch,wordpress_exploit,attack,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="100936" level="10" frequency="5" timeframe="10" ignore="60" overwrite="yes">
+    <if_matched_sid>100933</if_matched_sid>
+    <same_source_ip />
+    <same_location />
+    <description>WordPress: burst of REST batch endpoint requests served to $(srcip), exploitation attempt, source may be a CDN edge</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>wordpress_batch_served,wordpress_exploit,attack,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="100945" level="10" frequency="8" timeframe="30" overwrite="yes">
+    <if_matched_sid>100960</if_matched_sid>
+    <same_source_ip />
+    <same_location />
+    <description>WordPress: burst of failed login form submissions from $(srcip), possible brute force, source may be a CDN edge</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,attack,</group>
+    <group>ar_block,</group>
+  </rule>
+  <rule id="100950" level="7" overwrite="yes">
+    <if_sid>31100, 31101, 31108, 31120, 31530, 31531</if_sid>
+    <regex type="pcre2">(?i)\] "[A-Z]+ \S*(?:/wp-content/plugins/apikey/apikey\.php|/wp-content/themes/[^/\s]+/db\.php|/wp-content/plugins/wp-(?:clearlineee|resortpack)/|/wp-content/s\.php|/wp-content/[^\s?]*/(?:ld|up|wp-logs)\.php|/(?:wp-bk-report|wp-doc|wp-tmp5|wp-up|wp-upd|wpdemos|wp-zip-plugin|searchreplacedb2)\.php)(?:\?\S*)? HTTP</regex>
+    <description>WordPress: request for known webshell or Balada Injector artifact path from $(srcip)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>attack,</group>
+    <group>ar_block,</group>
+  </rule>
+</group>
+
+<group name="web,appsec,attack,">
+  <rule id="206103" frequency="300" timeframe="120" ignore="600" level="11" overwrite="yes">
+    <if_matched_sid>31100</if_matched_sid>
+    <match>Nikto</match>
+    <description>Web: Application under attack - Nikto scan detected (known malicious user agent).</description>
+   <group>pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+<rule id="206104" frequency="50" timeframe="120" ignore="600" level="12" overwrite="yes">
+    <if_matched_sid>31100</if_matched_sid>
+    <match>WPScan</match>
+    <description>Web: Application under attack - WPScan scan detected (known malicious user agent).</description>
+   <group>pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+    <group>ar_block,</group>
+  </rule>
+ <rule id="206105" frequency="20" timeframe="120" level="12" overwrite="yes">
+    <if_matched_sid>31100</if_matched_sid>
+    <match>POST /</match>
+    <url>/xmlrpc.php</url>
+    <description>Web: Potential password attack against xmlrpc.php</description>
+    <group>pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+     <group>ar_block,</group>
+   </rule>
+</group>

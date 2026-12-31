@@ -1,0 +1,448 @@
+<group name="linux,hypervisor,">
+
+  <rule id="610001" level="7">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">offset \(\d+\) >= skb_headlen\(\) \(\d+\)|offset\+2 \(\d+\) > skb_headlen\(\) \(\d+\)</regex>
+    <description>Linux kernel: skb_checksum_help checksum offset beyond linear data (WARN), candidate for CVE-2026-99999 class, not confirmed exploitation</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>kernel_warning,cve_2026_99999,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610002" level="6">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">WARNING: CPU: \d+ PID: \d+ at \S+ skb_checksum_help\+0x</regex>
+    <description>Linux kernel: WARNING raised in skb_checksum_help (kernel warning header), not CVE-specific</description>
+    <group>kernel_warning,cve_2026_99999,</group>
+  </rule>
+
+  <rule id="610003" level="10" frequency="2" timeframe="120">
+    <if_sid>610002</if_sid>
+    <if_matched_sid>610001</if_matched_sid>
+    <description>Linux kernel: skb_checksum_help offset message followed by its WARNING header on the same host, complete WARN_ONCE record</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>kernel_warning,cve_2026_99999,virtualization_escape_candidate,correlation,</group>
+  </rule>
+
+  <rule id="610100" level="12">
+    <if_sid>5100</if_sid>
+    <match>Kernel panic - not syncing</match>
+    <description>Linux kernel: kernel panic, host is down or about to reboot</description>
+    <group>kernel_fatal,</group>
+  </rule>
+
+  <rule id="610101" level="10">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">Oops: [0-9a-fA-F]{4} \[#\d+\]|BUG: unable to handle (?:kernel|page fault)|BUG: kernel NULL pointer dereference|general protection fault, |kernel BUG at \S+:\d+</regex>
+    <description>Linux kernel: oops, NULL dereference, page fault or general protection fault in kernel context</description>
+    <mitre>
+      <id>T1499.004</id>
+    </mitre>
+    <group>kernel_fatal,</group>
+  </rule>
+
+  <rule id="610102" level="8">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">BUG: (?!soft lockup|unable to handle|kernel NULL pointer)\S</regex>
+    <description>Linux kernel: BUG report (scheduling, memory or locking bug)</description>
+    <group>kernel_error,</group>
+  </rule>
+
+  <rule id="610103" level="8">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">BUG: soft lockup - CPU#\d+ stuck for \d+s</regex>
+    <description>Linux kernel: soft lockup on a CPU</description>
+    <group>kernel_error,</group>
+  </rule>
+
+  <rule id="610104" level="11">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">Watchdog detected hard LOCKUP|Hard LOCKUP</regex>
+    <description>Linux kernel: hard lockup detected by NMI watchdog</description>
+    <group>kernel_fatal,</group>
+  </rule>
+
+  <rule id="610105" level="6">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">rcu: INFO: rcu_\w+ (?:self-detected )?stall on CPU|INFO: task \S+:\d+ blocked for more than \d+ seconds</regex>
+    <description>Linux kernel: RCU stall or hung task</description>
+    <group>kernel_error,</group>
+  </rule>
+
+  <rule id="610106" level="4">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">WARNING: CPU: \d+ PID: \d+ at (?!\S+ skb_checksum_help)\S+:\d+ \S+\+0x</regex>
+    <description>Linux kernel: generic kernel WARNING with call site</description>
+    <group>kernel_warning,</group>
+  </rule>
+
+  <rule id="610107" level="11">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">RIP: [0-9a-f]{4}:(?:kvm_|vmx_|svm_|vhost_|vfio_|tun_|tap_|virtio_|macvtap_)\w*\+0x</regex>
+    <description>Linux kernel: fault trace instruction pointer inside KVM, vhost, vfio, tun/tap or virtio code</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>kernel_fatal,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610200" level="9">
+    <if_sid>1010</if_sid>
+    <regex type="pcre2">(?:qemu-system\S*|qemu-kvm|kvm)\[\d+\]: segfault at</regex>
+    <description>QEMU: qemu process segfault reported by the kernel</description>
+    <group>qemu_crash,</group>
+  </rule>
+
+  <rule id="610201" level="9">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">traps: (?:qemu-system\S*|qemu-kvm|kvm)\[\d+\] (?:general protection|trap invalid opcode|trap divide error|trap int3)</regex>
+    <description>QEMU: qemu process trapped (general protection or invalid opcode)</description>
+    <group>qemu_crash,</group>
+  </rule>
+
+  <rule id="610202" level="10">
+    <program_name>^systemd-coredump</program_name>
+    <regex type="pcre2">Process \d+ \((?:qemu-system\S*|qemu-kvm|kvm)\) of user \d+ dumped core</regex>
+    <description>QEMU: qemu process dumped core (systemd-coredump)</description>
+    <group>qemu_crash,</group>
+  </rule>
+
+  <rule id="610210" level="10">
+    <decoded_as>libvirt-qemu-log</decoded_as>
+    <field name="vm_reason">^crashed$</field>
+    <description>QEMU: guest shut down with reason=crashed</description>
+    <group>qemu_crash,</group>
+  </rule>
+
+  <rule id="610211" level="7">
+    <decoded_as>libvirt-qemu-log</decoded_as>
+    <field name="vm_reason">^failed$</field>
+    <description>QEMU: guest shut down with reason=failed (start or runtime failure)</description>
+    <group>qemu_failure,</group>
+  </rule>
+
+  <rule id="610212" level="10">
+    <location>/var/log/libvirt/qemu/</location>
+    <regex type="pcre2">terminating on signal (?:4|6|7|8|11) from pid \d+</regex>
+    <description>QEMU: qemu process terminating on a fatal signal (SIGILL, SIGABRT, SIGBUS, SIGFPE or SIGSEGV)</description>
+    <group>qemu_crash,</group>
+  </rule>
+
+  <rule id="610213" level="5">
+    <location>/var/log/libvirt/qemu/</location>
+    <regex type="pcre2">terminating on signal 9 from pid \d+</regex>
+    <description>QEMU: qemu process killed with SIGKILL</description>
+    <group>qemu_failure,</group>
+  </rule>
+
+  <rule id="610214" level="8">
+    <location>/var/log/libvirt/qemu/</location>
+    <regex type="pcre2">KVM internal error\. Suberror|kvm run failed|qemu-system\S*: (?:fatal|.*Assertion .* failed)</regex>
+    <description>QEMU: KVM internal error or qemu assertion in the VM log</description>
+    <group>qemu_failure,</group>
+  </rule>
+
+  <rule id="610215" level="7">
+    <if_sid>87200</if_sid>
+    <regex type="pcre2">:qmstart:\d+:\S+: start failed: </regex>
+    <description>Proxmox VE: VM start failed (qmstart task)</description>
+    <group>qemu_failure,</group>
+  </rule>
+
+  <rule id="610216" level="8">
+    <if_sid>40700</if_sid>
+    <regex type="pcre2">(?:libvirtd|virtqemud|virtlogd|virtlockd|pve-cluster|pve-ha-lrm|pve-ha-crm|corosync|qmeventd)\S*\.service: (?:Failed with result|Main process exited, code=(?:killed|dumped))</regex>
+    <description>Systemd: virtualization or Proxmox cluster service failed</description>
+    <group>qemu_failure,</group>
+  </rule>
+
+  <rule id="610217" level="3">
+    <location>/var/log/libvirt/qemu/</location>
+    <match>starting up libvirt version:</match>
+    <description>QEMU: VM process started (libvirt qemu log)</description>
+    <group>qemu_lifecycle,</group>
+  </rule>
+
+  <rule id="610300" level="6">
+    <if_sid>52002,52003,52004</if_sid>
+    <regex type="pcre2">profile="libvirt-[0-9a-f-]{36}"</regex>
+    <description>AppArmor: DENIED for a confined qemu guest profile ($(extra_data))</description>
+    <group>apparmor_qemu,</group>
+  </rule>
+
+  <rule id="610301" level="10">
+    <if_sid>610300</if_sid>
+    <extra_data>exec|ptrace|mount|pivot_root|capable|userns_create</extra_data>
+    <description>AppArmor: DENIED privileged operation ($(extra_data)) for a confined qemu guest profile</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>apparmor_qemu,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610302" level="9">
+    <if_sid>610300</if_sid>
+    <regex type="pcre2">name="/(?:etc|root|boot|proc/sys|sys/kernel|dev/mem|dev/kmem)[/"]</regex>
+    <description>AppArmor: qemu guest profile denied access to a host system path</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>apparmor_qemu,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610303" level="7">
+    <if_sid>52001</if_sid>
+    <regex type="pcre2">apparmor="ALLOWED".*profile="libvirt-[0-9a-f-]{36}"</regex>
+    <description>AppArmor: qemu guest profile logged ALLOWED, profile is in complain mode and not enforcing</description>
+    <group>apparmor_qemu,</group>
+  </rule>
+
+  <rule id="610304" level="8">
+    <if_sid>52001</if_sid>
+    <regex type="pcre2">operation="profile_(?:remove|replace)".* name="(?:/usr/sbin/libvirtd|libvirtd|/usr/bin/swtpm|/usr/(?:lib|libexec)/libvirt/virt-aa-helper|/usr/bin/qemu-system\S*)"</regex>
+    <description>AppArmor: libvirt or qemu confinement profile removed or replaced</description>
+    <group>apparmor_qemu,</group>
+  </rule>
+
+  <rule id="610400" level="10">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'hv-qemu-children'</match>
+    <description>QEMU: child process found under a qemu/kvm process</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>qemu_anomaly,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610401" level="13">
+    <if_sid>610400</if_sid>
+    <regex type="pcre2">\s(?:sh|bash|dash|zsh|nc|ncat|socat|python\d*|perl|curl|wget)$</regex>
+    <description>QEMU: shell or network tool running as a child of a qemu/kvm process</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>qemu_anomaly,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610402" level="12">
+    <if_sid>80700, 92600</if_sid>
+    <field name="audit.key">^hv_qemu_exec$</field>
+    <description>Auditd: execve by the qemu service account on a hypervisor</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>qemu_anomaly,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610403" level="6">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^hv_admin_cmd$</field>
+    <description>Auditd: hypervisor administration command executed ($(audit.exe))</description>
+    <group>hypervisor_admin,</group>
+  </rule>
+
+  <rule id="610500" level="5">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/(?:libvirt/qemu|pve/qemu-server|pve/nodes/[^/]+/qemu-server|qemu|qemu-server)/</field>
+    <description>FIM: hypervisor VM or QEMU configuration changed: $(file)</description>
+    <mitre>
+      <id>T1565.001</id>
+    </mitre>
+    <group>hypervisor_config,</group>
+  </rule>
+
+  <rule id="610501" level="9">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/(?:modprobe\.d/|modules-load\.d/|modules$|libvirt/qemu\.conf$|libvirt/libvirtd\.conf$|sysctl\.d/|sysctl\.conf$|default/grub$)</field>
+    <description>FIM: hypervisor kernel module, sysctl, boot or libvirt daemon configuration changed: $(file)</description>
+    <mitre>
+      <id>T1547.006</id>
+    </mitre>
+    <group>hypervisor_config,</group>
+  </rule>
+
+  <rule id="610502" level="7">
+    <if_sid>550,553,554</if_sid>
+    <field name="file" type="pcre2">^/etc/(?:network/interfaces|network/interfaces\.d/|netplan/|systemd/network/)</field>
+    <description>FIM: hypervisor bridge, TAP or network configuration changed: $(file)</description>
+    <mitre>
+      <id>T1562.004</id>
+    </mitre>
+    <group>hypervisor_config,</group>
+  </rule>
+
+  <rule id="610503" level="8">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">loading out-of-tree module taints kernel|module verification failed: signature and/or required key missing</regex>
+    <description>Linux kernel: unsigned or out-of-tree kernel module loaded on a hypervisor</description>
+    <mitre>
+      <id>T1547.006</id>
+    </mitre>
+    <group>hypervisor_config,</group>
+  </rule>
+
+  <rule id="610504" level="8">
+    <if_sid>87200</if_sid>
+    <regex type="pcre2">update VM \d+: .*-(?:args|hookscript|hostpci\d+|usb\d+)\b</regex>
+    <description>Proxmox VE: VM config changed with args, hookscript or device passthrough option</description>
+    <group>hypervisor_config,</group>
+  </rule>
+
+  <rule id="610700" level="8">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">nf_conntrack: (?:nf_conntrack: )?table full, dropping packet</regex>
+    <description>Linux kernel: conntrack table full, packets dropped on the hypervisor</description>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <group>hypervisor_network,</group>
+  </rule>
+
+  <rule id="610701" level="6">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">\S+: hw csum failure</regex>
+    <description>Linux kernel: receive path hardware checksum failure</description>
+    <group>hypervisor_network,</group>
+  </rule>
+
+  <rule id="610702" level="7">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">skb_warn_bad_offload|tun: unexpected GSO type</regex>
+    <description>Linux kernel: bad GSO or checksum offload metadata seen on a tun/tap or bridge path</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>hypervisor_network,cve_2026_99999,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610703" level="3">
+    <if_sid>5100</if_sid>
+    <regex type="pcre2">net_ratelimit: \d+ callbacks suppressed</regex>
+    <description>Linux kernel: kernel network messages were rate-limited, log completeness reduced</description>
+    <group>hypervisor_network,</group>
+  </rule>
+
+  <rule id="610800" level="12" frequency="2" timeframe="600">
+    <if_sid>610200,610201,610202,610210,610212</if_sid>
+    <if_matched_sid>610001</if_matched_sid>
+    <description>Correlation: skb_checksum_help kernel WARN followed by a qemu crash on the same host</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>correlation,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610801" level="12" frequency="2" timeframe="600">
+    <if_sid>610217</if_sid>
+    <if_matched_sid>610101</if_matched_sid>
+    <description>Correlation: kernel oops followed by a VM process start on the same host</description>
+    <group>correlation,kernel_fatal,</group>
+  </rule>
+
+  <rule id="610802" level="13" frequency="2" timeframe="600">
+    <if_sid>610301</if_sid>
+    <if_matched_sid>610400</if_matched_sid>
+    <description>Correlation: unexpected qemu child process and AppArmor privileged DENIED on the same host</description>
+    <mitre>
+      <id>T1611</id>
+    </mitre>
+    <group>correlation,virtualization_escape_candidate,</group>
+  </rule>
+
+  <rule id="610803" level="10" frequency="2" timeframe="600">
+    <if_sid>610210,610211,610214,610215</if_sid>
+    <if_matched_sid>610500</if_matched_sid>
+    <description>Correlation: hypervisor VM configuration change followed by a VM failure on the same host</description>
+    <group>correlation,hypervisor_config,</group>
+  </rule>
+
+  <rule id="610804" level="12" frequency="3" timeframe="3600">
+    <if_matched_sid>610101</if_matched_sid>
+    <description>Correlation: repeated kernel oops on the same host within one hour</description>
+    <group>correlation,kernel_fatal,</group>
+  </rule>
+
+  <rule id="610805" level="11" frequency="3" timeframe="3600">
+    <if_matched_sid>610103</if_matched_sid>
+    <description>Correlation: repeated soft lockups on the same host within one hour</description>
+    <group>correlation,kernel_error,</group>
+  </rule>
+
+  <rule id="610900" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="cve_state.cve">^CVE-2026-99999$</field>
+    <description>CVE state: CVE-2026-99999 state record</description>
+    <group>cve_2026_99999,cve_state,</group>
+  </rule>
+
+  <rule id="610901" level="12">
+    <if_sid>610900</if_sid>
+    <field name="cve_state.state">^PATCH AVAILABLE$</field>
+    <field name="cve_state.evidence_source">^vendor-advisory$</field>
+    <description>CVE state: $(cve_state.host) runs a kernel confirmed vulnerable by vendor advisory, fixed package not installed</description>
+    <group>cve_2026_99999,</group>
+  </rule>
+
+  <rule id="610902" level="10">
+    <if_sid>610900</if_sid>
+    <field name="cve_state.state">^REBOOT REQUIRED$</field>
+    <field name="cve_state.evidence_source">^vendor-advisory$</field>
+    <description>CVE state: $(cve_state.host) has the fixed kernel installed but still runs the vulnerable one, reboot required</description>
+    <group>cve_2026_99999,</group>
+  </rule>
+
+  <rule id="610903" level="5">
+    <if_sid>610900</if_sid>
+    <field name="cve_state.state">^POTENTIALLY AFFECTED$</field>
+    <field name="cve_state.evidence_source" type="pcre2">^(?:vendor-advisory|upstream-table)$</field>
+    <description>CVE state: $(cve_state.host) potentially affected, no vendor fix confirmed</description>
+    <group>cve_2026_99999,</group>
+  </rule>
+
+  <rule id="610904" level="4">
+    <if_sid>610900</if_sid>
+    <field name="cve_state.state">^PATCH INSTALLED$</field>
+    <field name="cve_state.evidence_source">^vendor-advisory$</field>
+    <description>CVE state: $(cve_state.host) fixed kernel installed, activation not verified</description>
+    <group>cve_2026_99999,</group>
+  </rule>
+
+  <rule id="610905" level="12" frequency="3" timeframe="259200">
+    <if_matched_sid>610902</if_matched_sid>
+    <same_field>cve_state.host</same_field>
+    <description>CVE state: $(cve_state.host) still runs the vulnerable kernel after 3 consecutive state runs with the fix installed</description>
+    <group>cve_2026_99999,correlation,</group>
+  </rule>
+
+  <rule id="610950" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="hv_telemetry.check">\.+</field>
+    <description>Telemetry coverage: hypervisor telemetry check record</description>
+    <group>hv_telemetry,</group>
+  </rule>
+
+  <rule id="610951" level="8">
+    <if_sid>610950</if_sid>
+    <field name="hv_telemetry.status">^BROKEN$</field>
+    <description>Telemetry coverage: $(hv_telemetry.host) source broken: $(hv_telemetry.check)</description>
+    <group>hv_telemetry,</group>
+  </rule>
+
+  <rule id="610952" level="5">
+    <if_sid>610950</if_sid>
+    <field name="hv_telemetry.status">^NOT_CONFIGURED$</field>
+    <description>Telemetry coverage: $(hv_telemetry.host) source not present: $(hv_telemetry.check)</description>
+    <group>hv_telemetry,</group>
+  </rule>
+
+  <rule id="610953" level="4">
+    <if_sid>610950</if_sid>
+    <field name="hv_telemetry.status">^SILENT$</field>
+    <description>Telemetry coverage: $(hv_telemetry.host) source silent, broken source cannot be excluded: $(hv_telemetry.check)</description>
+    <group>hv_telemetry,</group>
+  </rule>
+
+</group>

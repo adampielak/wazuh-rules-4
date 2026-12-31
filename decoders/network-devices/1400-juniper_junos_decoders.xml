@@ -1,0 +1,46 @@
+
+<decoder name="juniper">
+  <prematch type="pcre2">^(\w{3}\s+\d+ \d{2}:\d{2}:\d{2}\.\d{3})</prematch>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">(\w{3} \d{2} \d{2}:\d{2}:\d{2})\.(\d+)  (\S+)\s</regex>
+  <order>date, msec, hostname</order>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">%AUTH-6: Connection closed by authenticating user (\S+) (\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}) port (\d+)</regex>
+  <order>user, srcip, srcport</order>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">.* user '(.*)'.*level.*'(.*)'</regex>
+  <order>user, permission_level</order>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">%AUTH-6: Accepted keyboard-interactive\/pam for (\S+)\s\S+\s(\d+.\d+.\d+\.\d+)\sport\s(\d+)\s(.*)</regex>
+  <order>user, srcip, port,service</order>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">%INTERACT-6-UI_CMDLINE_READ_LINE: User '(\S+)', command '([^']*?) ?'</regex>
+  <order>user, command</order>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">.*: %AUTH-5-SSHD_LOGIN_FAILED: Login failed for user '(.*)' from host (\S+)</regex>
+  <order>user, host</order>
+</decoder>
+
+<decoder name="juniper-1">
+  <parent>juniper</parent>
+  <regex type="pcre2">%AUTH-5-SSHD_LOGIN_ATTEMPTS_THRESHOLD: Threshold for unsuccessful authentication attempts \(\d\) reached by user '(.*)'</regex>
+  <order>user</order>
+</decoder>

@@ -1,0 +1,10 @@
+<group name="rsyslogd,syslog_daemon,">
+
+  <rule id="634001" level="2">
+    <if_sid>232675</if_sid>
+    <match>rsyslogd was HUPed</match>
+    <description>rsyslogd: configuration reload on SIGHUP, not a daemon restart</description>
+    <group>rsyslogd_event,rsyslogd_reload,</group>
+  </rule>
+
+</group>

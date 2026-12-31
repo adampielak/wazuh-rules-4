@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs a command with the variables from integrations.env exported.
+ENV_FILE=${INTEGRATIONS_ENV:-/var/ossec/etc/integrations.env}
+if [ ! -r "$ENV_FILE" ]; then
+  echo "run-with-env: cannot read $ENV_FILE" >&2
+  exit 1
+fi
+set -a
+. "$ENV_FILE"
+set +a
+exec "$@"

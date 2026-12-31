@@ -1,0 +1,91 @@
+<group name="vmware-esxi-syslog,vmware,">
+
+  <rule id="111069" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.21</srcip>
+    <regex type="pcre2">logged in as pyvmomi Python/</regex>
+    <description>VMware vCenter: Known automation account login by pyvmomi automation as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111070" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.22</srcip>
+    <regex type="pcre2">logged in as pyvmomi Python/</regex>
+    <description>VMware vCenter: Known automation account login by pyvmomi automation as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111071" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.23</srcip>
+    <regex type="pcre2">logged in as (?:VMware-client/|gSOAP/|MS Web Services Client Protocol)</regex>
+    <description>VMware vCenter: Known automation account login by Veeam backup as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111072" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.24</srcip>
+    <regex type="pcre2">logged in as (?:VMware-client/|gSOAP/|MS Web Services Client Protocol)</regex>
+    <description>VMware vCenter: Known automation account login by Veeam backup as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111073" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.25</srcip>
+    <regex type="pcre2">logged in as JAX-WS RI </regex>
+    <description>VMware vCenter: Known automation account login by JAX-WS client as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111074" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.26</srcip>
+    <regex type="pcre2">logged in as JAX-WS RI </regex>
+    <description>VMware vCenter: Known automation account login by Aria Operations for Logs as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111075" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.28/31</srcip>
+    <regex type="pcre2">logged in as VMware vim-java </regex>
+    <description>VMware vCenter: Known automation account login by vCloud Director appliance as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+  <rule id="111076" level="3">
+    <if_sid>111042</if_sid>
+    <srcip>192.0.2.30/31</srcip>
+    <regex type="pcre2">logged in as VMware vim-java </regex>
+    <description>VMware vCenter: Known automation account login by vCloud Director appliance as $(dstuser) to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,vmware_vcenter_automation_login,</group>
+  </rule>
+
+</group>

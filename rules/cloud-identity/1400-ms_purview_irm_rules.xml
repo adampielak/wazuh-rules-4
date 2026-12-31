@@ -1,0 +1,19 @@
+<group name="ms-graph,purview_irm,insider_risk,">
+
+  <rule id="615001" level="12">
+    <if_sid>99519,99580,99581,99582,99583,99584,99585,99586,99587,99588,99589,99590,99591,99592,99593,99594,99595</if_sid>
+    <field name="ms-graph.severity">^high$</field>
+    <field name="ms-graph.productName">^Microsoft Insider Risk Management$</field>
+    <options>no_full_log</options>
+    <description>Microsoft Purview IRM: High severity insider risk policy alert, category $(ms-graph.category)</description>
+  </rule>
+
+  <rule id="615002" level="10">
+    <if_sid>99518,99561,99562,99563,99564,99565,99566,99567,99568,99569,99570,99571,99572,99573,99574,99591,99594</if_sid>
+    <field name="ms-graph.severity">^medium$</field>
+    <field name="ms-graph.productName">^Microsoft Insider Risk Management$</field>
+    <options>no_full_log</options>
+    <description>Microsoft Purview IRM: Medium severity insider risk policy alert, category $(ms-graph.category)</description>
+  </rule>
+
+</group>

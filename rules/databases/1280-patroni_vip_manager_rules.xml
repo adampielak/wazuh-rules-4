@@ -1,0 +1,150 @@
+<group name="patroni,postgresql_ha,vip_manager,">
+
+  
+  <rule id="232640" level="0">
+    <decoded_as>patroni</decoded_as>
+    <description>Patroni: cluster event on $(hostname)</description>
+    <group>patroni_event,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232641" level="5">
+    <if_sid>232640</if_sid>
+    <field name="log_level">^WARNING$</field>
+    <description>Patroni: WARNING - $(full_message)</description>
+    <group>patroni_event,patroni_warning,</group>
+  </rule>
+
+  
+  <rule id="232642" level="7">
+    <if_sid>232640</if_sid>
+    <field name="log_level">^ERROR$</field>
+    <description>Patroni: ERROR - $(full_message)</description>
+    <group>patroni_event,patroni_error,</group>
+  </rule>
+
+  
+  <rule id="232643" level="10">
+    <if_sid>232640</if_sid>
+    <field name="log_level">^CRITICAL$|^FATAL$</field>
+    <description>Patroni: CRITICAL/FATAL on $(hostname) - possible PostgreSQL cluster failure</description>
+    <group>patroni_event,patroni_critical,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232645" level="7">
+    <if_sid>232640</if_sid>
+    <match type="pcre2">promoting self to leader|promote.*leader|I am the leader</match>
+    <description>Patroni: node promoted to leader - PostgreSQL primary changed</description>
+    <group>patroni_event,patroni_promotion,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232646" level="7">
+    <if_sid>232640</if_sid>
+    <match type="pcre2">demoting self|I am a secondary|became a standby|demoted</match>
+    <description>Patroni: node demoted from leader - failover in progress</description>
+    <group>patroni_event,patroni_demotion,</group>
+  </rule>
+
+  
+  <rule id="232647" level="8">
+    <if_sid>232641</if_sid>
+    <match type="pcre2">failover completed|switchover completed|patroni has successfully restarted</match>
+    <description>Patroni: failover/switchover completed on $(hostname) - verify cluster state</description>
+    <group>patroni_event,patroni_failover,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232648" level="7">
+    <if_sid>232641</if_sid>
+    <match type="pcre2">could not connect to the PostgreSQL|can't connect to PostgreSQL|PostgreSQL is not running</match>
+    <description>Patroni: cannot connect to PostgreSQL on $(hostname) - health check failure</description>
+    <group>patroni_event,patroni_db_down,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232649" level="9" frequency="3" timeframe="120">
+    <if_matched_sid>232648</if_matched_sid>
+    <description>Patroni: repeated PostgreSQL connection failures on $(hostname) - possible extended outage</description>
+    <group>patroni_event,patroni_outage,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232650" level="0">
+    <decoded_as>vip-manager</decoded_as>
+    <description>vip-manager: VIP state check on $(hostname)</description>
+    <group>vip_manager,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232651" level="0">
+    <if_sid>232650</if_sid>
+    <field name="vip_state">^false$</field>
+    <field name="vip_desired">^false$</field>
+    <description>vip-manager: VIP not held, not desired - normal standby on $(hostname)</description>
+    <group>vip_manager,vip_normal,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232652" level="3">
+    <if_sid>232650</if_sid>
+    <field name="vip_state">^true$</field>
+    <field name="vip_desired">^true$</field>
+    <description>vip-manager: VIP active on $(hostname) - this node is primary</description>
+    <group>vip_manager,vip_active,</group>
+    <options>no_full_log</options>
+  </rule>
+
+  
+  <rule id="232653" level="8">
+    <if_sid>232650</if_sid>
+    <field name="vip_state">^false$</field>
+    <field name="vip_desired">^true$</field>
+    <description>vip-manager: VIP NOT active on $(hostname) but desired - failover in progress or config error</description>
+    <group>vip_manager,vip_mismatch,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232654" level="10">
+    <if_sid>232650</if_sid>
+    <field name="vip_state">^true$</field>
+    <field name="vip_desired">^false$</field>
+    <description>vip-manager: VIP held on $(hostname) but NOT desired - potential split-brain risk</description>
+    <group>vip_manager,vip_splitbrain,</group>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+  </rule>
+
+  
+  <rule id="232655" level="3">
+    <decoded_as>vip-manager</decoded_as>
+    <field name="full_message" type="pcre2">.+</field>
+    <description>vip-manager: event on $(hostname)</description>
+    <group>vip_manager,</group>
+    <options>no_full_log</options>
+  </rule>
+
+</group>

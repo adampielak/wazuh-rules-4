@@ -1,0 +1,63 @@
+<decoder name="vmware-appliance-auth">
+  <prematch type="pcre2">^1 \S+ (?!(?:\S*[.-])?vc-?\d*[.\s-])\S+ (?:sshd|sudo|su) </prematch>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">^1 (\S+) (\S+) (\S+) </regex>
+  <order>logtimestamp, esxi_host, process_name</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">(Accepted|Failed) \S+ for (?:invalid user )?(\S+) from ((?!127\.)\d+\.\d+\.\d+\.\d+) port (\d+)</regex>
+  <order>status, dstuser, srcip, srcport</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">(Accepted|Failed) \S+ for (?:invalid user )?(\S+) from (127\.\d+\.\d+\.\d+) port (\d+)</regex>
+  <order>status, dstuser, srcip_loopback, srcport</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">(Invalid) user (\S*) from ((?!127\.)\d+\.\d+\.\d+\.\d+) port (\d+)</regex>
+  <order>status, dstuser, srcip, srcport</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">(Invalid) user (\S*) from (127\.\d+\.\d+\.\d+) port (\d+)</regex>
+  <order>status, dstuser, srcip_loopback, srcport</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2"> (\S+) : (?:[^;]+? ; )?TTY=(\S+) ; PWD=(\S+) ; USER=(\S+) ; COMMAND=(.+)$</regex>
+  <order>srcuser, tty, pwd, dstuser, command</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2"> \S+ : ([^;]+?) ; TTY=</regex>
+  <order>status</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">(Successful|FAILED) su for (\S+) by (\S+)</regex>
+  <order>status, dstuser, srcuser</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">\(to (\S+)\) (\S+) on (\S+)</regex>
+  <order>dstuser, srcuser, tty</order>
+</decoder>
+
+<decoder name="vmware-appliance-auth-fields">
+  <parent>vmware-appliance-auth</parent>
+  <regex type="pcre2">(FAILED) SU \(to </regex>
+  <order>status</order>
+</decoder>

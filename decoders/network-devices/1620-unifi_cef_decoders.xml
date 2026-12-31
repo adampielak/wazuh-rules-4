@@ -1,0 +1,95 @@
+
+
+<decoder name="custom-unifi">
+  <prematch>UniFi-Network</prematch>
+</decoder>
+
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>(\.+):\s(\w+)\s*(\d+)\s*(\d*:\d*:\d*)\s*(\.+)\s*\S+:\s*\S+\s*UniFi-Network</regex>
+  <order>log_source,month,day,hour,host_dir</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>CEF:\d+\|(\.+)\|(\.+)\|(\S+)\|(\d+)\|(\.+)\|(\d*)\|\w+=(\.+).</regex>
+  <order>distributor_id,product_id,machine_id,event_id,action_performed,severity_level,message</order>
+</decoder>
+
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>UNIFICategory=(\S+)</regex>
+  <order>UNIFICategory</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>UNIFIsubCategory=(\S+)</regex>
+  <order>UNIFIsubCategory</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>admin_ip=(\S+)</regex>
+  <order>admin_ip</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>this_controller=(\S+)</regex>
+  <order>this_controller</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>netconsole_enabled=(\S+)</regex>
+  <order>netconsole_enabled</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>debug=(\S+)</regex>
+  <order>debug</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>this_controller_encrypted_only=(\S+)</regex>
+  <order>this_controller_encrypted_only</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>port=(\S+)</regex>
+  <order>port</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>ip=(\S+)</regex>
+  <order>ip</order>
+</decoder>
+
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>Connection Info:\sCh.\s(\S+)\s\p(\.+)\p(\.+)\p*\s(\.+)dBm.</regex>
+  <order>channel,GHz,MHz,dBm</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>IP:\s(\S+)</regex>
+  <order>IP</order>
+</decoder>
+
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>Time Connected:\s(\.+).</regex>
+  <order>time_connected</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>Data Used:\s(\.+)\s\pup\p\s\.\s(\.+)\s\pdown\p.</regex>
+  <order>data_used_up,data_used_down</order>
+</decoder>
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>Last Connected To:\s(\.+)\sat\s(\.+)\sdBm</regex>
+  <order>last_connected_to,dBm</order>
+</decoder>
+
+<decoder name="custom-unifi-header">
+  <parent>custom-unifi</parent>
+  <regex>Roaming Decision:\s(\.+)\sto\s(\.+).</regex>
+  <order>roaming_dBm_from,roaming_dBm_to</order>
+</decoder>

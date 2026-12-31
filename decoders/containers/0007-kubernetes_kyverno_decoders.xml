@@ -1,0 +1,62 @@
+<decoder name="k8s-apiserver-audit">
+  <parent>k8s-container-log</parent>
+  <prematch>AUDIT: id="</prematch>
+  <regex type="pcre2">AUDIT: .*\bmethod="(\w+)".*\buser="([^"]+)"</regex>
+  <order>k8s_audit_method, k8s_audit_user</order>
+</decoder>
+
+<decoder name="k8s-kyverno1">
+  <parent>k8s-container-log</parent>
+  <prematch>AUDIT: id="</prematch>
+  <regex type="pcre2">AUDIT: .*\bresponse="(\d{3})"</regex>
+  <order>k8s_response_code</order>
+</decoder>
+
+<decoder name="k8s-kyverno2">
+  <parent>k8s-container-log</parent>
+  <prematch>AUDIT: id="</prematch>
+  <regex type="pcre2">AUDIT: .*\bnamespace="([^"]+)".*\buri="([^"]+)"</regex>
+  <order>k8s_audit_namespace, k8s_audit_uri</order>
+</decoder>
+
+<decoder name="k8s-kyverno3">
+  <parent>k8s-container-log</parent>
+  <prematch>AUDIT: id="</prematch>
+  <regex type="pcre2">AUDIT: .*\bstage="(\w+)"</regex>
+  <order>k8s_audit_stage</order>
+</decoder>
+
+<decoder name="k8s-kyverno-policy">
+  <parent>k8s-container-log</parent>
+  <prematch type="pcre2">policy=</prematch>
+  <regex type="pcre2">(?:\x1b\[[0-9;]*m)?policy=(?:\x1b\[[0-9;]*m)?([^\s\x1b\[]+)</regex>
+  <order>kyverno_policy</order>
+</decoder>
+
+<decoder name="k8s-kyverno-namespace">
+  <parent>k8s-container-log</parent>
+  <prematch type="pcre2">namespace=</prematch>
+  <regex type="pcre2">(?:\x1b\[[0-9;]*m)?namespace=(?:\x1b\[[0-9;]*m)?([^\s\x1b\[]+)</regex>
+  <order>kyverno_namespace</order>
+</decoder>
+
+<decoder name="k8s-kyverno-operation">
+  <parent>k8s-container-log</parent>
+  <prematch type="pcre2">operation=</prematch>
+  <regex type="pcre2">(?:\x1b\[[0-9;]*m)?operation=(?:\x1b\[[0-9;]*m)?(CREATE|UPDATE|DELETE|CONNECT)</regex>
+  <order>kyverno_operation</order>
+</decoder>
+
+<decoder name="k8s-kyverno-kind">
+  <parent>k8s-container-log</parent>
+  <prematch type="pcre2">(?:\x1b\[[0-9;]*m)?kind=(?:\x1b\[[0-9;]*m)[A-Z]</prematch>
+  <regex type="pcre2">(?:\x1b\[[0-9;]*m)?kind=(?:\x1b\[[0-9;]*m)?([A-Z][a-zA-Z]+)</regex>
+  <order>kyverno_kind</order>
+</decoder>
+
+<decoder name="k8s-kyverno-resource-name">
+  <parent>k8s-container-log</parent>
+  <prematch type="pcre2">(?:\x1b\[[0-9;]*m)?name=(?:\x1b\[[0-9;]*m)[a-z0-9]</prematch>
+  <regex type="pcre2">(?:\x1b\[[0-9;]*m)?name=(?:\x1b\[[0-9;]*m)([^\s\x1b\[]+)</regex>
+  <order>kyverno_resource_name</order>
+</decoder>

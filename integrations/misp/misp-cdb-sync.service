@@ -1,0 +1,10 @@
+[Unit]
+Description=Build Wazuh CDB list from MISP IPv4 blocklist and reload ruleset
+After=network-online.target wazuh-manager.service
+
+[Service]
+Type=oneshot
+Environment=RELOAD=1 SYNC_WAIT=120
+EnvironmentFile=/var/ossec/etc/integrations.env
+ExecStart=/usr/local/sbin/misp-blocklist-to-cdb.sh
+TimeoutStartSec=600

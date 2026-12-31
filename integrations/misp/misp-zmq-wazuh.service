@@ -1,0 +1,23 @@
+[Unit]
+Description=MISP ZMQ to Wazuh socket forwarder
+After=network.target wazuh-manager.service
+Wants=wazuh-manager.service
+
+[Service]
+Type=simple
+User=wazuh
+Group=wazuh
+Environment=MISP_ZMQ_HOST=misp.example.com
+Environment=MISP_ZMQ_PORT=50000
+Environment=WAZUH_SOCKET=/var/ossec/queue/sockets/queue
+Environment=LOG_LEVEL=INFO
+EnvironmentFile=-/var/ossec/etc/integrations.env
+ExecStart=/usr/bin/python3 /var/ossec/integrations/misp-zmq-to-wazuh.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=misp-zmq-wazuh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,198 @@
+<group name="vmware-esxi-syslog,vmware,">
+
+  
+  <rule id="111040" level="0">
+    <if_sid>111010</if_sid>
+    <field name="vc_event_type">\.+</field>
+    <description>VMware vCenter: session event grouped.</description>
+  </rule>
+
+  <rule id="111041" level="3">
+    <if_sid>111040</if_sid>
+    <field name="vc_event_type">UserLoginSessionEvent</field>
+    <srcip negate="yes">127.0.0.1</srcip>
+    <description>VMware vCenter: User $(dstuser) logged in to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_login,</group>
+  </rule>
+
+  <rule id="111042" level="6">
+    <if_sid>111041</if_sid>
+    <regex type="pcre2">vc_username="[^"]*(?i:administrator)</regex>
+    <description>VMware vCenter: Privileged user $(dstuser) logged in to $(esxi_host) from $(srcip).</description>
+    <mitre>
+      <id>T1078.002</id>
+    </mitre>
+    <group>authentication_success,vmware_vcenter_privileged_login,</group>
+  </rule>
+
+  <rule id="111043" level="2">
+    <if_sid>111040</if_sid>
+    <field name="vc_event_type">UserLogoutSessionEvent</field>
+    <description>VMware vCenter: User $(dstuser) logged out from $(esxi_host).</description>
+    <group>vmware_vcenter_logout,</group>
+  </rule>
+
+  
+  <rule id="111045" level="0">
+    <if_sid>111010</if_sid>
+    <field name="sso_auth_result">\.+</field>
+    <description>VMware vCenter SSO: authentication event grouped.</description>
+  </rule>
+
+  <rule id="111046" level="8">
+    <if_sid>111045</if_sid>
+    <field name="sso_auth_result">failed</field>
+    <description>VMware vCenter SSO: Authentication failed for $(dstuser) in domain $(sso_domain) on $(esxi_host).</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,vmware_sso_auth_failed,</group>
+  </rule>
+
+  <rule id="111047" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>111046</if_matched_sid>
+    <same_field>sso_domain</same_field>
+    <description>VMware vCenter SSO: Repeated authentication failures in domain $(sso_domain) on $(esxi_host) - possible password attack.</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,vmware_sso_bruteforce,</group>
+  </rule>
+
+  
+  <rule id="111048" level="6">
+    <if_sid>111010</if_sid>
+    <field name="applmgmt_status" type="pcre2">(?i)^(?!success$).+</field>
+    <description>VMware vCenter: Appliance management session authentication failed for $(dstuser) on $(esxi_host).</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_failed,vmware_vami_auth_failed,</group>
+  </rule>
+
+  
+  <rule id="111049" level="4">
+    <if_sid>111010</if_sid>
+    <field name="hostd_fault">NotAuthenticated</field>
+    <description>VMware ESXi: Unauthenticated API request rejected on $(esxi_host).</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_failed,vmware_hostd_notauthenticated,</group>
+  </rule>
+
+  <rule id="111050" level="8" frequency="10" timeframe="120">
+    <if_matched_sid>111049</if_matched_sid>
+    <same_field>esxi_host</same_field>
+    <description>VMware ESXi: Repeated unauthenticated API requests on $(esxi_host) - possible probing or broken integration.</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_failures,vmware_hostd_probe,</group>
+  </rule>
+
+  <rule id="111051" level="10">
+    <if_sid>111010</if_sid>
+    <regex type="pcre2">Accepted password for user root from </regex>
+    <srcip negate="yes">127.0.0.1</srcip>
+    <description>VMware ESXi: root password login accepted on $(esxi_host) from remote $(srcip).</description>
+    <mitre>
+      <id>T1078.003</id>
+    </mitre>
+    <group>authentication_success,vmware_esxi_remote_root,</group>
+  </rule>
+
+  
+  <rule id="111052" level="0">
+    <if_sid>111010</if_sid>
+    <field name="nsxv_operation">\.+</field>
+    <description>VMware NSX: audit-log event grouped.</description>
+  </rule>
+
+  <rule id="111053" level="8">
+    <if_sid>111052</if_sid>
+    <field name="nsxv_status">FAILURE</field>
+    <description>VMware NSX: Operation $(nsxv_operation) on $(nsxv_module) failed for user $(dstuser) on $(esxi_host).</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>vmware_nsx_op_failed,</group>
+  </rule>
+
+  <rule id="111054" level="7">
+    <if_sid>111052</if_sid>
+    <field name="nsxv_operation" type="pcre2">^(CREATE|UPDATE|DELETE)$</field>
+    <field name="nsxv_module" type="pcre2">(?i)(FIREWALL|SECURITY|DFW|EDGE|GROUP|SERVICE|SPOOFGUARD)</field>
+    <description>VMware NSX: User $(dstuser) performed $(nsxv_operation) on $(nsxv_module) ($(nsxv_resource)) on $(esxi_host).</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>vmware_nsx_policy_change,</group>
+  </rule>
+
+  <rule id="111055" level="5">
+    <if_sid>111052</if_sid>
+    <field name="nsxv_operation">^LOGIN$</field>
+    <field name="nsxv_status">SUCCESS</field>
+    <regex type="pcre2">\[AuditLog\] UserName:'(?!System')[^']+'</regex>
+    <description>VMware NSX: Interactive login by user $(dstuser) on $(esxi_host).</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_success,vmware_nsx_login,</group>
+  </rule>
+
+  
+  <rule id="111056" level="0">
+    <if_sid>111010</if_sid>
+    <action type="pcre2">^(PASS|REJECT|DROP)$</action>
+    <field name="nsx_fw_rule">\.+</field>
+    <description>VMware NSX Edge: firewall verdict grouped.</description>
+  </rule>
+
+  <rule id="111057" level="5">
+    <if_sid>111056</if_sid>
+    <action type="pcre2">^(REJECT|DROP)$</action>
+    <field name="nsx_fw_dir">^IN$</field>
+    <dstport type="pcre2">^(22|443|902|5480|8089|1514|514)$</dstport>
+    <description>VMware NSX Edge: Inbound $(protocol) to management port $(dstport) on $(dstip) from $(srcip) was $(action)ed.</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>vmware_nsx_mgmt_probe,vmware_nsx_inbound_denied,recon,</group>
+  </rule>
+
+  <rule id="111077" level="1">
+    <if_sid>111056</if_sid>
+    <action type="pcre2">^(REJECT|DROP)$</action>
+    <field name="nsx_fw_dir">^IN$</field>
+    <description>VMware NSX Edge: Inbound connection denied, counted by 111058.</description>
+    <options>no_log</options>
+    <group>vmware_nsx_inbound_denied,</group>
+  </rule>
+
+  <rule id="111058" level="8" frequency="20" timeframe="60">
+    <if_matched_group>vmware_nsx_inbound_denied</if_matched_group>
+    <same_srcip />
+    <description>VMware NSX Edge: High rate of inbound denied connections from $(srcip) - possible port scan.</description>
+    <mitre>
+      <id>T1595</id>
+    </mitre>
+    <group>vmware_nsx_portscan,recon,</group>
+  </rule>
+
+  <rule id="111059" level="5">
+    <if_sid>111056</if_sid>
+    <action type="pcre2">^(REJECT|DROP)$</action>
+    <field name="nsx_fw_dir">^OUT$</field>
+    <description>VMware NSX Edge: Outbound $(protocol) from $(srcip) to $(dstip):$(dstport) denied by egress policy.</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>vmware_nsx_egress_denied,</group>
+  </rule>
+
+</group>

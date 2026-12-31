@@ -1,0 +1,74 @@
+
+<group name="sflow,flow,ndr,local,">
+
+  <rule id="100270" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="event_type">^purge$</field>
+    <field name="ip_src">\.</field>
+    <field name="ip_dst">\.</field>
+    <description>sFlow: flow record (baseline)</description>
+  </rule>
+
+    <rule id="100271" level="0">
+    <if_sid>100270</if_sid>
+    <field name="ip_src" type="pcre2">^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)</field>
+    <field name="ip_dst" type="pcre2">^(?!10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.|127\.|169\.254\.|100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.|22[4-9]\.|23[0-9]\.|0\.)\d</field>
+    <description>sFlow: outbound flow to a public address (baseline)</description>
+    <group>sflow_outbound,</group>
+  </rule>
+
+    <rule id="100272" level="5">
+    <if_sid>100271</if_sid>
+    <field name="port_dst" type="pcre2">^(?:4444|1337|6667|6697|9001|3333|5555|8545|4443|1234|31337)$</field>
+    <description>sFlow: outbound flow to public $(ip_dst) on suspicious port $(port_dst)/$(ip_proto)</description>
+    <mitre>
+      <id>T1571</id>
+      <id>T1071</id>
+    </mitre>
+    <group>sflow_suspicious_port,threat_intel,</group>
+  </rule>
+
+    <rule id="100273" level="5">
+    <if_sid>100271</if_sid>
+    <field name="port_dst">^53$</field>
+    <description>sFlow: outbound DNS (port 53) to public resolver $(ip_dst)</description>
+    <mitre>
+      <id>T1048.003</id>
+      <id>T1071.004</id>
+    </mitre>
+    <group>sflow_dns_egress,threat_intel,</group>
+  </rule>
+
+    <rule id="100274" level="0">
+    <if_sid>100270</if_sid>
+    <field name="ip_src" type="pcre2">^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)</field>
+    <field name="ip_dst" type="pcre2">^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)</field>
+    <field name="port_dst" type="pcre2">^(?:445|3389|5985|5986)$</field>
+    <description>sFlow: internal $(ip_src) -> $(ip_dst) on $(port_dst) (SMB/RDP/WinRM) - lateral-movement hunt corpus</description>
+    <mitre>
+      <id>T1021.001</id>
+      <id>T1021.002</id>
+      <id>T1021.006</id>
+    </mitre>
+    <group>sflow_lateral,</group>
+  </rule>
+
+    <rule id="100275" level="3" frequency="2" timeframe="3600">
+    <if_matched_sid>100272</if_matched_sid>
+    <same_field>ip_dst</same_field>
+    <description>sFlow: repeated suspicious-port egress to $(ip_dst) within 1h</description>
+    <group>sflow_suspicious_port,</group>
+  </rule>
+
+    <rule id="100277" level="10" frequency="12" timeframe="300">
+    <if_matched_sid>100274</if_matched_sid>
+    <same_field>ip_src</same_field>
+    <description>sFlow: internal host $(ip_src) contacted many hosts on SMB/RDP/WinRM in 5 min - possible lateral sweep</description>
+    <mitre>
+      <id>T1021</id>
+      <id>T1046</id>
+    </mitre>
+    <group>sflow_lateral,sflow_sweep,</group>
+  </rule>
+
+</group>

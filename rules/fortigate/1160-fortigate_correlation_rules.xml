@@ -1,0 +1,111 @@
+<group name="fortigate,fortigate_correlation,">
+
+  
+  
+  
+  <rule id="109901" level="14" timeframe="600">
+    <if_matched_sid>103503</if_matched_sid>
+    <if_sid>180700</if_sid>
+    <same_srcip />
+    <description>FortiGate correlation: $(srcip) performed a port scan and then triggered an IPS signature. Two-phase attack pattern (recon + exploitation).</description>
+    <mitre>
+      <id>T1595</id>
+      <id>T1190</id>
+    </mitre>
+    <group>fortigate_correlation_recon_exploit,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="109902" level="15" timeframe="900">
+    <if_matched_sid>180704</if_matched_sid>
+    <if_sid>101604</if_sid>
+    <same_srcip />
+    <description>FortiGate correlation: critical IPS signature from $(srcip) followed by a successful VPN login from the same IP. Possible exploitation followed by legitimate/compromised remote access.</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1133</id>
+    </mitre>
+    <group>fortigate_correlation_exploit_vpn,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="109903" level="15" timeframe="900">
+    <if_matched_sid>120802</if_matched_sid>
+    <if_sid>101002</if_sid>
+    <same_srcip />
+    <description>FortiGate correlation: host $(srcip) downloaded high-severity malware and then generated DGA/tunneling-type DNS queries. Strong indication of active C2.</description>
+    <mitre>
+      <id>T1486</id>
+      <id>T1071.004</id>
+      <id>T1568.002</id>
+    </mitre>
+    <group>fortigate_correlation_malware_c2,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="109904" level="15" timeframe="600">
+    <if_matched_group>fortigate_admin_unauthorized_account</if_matched_group>
+    <if_sid>101206</if_sid>
+    <same_user />
+    <same_field>devid</same_field>
+    <description>FortiGate correlation: unauthorized administrative account $(dstuser) logged in and made a configuration change. Possible firewall compromise.</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1562</id>
+    </mitre>
+    <group>fortigate_correlation_rogue_admin,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="109905" level="15" timeframe="300">
+    <if_matched_group>fortigate_dos_not_blocked</if_matched_group>
+    <if_sid>101401</if_sid>
+    <description>FortiGate correlation: unblocked DoS attack followed by an HA cluster failover. The availability attack may have forced the failover.</description>
+    <mitre>
+      <id>T1498</id>
+      <id>T1499</id>
+    </mitre>
+    <group>fortigate_correlation_dos_failover,availability,attack,</group>
+  </rule>
+
+  
+  
+  
+  
+  <rule id="109906" level="14" timeframe="900">
+    <if_matched_sid>101602</if_matched_sid>
+    <if_sid>101203</if_sid>
+    <same_srcip />
+    <description>FortiGate correlation: $(srcip) performed brute force against VPN and against the administration panel. Actor probing multiple access vectors against the same device.</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1133</id>
+    </mitre>
+    <group>fortigate_correlation_multivector_bruteforce,attack,</group>
+  </rule>
+
+  
+  
+  
+  <rule id="109907" level="14" timeframe="300">
+    <if_matched_sid>100902</if_matched_sid>
+    <if_sid>120801</if_sid>
+    <same_srcip />
+    <description>FortiGate correlation: $(srcip) accessed a malicious/phishing site and then downloaded malware was detected. Full infection chain observed.</description>
+    <mitre>
+      <id>T1566</id>
+      <id>T1204</id>
+      <id>T1105</id>
+    </mitre>
+    <group>fortigate_correlation_infection_chain,attack,</group>
+  </rule>
+
+</group>

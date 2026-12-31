@@ -1,0 +1,40 @@
+<group name="dns_monitor,dns_tunneling,">
+  <rule id="299070" level="2">
+    <if_sid>201201, 299065</if_sid>
+    <field name="dst_port" type="pcre2">^53$</field>
+    <field name="src_port" type="pcre2" negate="yes">^53$</field>
+    <field name="dns_query" type="pcre2">(?i)(?:^|\.)(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{32,63}\.</field>
+    <field name="dns_query" type="pcre2" negate="yes">(?i)(\.(azure\.com|amazonaws\.com|azurefd\.net|sharepoint\.com|windows\.net|cloudflarestorage\.com|fbcdn\.net|akadns\.net|awswaf\.com|cloudfront\.net|msedge\.net|teamviewer\.com|sentry\.io|surbl\.org|msbl\.org|support-intelligence\.net|dnsbl\.example|spamhaus\.org|office\.com|office\.net|googlesyndication\.com|trafficmanager\.net|cloudapp\.net|openstacklocal)\.?$|^(_amazonses|_mta-sts|default\._bimi|_cpanel-dcv[^.]*|msoid|_domainkey)\.)</field>
+    <description>DNS Monitor: Query for $(dns_query) with long encoded label from $(src_ip) (aggregated, see 299071)</description>
+  </rule>
+
+  <rule id="299071" level="10" frequency="10" timeframe="300" ignore="600">
+    <if_matched_sid>299070</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>DNS Monitor: Repeated queries with long encoded labels from $(src_ip), possible DNS tunneling</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="299072" level="10" ignore="600">
+    <if_sid>299054</if_sid>
+    <field name="dst_port" type="pcre2">^53$</field>
+    <field name="src_port" type="pcre2" negate="yes">^53$</field>
+    <field name="dns_type" type="pcre2">^NULL$</field>
+    <description>DNS Monitor: NULL record query for $(dns_query) from $(src_ip), possible DNS tunneling</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+  </rule>
+
+  <rule id="299073" level="2">
+    <if_sid>201204, 201205, 201206, 201207</if_sid>
+    <field name="src_port" type="pcre2">^53$</field>
+    <field name="dst_port" type="pcre2" negate="yes">^53$</field>
+    <field name="src_ip" type="pcre2">^(?:203\.0\.113\.53|203\.0\.113\.54)$</field>
+    <field name="dns_type" type="pcre2">^TXT$</field>
+    <field name="dns_query" type="pcre2" negate="yes">[A-Za-z0-9]{45}</field>
+    <description>DNS Monitor: $(dns_type) response for $(dns_query) from the known authoritative server $(src_ip) (suppressed)</description>
+  </rule>
+</group>

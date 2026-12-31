@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer: Rotate Entra log daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15
+Unit=rotate-entra-log.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+
+
+<decoder name="claude-code-otel">
+  <prematch type="pcre2">^\{"resourceLogs":.*"service\.name","value":\{"stringValue":"claude-code"\}</prematch>
+  <regex type="pcre2">"body":\{"stringValue":"claude_code\.([^"]+)"\}(?:(?!"body":\{).)*?(?:"key":"decision","value":\{"stringValue":"([^"]+)"\})?</regex>
+  <order>cc_event, cc_decision</order>
+</decoder>

@@ -1,0 +1,41 @@
+<group name="fortigate,fortigate_application,">
+
+  <rule id="141100" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">app-ctrl</field>
+    <description>FortiGate: Application Control event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="141101" level="4">
+    <if_sid>141100</if_sid>
+    <field name="appcat">P2P|Proxy|Remote.Access</field>
+    <description>FortiGate AppCtrl: use of category application detected $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1090</id>
+    </mitre>
+    <group>fortigate_app_risky_category,</group>
+  </rule>
+
+  <rule id="141102" level="7">
+    <if_sid>141100</if_sid>
+    <field name="app" type="pcre2">(?i)(tor|ultrasurf|psiphon|anyconnect.unauthorized|teamviewer|anydesk)</field>
+    <description>FortiGate AppCtrl: unauthorized remote-access/evasion application detected $(srcip) -> $(dstip).</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1090</id>
+    </mitre>
+    <group>fortigate_app_unauthorized_remote_access,</group>
+  </rule>
+
+  <rule id="141103" level="6">
+    <if_sid>141100</if_sid>
+    <field name="appcat">Cloud.Storage</field>
+    <description>FortiGate AppCtrl: cloud storage usage detected from $(srcip) -> $(dstip). Review possible data leak.</description>
+    <mitre>
+      <id>T1567.002</id>
+    </mitre>
+    <group>fortigate_app_cloud_storage,</group>
+  </rule>
+
+</group>

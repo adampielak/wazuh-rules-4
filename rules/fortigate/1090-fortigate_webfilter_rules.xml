@@ -1,0 +1,47 @@
+<group name="fortigate,fortigate_webfilter,">
+
+  <rule id="100900" level="0">
+    <decoded_as>fortinet-fortigate-firewall</decoded_as>
+    <field name="subtype">webfilter</field>
+    <description>FortiGate: web filtering event.</description>
+    <options>no_full_log</options>
+  </rule>
+
+  <rule id="100901" level="3">
+    <if_sid>100900</if_sid>
+    <description>FortiGate WebFilter: request to $(url) from $(srcip), action $(action).</description>
+    <group>fortigate_webfilter_block,</group>
+  </rule>
+
+  <rule id="100902" level="8">
+    <if_sid>100900</if_sid>
+    <field name="catdesc">Malicious Websites|Phishing|Spam URLs|Botnet|Command and Control</field>
+    <description>FortiGate WebFilter: access to high-risk category $(catdesc) ($(hostname)) from $(srcip), action $(action).</description>
+    <mitre>
+      <id>T1566.002</id>
+      <id>T1071</id>
+    </mitre>
+    <group>fortigate_webfilter_highrisk,attack,</group>
+  </rule>
+
+  <rule id="100903" level="11" frequency="4" timeframe="300">
+    <if_matched_sid>100902</if_matched_sid>
+    <same_srcip />
+    <description>FortiGate WebFilter: $(srcip) attempted to access malicious/phishing sites 4+ times in 5 min. Possible compromised host or user targeted by a phishing campaign.</description>
+    <mitre>
+      <id>T1566</id>
+    </mitre>
+    <group>fortigate_webfilter_correlation,attack,</group>
+  </rule>
+
+  <rule id="100904" level="5">
+    <if_sid>100900</if_sid>
+    <field name="catdesc">Proxy Avoidance|Anonymizers</field>
+    <description>FortiGate WebFilter: proxy/anonymizer usage attempt detected from $(srcip) ($(hostname)).</description>
+    <mitre>
+      <id>T1090</id>
+    </mitre>
+    <group>fortigate_webfilter_evasion,</group>
+  </rule>
+
+</group>

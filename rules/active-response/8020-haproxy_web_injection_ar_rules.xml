@@ -1,0 +1,144 @@
+<group name="web,attack,web_injection,">
+
+  <rule id="614101" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:(?:\.\.|%2e%2e|\.%2e|%2e\.)(?:/|\\|%2f|%5c)|\.\.\.\.//|(?:/|=|%2f)etc(?:/|%2f)(?:passwd|shadow)|(?:win|boot|system)\.ini|/proc/self/|file:/)</regex>
+    <description>HAProxy: path traversal or local file inclusion attempt from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1083</id>
+    </mitre>
+    <group>path_traversal,web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614102" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:(?:%27|'|%22)(?:%20|\+|%09)*(?:or|and|union|select|having)(?:%20|\+|%09|/\*)|union(?:%20|\+|/\*\*/)+(?:all(?:%20|\+))?select|(?:%20|\+)or(?:%20|\+)+1(?:%3d|=)1|sleep(?:%20)?(?:\(|%28)\d|benchmark(?:\(|%28)|waitfor(?:%20|\+)delay|information_schema|xp_cmdshell|%27--|'--)</regex>
+    <description>HAProxy: SQL injection attempt from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>sql_injection,web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614103" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:(?:;|%3b|\||%7c|%60|`|\$\(|%24%28)(?:%20|\+)?(?:(?:id|whoami|uname|wget|curl|bash|sh)\b|(?:cat|nc|ping)(?:%20|\+))|\$\{jndi:|%24%7bjndi)</regex>
+    <description>HAProxy: OS command or JNDI injection attempt from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>command_injection,web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614104" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:\{\{\d+\*\d+\}\}|%7b%7b\d+(?:\*|%2a)\d+|\$\{\d+\*\d+\}|%24%7b\d+(?:\*|%2a)\d+)</regex>
+    <description>HAProxy: server-side template injection probe from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>template_injection,web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614105" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:%3cscript|\x3cscript|%3csvg|%3cimg|javascript:|onerror(?:=|%3d)|onload(?:=|%3d)|alert(?:\(|%28))</regex>
+    <description>HAProxy: cross-site scripting probe from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>xss,web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614106" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:%00|%0d%0a|%250[ad])</regex>
+    <description>HAProxy: null byte or CRLF injection probe from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614107" level="8">
+    <if_sid>800001</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:oast\.(?:me|fun|pro|live|site|online)|interact\.sh|burpcollaborator|dnslog\.cn)</regex>
+    <description>HAProxy: out-of-band callback domain in request from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web_scan,web_inj_signal,</group>
+  </rule>
+
+  <rule id="614120" level="8">
+    <if_sid>831108</if_sid>
+    <regex type="pcre2">(?i)"[A-Z]+ [^" ]*(?:(?:\.\.|%2e%2e|\.%2e|%2e\.)(?:/|\\|%2f|%5c)|\.\.\.\.//|(?:/|=|%2f)etc(?:/|%2f)(?:passwd|shadow)|(?:win|boot|system)\.ini|/proc/self/|file:/|(?:%27|'|%22)(?:%20|\+|%09)*(?:or|and|union|select|having)(?:%20|\+|%09|/\*)|union(?:%20|\+|/\*\*/)+(?:all(?:%20|\+))?select|(?:%20|\+)or(?:%20|\+)+1(?:%3d|=)1|sleep(?:%20)?(?:\(|%28)\d|benchmark(?:\(|%28)|waitfor(?:%20|\+)delay|information_schema|xp_cmdshell|%27--|'--|(?:;|%3b|\||%7c|%60|`|\$\(|%24%28)(?:%20|\+)?(?:(?:id|whoami|uname|wget|curl|bash|sh)\b|(?:cat|nc|ping)(?:%20|\+))|\$\{jndi:|%24%7bjndi|\{\{\d+\*\d+\}\}|%7b%7b\d+(?:\*|%2a)\d+|\$\{\d+\*\d+\}|%24%7b\d+(?:\*|%2a)\d+|%3cscript|\x3cscript|%3csvg|%3cimg|javascript:|onerror(?:=|%3d)|onload(?:=|%3d)|alert(?:\(|%28)|%00|%0d%0a|%250[ad]|oast\.(?:me|fun|pro|live|site|online)|interact\.sh|burpcollaborator|dnslog\.cn)</regex>
+    <description>HAProxy: web injection pattern in a 2xx/3xx request without query string from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web_scan,web_inj_success,</group>
+  </rule>
+
+  <rule id="614190" level="0">
+    <if_sid>614101,614102,614103,614104,614105,614106,614107,614120</if_sid>
+    <srcip>198.51.100.192/26</srcip>
+    <description>HAProxy: web injection pattern from internal test range 198.51.100.192/26 ignored</description>
+    <group>web_injection_excluded,</group>
+  </rule>
+
+  <rule id="614191" level="0">
+    <if_sid>614101,614102,614103,614104,614105,614106,614107,614120</if_sid>
+    <srcip>203.0.113.64/28</srcip>
+    <description>HAProxy: web injection pattern from the approved external scanner ignored</description>
+    <group>web_injection_excluded,</group>
+  </rule>
+
+  <rule id="614192" level="0">
+    <if_sid>614101,614102,614103</if_sid>
+    <srcip>10.0.0.0/8</srcip>
+    <description>HAProxy: web injection pattern from private address 10.0.0.0/8 ignored</description>
+    <group>web_injection_excluded,</group>
+  </rule>
+
+  <rule id="614193" level="0">
+    <if_sid>614101,614102,614103</if_sid>
+    <srcip>172.16.0.0/12</srcip>
+    <description>HAProxy: web injection pattern from private address 172.16.0.0/12 ignored</description>
+    <group>web_injection_excluded,</group>
+  </rule>
+
+  <rule id="614194" level="0">
+    <if_sid>614101,614102,614103</if_sid>
+    <srcip>192.168.0.0/16</srcip>
+    <description>HAProxy: web injection pattern from private address 192.168.0.0/16 ignored</description>
+    <group>web_injection_excluded,</group>
+  </rule>
+
+  <rule id="614110" level="9" frequency="3" timeframe="120">
+    <if_sid>614101,614102,614103,614104,614105,614106,614107</if_sid>
+    <if_matched_group>web_inj_signal</if_matched_group>
+    <same_srcip />
+    <different_url />
+    <description>HAProxy: 3 distinct web injection probes from $(srcip) within 120 seconds</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web_scan,web_inj_corr,ar_block,</group>
+  </rule>
+
+  <rule id="614111" level="10" frequency="3" timeframe="3600">
+    <if_matched_sid>614110</if_matched_sid>
+    <same_srcip />
+    <description>HAProxy: third web injection probe burst from $(srcip) within 3600 seconds</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web_scan,web_inj_corr,ar_repeat,</group>
+  </rule>
+
+</group>

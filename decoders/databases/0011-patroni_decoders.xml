@@ -1,0 +1,7 @@
+
+<decoder name="patroni">
+  <program_name>^patroni$</program_name>
+  <prematch type="pcre2">^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d+ \w+:</prematch>
+  <regex type="pcre2">^\S+ \S+,\d+ (\w+): (.*)</regex>
+  <order>log_level, full_message</order>
+</decoder>

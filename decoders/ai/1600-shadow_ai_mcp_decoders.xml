@@ -1,0 +1,58 @@
+
+
+<decoder name="rogue-mcp">
+  <program_name>^rogue-mcp$</program_name>
+</decoder>
+
+<decoder name="rogue-mcp-fields">
+  <parent>rogue-mcp</parent>
+  <regex type="pcre2">^event=(\S+) (\{.*\})$</regex>
+  <order>rogue_event, rogue_payload</order>
+</decoder>
+
+<decoder name="mcp-driver">
+  <program_name>^mcp-driver$</program_name>
+</decoder>
+
+<decoder name="mcp-driver-fields">
+  <parent>mcp-driver</parent>
+  <regex type="pcre2">^event=(\S+) (\{.*\})$</regex>
+  <order>driver_event, driver_payload</order>
+</decoder>
+
+<decoder name="mcprogue">
+  <program_name>^mcprogue$</program_name>
+</decoder>
+
+<decoder name="mcprogue-fields">
+  <parent>mcprogue</parent>
+  <regex type="pcre2">^file=(\S+) command=(.+)$</regex>
+  <order>config_file, rogue_command</order>
+</decoder>
+
+<decoder name="ps_full">
+  <program_name>^psnap$</program_name>
+</decoder>
+<decoder name="ps_full_fields">
+  <parent>ps_full</parent>
+  <regex type="pcre2">^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)\s+(.+)$</regex>
+  <order>proc_pid, proc_ppid, proc_user, proc_comm, proc_args</order>
+</decoder>
+
+<decoder name="ss_listen">
+  <program_name>^sslisten$</program_name>
+</decoder>
+<decoder name="ss_listen_fields">
+  <parent>ss_listen</parent>
+  <regex type="pcre2">^LISTEN\s+\d+\s+\d+\s+(\S+):(\d+)\s+\S+\s+users:\(\("(\w+)",pid=(\d+)</regex>
+  <order>sock_listen_addr, sock_listen_port, sock_proc_comm, sock_proc_pid</order>
+</decoder>
+
+<decoder name="ss_egress">
+  <program_name>^ssegress$</program_name>
+</decoder>
+<decoder name="ss_egress_fields">
+  <parent>ss_egress</parent>
+  <regex type="pcre2">^ESTAB\s+\d+\s+\d+\s+(\S+):(\d+)\s+(\S+):(\d+)\s+users:\(\("(\w+)",pid=(\d+)</regex>
+  <order>sock_local_addr, sock_local_port, sock_peer_addr, sock_peer_port, sock_proc_comm, sock_proc_pid</order>
+</decoder>

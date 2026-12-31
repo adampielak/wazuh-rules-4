@@ -1,0 +1,48 @@
+<group name="k8s_stratus_read_team_rules,k8s_attack,">
+  <rule id="118001" level="0">
+    <field name="apiVersion">audit</field>
+    <description>K8s: Kubernetes audit log.</description>
+  </rule>
+
+  <rule id="118004" level="6">
+    <if_sid>118001</if_sid>
+    <regex type="pcre2">requestURI":"\/apis\/rbac\.authorization\.k8s\.io\/v1\/clusterroles(?:\?[^"]*)?"\s*,\s*"verb"\s*:\s*"create</regex>
+    <description>K8s: Kubernetes ClusterRole creation</description>
+    <group>k8s,kubernetes,persistence,rbac_create_admin_clusterrole,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+  
+  <rule id="118005" level="6">
+    <if_sid>118001</if_sid>
+    <regex type="pcre2">requestURI":"\/api\/v1\/namespaces\/[^"\/]+\/serviceaccounts(?:\?[^"]*)?"\s*,\s*"verb"\s*:\s*"create</regex>
+    <description>K8s: Kubernetes ServiceAccount creation</description>
+    <group>k8s,kubernetes,persistence,rbac_create_admin_clusterrole,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+  
+  <rule id="118006" level="6">
+    <if_sid>118001</if_sid>
+    <regex type="pcre2">requestURI":"\/apis\/rbac\.authorization\.k8s\.io\/v1\/clusterrolebindings(?:\?[^"]*)?"\s*,\s*"verb"\s*:\s*"create</regex>
+    <description>K8s: Kubernetes ClusterRoleBinding creation</description>
+    <group>k8s,kubernetes,privilege_escalation,rbac_create_admin_clusterrole,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <rule id="118007" level="12" timeframe="120" frequency="2">
+    <if_sid>118006</if_sid>
+    <if_matched_sid>118004</if_matched_sid>
+    <if_matched_sid>118005</if_matched_sid>
+    <description>K8s: Potential persistence and privilege escalation activity detected: Kubernetes ClusterRole, ServiceAccount, and ClusterRoleBinding created in close succession</description>
+    <group>k8s,kubernetes,persistence,privilege_escalation,correlation,</group>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+</group>

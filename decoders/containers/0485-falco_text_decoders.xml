@@ -1,0 +1,37 @@
+
+
+<decoder name="falco">
+	<prematch>WAZUH-FALCO</prematch>
+	<program_name/>
+</decoder>
+
+<decoder name="falco-field">
+	<parent>falco</parent>
+	<regex>(\S+) WAZUH-FALCO</regex>
+	<order>falco.level</order>
+</decoder>
+<decoder name="falco-field">
+	<parent>falco</parent>
+	<regex offset="after_regex">user=(\S+)</regex>
+	<order>falco.user</order>
+</decoder>
+<decoder name="falco-field">
+	<parent>falco</parent>
+	<regex offset="after_regex">command=(\S+)</regex>
+	<order>falco.command</order>
+</decoder>
+<decoder name="falco-field">
+	<parent>falco</parent>
+	<regex offset="after_regex">parent=(\S+)</regex>
+	<order>falco.parent</order>
+</decoder>
+<decoder name="falco-field">
+	<parent>falco</parent>
+	<regex offset="after_regex">file=(\S+)</regex>
+	<order>falco.file</order>
+</decoder>
+<decoder name="falco-field">
+	<parent>falco</parent>
+	<regex offset="after_regex">program=(\S+)</regex>
+	<order>falco.program</order>
+</decoder>

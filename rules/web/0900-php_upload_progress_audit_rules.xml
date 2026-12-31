@@ -1,0 +1,25 @@
+<group name="local,php,php_upload_progress,">
+
+  <rule id="100890" level="8">
+    <if_sid>80700, 80789, 80792, 92600</if_sid>
+    <field name="audit.syscall" type="pcre2">^(?:59|322|11|358|execve|execveat)$</field>
+    <field name="audit.uid" type="pcre2">^(?:33|48|www-data|apache|nginx)$</field>
+    <description>PHP2Shell post-exploitation: Web server account executed $(audit.exe)</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>audit,webshell,php2shell,php2shell_post_exploitation,</group>
+  </rule>
+
+  <rule id="100891" level="10">
+    <if_sid>100890</if_sid>
+    <field name="audit.exe" type="pcre2">^(?:/usr)?(?:/local)?/s?bin/(?:sh|bash|dash|ash|zsh|ksh|busybox|python[0-9.]*|perl[0-9.]*|php[0-9.]*|ruby|nc|ncat|netcat|nc\.openbsd|nc\.traditional|socat|curl|wget|id|whoami|uname|hostname|ifconfig|ip|ss|netstat|ps|getent|nslookup|dig|su|sudo|pkexec)$</field>
+    <description>PHP2Shell post-exploitation: Web server account started a shell, interpreter, recon or download tool $(audit.exe)</description>
+    <mitre>
+      <id>T1059.004</id>
+      <id>T1505.003</id>
+    </mitre>
+    <group>audit,webshell,php2shell,php2shell_post_exploitation,</group>
+  </rule>
+
+</group>

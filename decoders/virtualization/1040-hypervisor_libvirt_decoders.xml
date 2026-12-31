@@ -1,0 +1,9 @@
+<decoder name="libvirt-qemu-log">
+  <prematch type="pcre2">^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3}\+0000: </prematch>
+</decoder>
+
+<decoder name="libvirt-qemu-log-reason">
+  <parent>libvirt-qemu-log</parent>
+  <regex type="pcre2">shutting down, reason=(\w+)</regex>
+  <order>vm_reason</order>
+</decoder>

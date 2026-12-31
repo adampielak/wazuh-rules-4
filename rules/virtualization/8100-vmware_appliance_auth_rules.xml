@@ -1,0 +1,141 @@
+<group name="vmware,vmware_appliance,">
+
+  <rule id="626000" level="0">
+    <decoded_as>vmware-appliance-auth</decoded_as>
+    <description>VMware appliance: sshd, sudo or su event grouped</description>
+  </rule>
+
+  <rule id="626015" level="12">
+    <if_sid>626000</if_sid>
+    <regex type="pcre2">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware appliance: Indicator of the GTIG vCenter intrusion campaign in an sshd, sudo or su line from $(esxi_host)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>ioc,attack,</group>
+  </rule>
+
+  <rule id="626001" level="0">
+    <if_sid>626000</if_sid>
+    <field name="process_name">^sshd$</field>
+    <regex type="pcre2" negate="yes">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware appliance: sshd event grouped</description>
+  </rule>
+
+  <rule id="626002" level="3">
+    <if_sid>626001</if_sid>
+    <status>^Accepted$</status>
+    <description>VMware appliance: SSH login of $(dstuser) from $(srcip) accepted on $(esxi_host)</description>
+    <mitre>
+      <id>T1078</id>
+      <id>T1021.004</id>
+    </mitre>
+    <group>authentication_success,sshd,</group>
+  </rule>
+
+  <rule id="626003" level="5">
+    <if_sid>626001</if_sid>
+    <status type="pcre2">^(?:Failed|Invalid)$</status>
+    <description>VMware appliance: SSH login of $(dstuser) from $(srcip) failed on $(esxi_host)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,sshd,</group>
+  </rule>
+
+  <rule id="626004" level="10" frequency="6" timeframe="120">
+    <if_matched_sid>626003</if_matched_sid>
+    <same_srcip />
+    <description>VMware appliance: Repeated SSH login failures from $(srcip) on $(esxi_host)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,sshd,</group>
+  </rule>
+
+  <rule id="626005" level="0">
+    <if_sid>626000</if_sid>
+    <field name="process_name">^sudo$</field>
+    <regex type="pcre2" negate="yes">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware appliance: sudo event grouped</description>
+  </rule>
+
+  <rule id="626006" level="5">
+    <if_sid>626005</if_sid>
+    <status type="pcre2">incorrect password|NOT in sudoers|NOT allowed|authentication failure</status>
+    <description>VMware appliance: sudo by $(srcuser) to $(dstuser) denied ($(status)) on $(esxi_host)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>authentication_failed,sudo,</group>
+  </rule>
+
+  <rule id="626007" level="3">
+    <if_sid>626005</if_sid>
+    <field name="tty">^pts/</field>
+    <description>VMware appliance: Interactive sudo by $(srcuser) to $(dstuser) on $(esxi_host): $(command)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>sudo,</group>
+  </rule>
+
+  <rule id="626008" level="0">
+    <if_sid>626000</if_sid>
+    <field name="process_name">^su$</field>
+    <regex type="pcre2" negate="yes">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware appliance: su event grouped</description>
+  </rule>
+
+  <rule id="626009" level="5">
+    <if_sid>626008</if_sid>
+    <status>^FAILED$</status>
+    <description>VMware appliance: su by $(srcuser) to $(dstuser) failed on $(esxi_host)</description>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+    <group>authentication_failed,su,</group>
+  </rule>
+
+  <rule id="626010" level="0">
+    <if_sid>626008</if_sid>
+    <regex type="pcre2">(?:Successful su for (?:secureall|www-data) by root$|\(to (?:secureall|www-data)\) root on )</regex>
+    <description>VMware appliance: su of root to the NSX service account $(dstuser) on $(esxi_host)</description>
+  </rule>
+
+  <rule id="626011" level="3">
+    <if_sid>626008</if_sid>
+    <user type="pcre2">\S</user>
+    <regex type="pcre2" negate="yes">(?:FAILED su for |FAILED SU \(to |Successful su for (?:secureall|www-data) by root$|\(to (?:secureall|www-data)\) root on )</regex>
+    <description>VMware appliance: su by $(srcuser) to $(dstuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+    <group>authentication_success,su,</group>
+  </rule>
+
+  <rule id="626012" level="3">
+    <if_sid>111026</if_sid>
+    <user>^nsxuser$</user>
+    <field name="hostd_user" type="pcre2">^vpxuser:com\.vmware\.nsx\.</field>
+    <description>VMware ESXi: NSX host preparation created the account nsxuser on $(esxi_host)</description>
+    <group>account_changed,</group>
+  </rule>
+
+  <rule id="626013" level="3">
+    <if_sid>111027</if_sid>
+    <user>^nsxuser$</user>
+    <field name="hostd_user" type="pcre2">^vpxuser:com\.vmware\.nsx\.</field>
+    <description>VMware ESXi: NSX host preparation removed the account nsxuser on $(esxi_host)</description>
+    <group>account_changed,</group>
+  </rule>
+
+  <rule id="626014" level="3">
+    <if_sid>111027</if_sid>
+    <user>^lldpVim-user$</user>
+    <field name="hostd_user">^dcui$</field>
+    <description>VMware ESXi: NSX LLDP agent removed the account lldpVim-user on $(esxi_host)</description>
+    <group>account_changed,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,8 @@
+<decoder name="web-accesslog-iis-method">
+  <parent>windows-date-format</parent>
+  <type>web-log</type>
+  <use_own_name>true</use_own_name>
+  <prematch offset="after_parent" type="pcre2">^\S+ (?:HEAD|PUT|DELETE|OPTIONS|PATCH|TRACE|CONNECT|PROPFIND|PROPPATCH|MKCOL|COPY|MOVE|LOCK|UNLOCK|SEARCH|DEBUG) </prematch>
+  <regex offset="after_parent" type="pcre2">^\S+ (\S+) (\S+ \S+) (\d+) \S+ (\S+) (\S+) \S+ (\d{3}) </regex>
+  <order>action, url, srcport, srcip, user_agent, id</order>
+</decoder>

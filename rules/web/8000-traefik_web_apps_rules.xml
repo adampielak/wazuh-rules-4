@@ -1,0 +1,33 @@
+<group name="web,accesslog,attack,">
+  <rule id="605002" level="10">
+    <if_sid>31100,31108,500304</if_sid>
+    <regex type="pcre2">(?i)^(?!(?-i:[^"]*\] "POST \S*(?:wp-json|rest_route=)(?:/|%2[Ff])batch(?:/|%2[Ff])v1)).*?(?:(/|%2f)(etc(/|%2f)(passwd|shadow)(?![\w.-])|proc(/|%2f)self(/|%2f)environ|windows(/|%2f)win\.ini))</regex>
+    <description>Web Access Log: Request for sensitive local file (local file inclusion attempt) from $(srcip)</description>
+    <mitre>
+      <id>T1083</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web_attack,local_file_inclusion,</group>
+  </rule>
+
+  <rule id="605001" level="9">
+    <if_sid>31100,31108,500304</if_sid>
+    <regex type="pcre2">(?i)^(?!(?-i:[^"]*\] "POST \S*(?:wp-json|rest_route=)(?:/|%2[Ff])batch(?:/|%2[Ff])v1)).*?(?:((\.\.|%2e%2e|%252e%252e|\.%2e|%2e\.)(/|\\|%2f|%5c|%252f|%255c)){2,})</regex>
+    <description>Web Access Log: Path traversal sequence (plain or URL-encoded) in request from $(srcip)</description>
+    <mitre>
+      <id>T1083</id>
+      <id>T1190</id>
+    </mitre>
+    <group>web_attack,path_traversal,</group>
+  </rule>
+
+  <rule id="605003" level="9">
+    <if_sid>31100,31108,500304</if_sid>
+    <regex type="pcre2">(?i)^(?!(?-i:[^"]*\] "POST \S*(?:wp-json|rest_route=)(?:/|%2[Ff])batch(?:/|%2[Ff])v1)).*?(?:(?:^|[^a-z])(union|select|insert|from|where)(%2520|%252b))</regex>
+    <description>Web Access Log: SQL keyword followed by double-encoded whitespace (SQL injection filter evasion) from $(srcip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>web_attack,sql_injection,</group>
+  </rule>
+</group>

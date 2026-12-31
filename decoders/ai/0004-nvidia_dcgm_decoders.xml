@@ -1,0 +1,15 @@
+<decoder name="dcgm-hostengine">
+  <prematch type="pcre2">^\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d+ \S+ \[\d+:\d+\]</prematch>
+</decoder>
+
+<decoder name="dcgm-hostengine">
+  <parent>dcgm-hostengine</parent>
+  <regex type="pcre2">^(\d\d\d\d-\d\d-\d\d \d\d:\d\d:\d\d\.\d+) (\S+) \[(\d+):(\d+)\]</regex>
+  <order>datetime, log_level, pid, tid</order>
+</decoder>
+
+<decoder name="dcgm-hostengine">
+  <parent>dcgm-hostengine</parent>
+  <regex type="pcre2">\[\[(\S+)\]\] (.+)</regex>
+  <order>component, extra_data</order>
+</decoder>

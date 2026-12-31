@@ -1,0 +1,357 @@
+<decoder name="vmware-esxi">
+  <prematch>^1 </prematch>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <prematch>vcenter-server</prematch>
+  <regex type="pcre2">^1 \S+ (\S+) vcenter-server </regex>
+  <order>esxi_host</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">vc_event_type="com\.vmware\.vim25\.(\w+)"</regex>
+  <order>vc_event_type</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">vc_username="([^"]+?)"</regex>
+  <order>dstuser</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">vc_event_severity="(\w+)"</regex>
+  <order>vc_event_severity</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">vc_event_obj_type="(\w+)"</regex>
+  <order>vc_event_obj_type</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\] User \S+?@(\d+\.\d+\.\d+\.\d+) logged (in|out)</regex>
+  <order>srcip, vc_login_action</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">vc_event_type="(com\.vmware\.(?:sso|vc)\.[\w.]+)"</regex>
+  <order>vc_event_type</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\] Failed login \S+ from (\d+\.\d+\.\d+\.\d+) at </regex>
+  <order>srcip</order>
+</decoder>
+
+<decoder name="vmware-vcenter-sd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Privilege check failed for user (.+?) for missing permission ([\w.]+?)\. </regex>
+  <order>vc_priv_user, vc_missing_priv</order>
+</decoder>
+
+<decoder name="vmware-sso-sts">
+  <parent>vmware-esxi</parent>
+  <prematch>sso-identity-sts</prematch>
+  <regex type="pcre2">^1 \S+ (\S+) sso-identity-sts </regex>
+  <order>esxi_host</order>
+</decoder>
+
+<decoder name="vmware-sso-sts">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Authentication (succeeded|failed) for user \[([^\]@]+)@([^\]]+)\] in tenant \[([^\]]+)\]</regex>
+  <order>sso_auth_result, dstuser, sso_domain, sso_tenant</order>
+</decoder>
+
+<decoder name="vmware-sso-sts">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">SOAP Fault with code: \w+:(\w+) and description: (.+?) :: .*\{Name: ([^,]+), Domain: ([^}]+)\}</regex>
+  <order>sso_fault_code, sso_fault_reason, dstuser, sso_domain</order>
+</decoder>
+
+<decoder name="vmware-applmgmt">
+  <parent>vmware-esxi</parent>
+  <prematch>applmgmt-audit</prematch>
+  <regex type="pcre2">^1 \S+ (\S+) applmgmt-audit </regex>
+  <order>esxi_host</order>
+</decoder>
+
+<decoder name="vmware-applmgmt">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Session Authentication request for user : ([^\s@]+)@(\S+?)\. Status : (\w+)</regex>
+  <order>dstuser, sso_realm, applmgmt_status</order>
+</decoder>
+
+<decoder name="vmware-applmgmt">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Authorization Result: User=([^\s@,]+)@([^,]+), priv=(\w+), authorized=(\w+)</regex>
+  <order>dstuser, sso_realm, applmgmt_priv, applmgmt_authorized</order>
+</decoder>
+
+<decoder name="vmware-applmgmt">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">AuthorizationResponse = \{ authorized=(\w+), method=(\w+) \}</regex>
+  <order>applmgmt_authorized, applmgmt_method</order>
+</decoder>
+
+<decoder name="vmware-applmgmt">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Authorization request by user: ([^\s@]+)@(\S+) for service_id: ([\w.]+), operation_id: (\w+)</regex>
+  <order>dstuser, sso_realm, applmgmt_service, applmgmt_operation</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <prematch> Hostd </prematch>
+  <regex type="pcre2">^1 \S+ (\S+) Hostd </regex>
+  <order>esxi_host</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Accepted password for user (\S+?)(?: from (\d+\.\d+\.\d+\.\d+))?$</regex>
+  <order>dstuser, srcip</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">(Throw vim\.fault\.NotAuthenticated|vim\.fault\.NotAuthenticated)</regex>
+  <order>hostd_fault</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : SSH (?:session was opened|login has failed|session was closed) for '(.*)@((?!127\.)\d+\.\d+\.\d+\.\d+)'</regex>
+  <order>event_id, dstuser, srcip</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : SSH (?:session was opened|login has failed|session was closed) for '(.*)@(127\.\d+\.\d+\.\d+)'</regex>
+  <order>event_id, dstuser, srcip_loopback</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : (?:Cannot login|User) (\S*)@((?!127\.)\d+\.\d+\.\d+\.\d+)(?!\.?\d)</regex>
+  <order>event_id, dstuser, srcip</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : (?:Cannot login|User) (\S*)@(127\.\d+\.\d+\.\d+)(?!\.?\d)</regex>
+  <order>event_id, dstuser, srcip_loopback</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Account (\S+) was (?:created|removed) on host </regex>
+  <order>event_id, dstuser</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Password was changed for account (\S+) on host </regex>
+  <order>event_id, dstuser</order>
+</decoder>
+
+<decoder name="vmware-hostd">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\[Originator@6876(?: [^\]]*?)? user="([^"]+)"</regex>
+  <order>hostd_user</order>
+</decoder>
+
+<decoder name="vmware-nsxv-audit">
+  <parent>vmware-esxi</parent>
+  <prematch>NSXV </prematch>
+  <regex type="pcre2">^1 \S+ (\S+) NSXV </regex>
+  <order>esxi_host</order>
+</decoder>
+
+<decoder name="vmware-nsxv-audit">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\[AuditLog\] UserName:'([^']*)', ModuleName:'([^']*)', Operation:'([^']*)', Resource:'([^']*)'</regex>
+  <order>dstuser, nsxv_module, nsxv_operation, nsxv_resource</order>
+</decoder>
+
+<decoder name="vmware-nsxv-audit">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Status:'(SUCCESS|FAILURE)'</regex>
+  <order>nsxv_status</order>
+</decoder>
+
+<decoder name="vmware-nsx-firewall">
+  <parent>vmware-esxi</parent>
+  <prematch>FIREWALL </prematch>
+  <regex type="pcre2">^1 \S+ (\S+) NSX </regex>
+  <order>esxi_host</order>
+</decoder>
+
+<decoder name="vmware-nsx-firewall">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">INET reason-match (PASS|REJECT|DROP) (\d+) (IN|OUT) (\d+) (\w+) (\d+\.\d+\.\d+\.\d+)/(\d+)->(\d+\.\d+\.\d+\.\d+)/(\d+)</regex>
+  <order>action, nsx_fw_rule, nsx_fw_dir, nsx_fw_len, protocol, srcip, srcport, dstip, dstport</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">(\S+) (\d+-\d+-\d+T\d+:\d+:\d+.\d+Z) (\S+) (\S+) (\S+) - </regex>
+  <order>logignore, logtimestamp, esxi_host, process_name</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\S+ (\d+-\d+-\d+T\d+:\d+:\d+.\d+Z) (\S+) (\S+)\[(\d+)]:</regex>
+  <order>logtimestamp, esxi_host, process_name, process_id</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\S+ (\d+-\d+-\d+T\d+:\d+:\d+.\d+Z) (\S+) (\S+):</regex>
+  <order>logtimestamp, esxi_host, process_name</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\S+ (\w+\s\d+\s\d+:\d+\:\d+) (\S+) (\S+)\[(\d+)]:</regex>
+  <order>logtimestamp, esxi_host, process_name, process_id</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\S+ (\w+\s\d+\s\d+:\d+\:\d+) (\S+) (\S+):</regex>
+  <order>logtimestamp, esxi_host, process_name</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : SSH session was opened for '(\w+)@(\S+)'</regex>
+  <order>event_id, user, srcip</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : SSH login has failed for '(\w+)@(\S+)'</regex>
+  <order>event_id, user, srcip</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : SSH session was closed for '(\w+)@(\S+)'</regex>
+  <order>event_id, user, srcip</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : (\S+) on  (\S+) in (\S+) is powered off</regex>
+  <order>event_id, vm, esxi_host, datacenter</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : (\S+) on (\S+) in (\S+) has powered on</regex>
+  <order>event_id, vm, esxi_host, datacenter</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : User (\w+)@(\S+) logged in</regex>
+  <order>event_id, user, srcip</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Cannot login (\w+)@(\S+)</regex>
+  <order>event_id, user, srcip</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : User (\w+)@(\S+) logged out</regex>
+  <order>event_id, user, srcip</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">: \[(\S+)]: (.+)$</regex>
+  <order>user, command</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Guest OS shut down for (\S+) on (\S+) in (\S+)</regex>
+  <order>event_id, vm, esxi_host, datacenter</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Guest OS reboot for (\S+) on (\S+) in (\S+)</regex>
+  <order>event_id, vm, esxi_host, datacenter</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Created virtual machine (\S+) on (\S+)</regex>
+  <order>event_id, vm, esxi_host</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Removed (\S+) on (\S+) from (\S+)</regex>
+  <order>event_id, vm, esxi_host, datacenter</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Registered (\S+) on (\S+) in (\S+)</regex>
+  <order>event_id, vm, esxi_host, datacenter</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : File upload to path '\[(.+)' was initiated</regex>
+  <order>event_id, path</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Deletion of file or directory (.+) from (\S+) was initiated</regex>
+  <order>event_id, path, disk</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Account (\S+) was created on host (\S+)</regex>
+  <order>event_id, user, esxi_host</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Password was changed for account (\S+) on host (\S+)</regex>
+  <order>event_id, user, esxi_host</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">Event (\d+) : Account (\S+) was removed on host (\S+)</regex>
+  <order>event_id, user, esxi_host</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">sub=UserDirectorySso opID=(\S+).*GetUserInfoInternal\((\S+),</regex>
+  <order>opid, dstuser</order>
+</decoder>
+
+<decoder name="esxi-syslog">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">(\.\.[\\/]|%2e%2e)</regex>
+  <order>traversal_pattern</order>
+</decoder>

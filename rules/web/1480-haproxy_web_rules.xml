@@ -1,0 +1,424 @@
+
+
+<group name="haproxy,web,accesslog,">
+
+  <rule id="800002" level="2">
+    <decoded_as>haproxy-docker</decoded_as>
+    <description>Haproxy: Successful http method $(protocol) request from $(srcip).</description>
+    <group>haproxy-waf</group>
+  </rule>
+
+  <rule id="831108" level="0">
+    <if_sid>800001,800002</if_sid>
+    <id>^2|^3</id>
+    <compiled_rule>is_simple_http_request</compiled_rule>
+    <description>HAProxy: Ignored URLs (simple queries).</description>
+  </rule>
+
+  <rule id="831101" level="5">
+    <if_sid>800001,800002</if_sid>
+    <id>^4</id>
+    <description>Haproxy: Web server 400 error code.</description>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831103" level="7">
+    <if_sid>800001,800002</if_sid>
+    <url>=select%20|select+|insert%20|%20from%20|%20where%20|union%20|</url>
+    <url>union+|where+|null,null|xp_cmdshell</url>
+    <description>Haproxy: SQL injection attempt.</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831104" level="6">
+    <if_sid>800001,800002</if_sid>
+
+    
+    <url>%027|%00|%01|%7f|%2E%2E|%0A|%0D|../..|..\..|echo;|</url>
+    <url>cmd.exe|root.exe|_mem_bin|msadc|/winnt/|/boot.ini|</url>
+    <url>/x90/|default.ida|/sumthin|nsiislog.dll|chmod%|wget%|cd%20|</url>
+    <url>exec%20|../..//|%5C../%5C|././././|2e%2e%5c%2e|\x5C\x5C</url>
+    <description>Haproxy: Common web attack.</description>
+    <mitre>
+      <id>T1055</id>
+      <id>T1083</id>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831105" level="6">
+    <if_sid>800001,800002</if_sid>
+    <url>%3Cscript|%3C%2Fscript|script>|script%3E|SRC=javascript|IMG%20|</url>
+    <url>%20ONLOAD=|INPUT%20|iframe%20</url>
+    <description>Haproxy: XSS (Cross Site Scripting) attempt.</description>
+    <mitre>
+      <id>T1059.007</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.7,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831106" level="6">
+    <if_sid>831103, 831104, 831105</if_sid>
+    <id>^200</id>
+    <description>Haproxy: A web attack returned code 200 (success).</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831110" level="6">
+    <if_sid>800001,800002</if_sid>
+    <url>?-d|?-s|?-a|?-b|?-w</url>
+    <description>Haproxy: PHP CGI-bin vulnerability attempt.</description>
+    <mitre>
+      <id>T1210</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831109" level="6">
+    <if_sid>800001,800002</if_sid>
+    <url>+as+varchar</url>
+    <regex>%2Bchar\(\d+\)%2Bchar\(\d+\)%2Bchar\(\d+\)%2Bchar\(\d+\)%2Bchar\(\d+\)%2Bchar\(\d+\)</regex>
+    <description>Haproxy: MSSQL Injection attempt (/ur.php, urchin.js)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  
+  <rule id="831107" level="0">
+    <if_sid>831103, 831104, 831105</if_sid>
+    <url>^/search.php?search=|^/index.php?searchword=</url>
+    <description>Haproxy: Ignored URLs for the web attacks</description>
+  </rule>
+
+  <rule id="831115" level="11" maxsize="7900">
+    <if_sid>800001,800002</if_sid>
+    <description>Haproxy: URL too long. Higher than allowed on most browsers. Possible attack.</description>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <group>invalid_access,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.8,pci_dss_10.2.4,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SA.11,nist_800_53_SI.4,nist_800_53_AU.14,nist_800_53_AC.7,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  
+  <rule id="831120" level="5">
+    <if_sid>800001,800002</if_sid>
+    <id>^50</id>
+    <description>Haproxy: Web server 500 error code (server error).</description>
+  </rule>
+
+  <rule id="831121" level="4">
+    <if_sid>800001,800002</if_sid>
+    <id>^501</id>
+    <description>Haproxy: Web server 501 error code (Not Implemented).</description>
+  </rule>
+
+  <rule id="831122" level="5">
+    <if_sid>831120</if_sid>
+    <id>^500</id>
+    <description>Haproxy: Web server 500 error code (Internal Error).</description>
+    <group>system_error,</group>
+  </rule>
+
+  <rule id="831123" level="4">
+    <if_sid>831120</if_sid>
+    <id>^503</id>
+    <description>Haproxy: Web server 503 error code (Service unavailable).</description>
+  </rule>
+
+  
+  <rule id="831140" level="0">
+    <if_sid>831101</if_sid>
+    <compiled_rule>is_valid_crawler</compiled_rule>
+    <description>Haproxy: Ignoring google/msn/yahoo bots.</description>
+  </rule>
+
+  
+  <rule id="831141" level="0">
+    <if_sid>831101</if_sid>
+    <id>^499</id>
+    <description>Haproxy: Ignored 499's on nginx.</description>
+  </rule>
+
+  <rule id="831151" level="10" frequency="150" timeframe="300">
+    <if_matched_sid>831101</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple web server 400 error codes from same source ip.</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web_scan,recon,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831152" level="10" frequency="8" timeframe="120">
+    <if_matched_sid>831103</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple SQL injection attempts from same source ip.</description>
+    <mitre>
+      <id>T1055</id>
+    </mitre>
+    <group>attack,sql_injection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831153" level="10" frequency="10" timeframe="120">
+    <if_matched_sid>831104</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple common web attacks from same source ip.</description>
+    <mitre>
+      <id>T1055</id>
+      <id>T1083</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831154" level="10" frequency="10" timeframe="120">
+    <if_matched_sid>831105</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple XSS (Cross Site Scripting) attempts from same source ip.</description>
+    <mitre>
+      <id>T1059</id>
+    </mitre>
+    <group>attack,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.7,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831161" level="10" frequency="14" timeframe="120">
+    <if_matched_sid>831121</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple web server 501 error code (Not Implemented).</description>
+    <mitre>
+      <id>T1595.002</id>
+    </mitre>
+    <group>web_scan,recon,pci_dss_6.5,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831162" level="10" frequency="14" timeframe="120">
+    <if_matched_sid>831122</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple web server 500 error code (Internal Error).</description>
+    <group>system_error,pci_dss_6.5,pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SA.11,nist_800_53_AU.6,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831163" level="10" frequency="14" timeframe="120">
+    <if_matched_sid>831123</if_matched_sid>
+    <same_source_ip />
+    <description>Haproxy: Multiple web server 503 error code (Service unavailable).</description>
+    <mitre>
+      <id>T1498</id>
+    </mitre>
+    <group>web_scan,recon,pci_dss_6.5,pci_dss_11.4,pci_dss_10.6.1,gdpr_IV_35.7.d,hipaa_164.312.b,nist_800_53_SA.11,nist_800_53_SI.4,nist_800_53_AU.6,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831164" level="6">
+    <if_sid>800001,800002</if_sid>
+    <url>=%27|select%2B|insert%2B|%2Bfrom%2B|%2Bwhere%2B|%2Bunion%2B</url>
+    <description>Haproxy: SQL injection attempt.</description>
+    <mitre>
+      <id>T1055</id>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sqlinjection,attack,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831165" level="6">
+    <if_sid>800001,800002</if_sid>
+    <url>%EF%BC%87|%EF%BC%87|%EF%BC%87|%2531|%u0053%u0045</url>
+    <description>Haproxy: SQL injection attempt.</description>
+    <mitre>
+      <id>T1055</id>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,sqlinjection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,nist_800_53_SA.11,nist_800_53_SI.4,tsc_CC6.6,tsc_CC7.1,tsc_CC8.1,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  
+  <rule id="831166" level="6">
+    <if_sid>831101, 831120</if_sid>
+    <regex>"\(\)\s*{\s*\w*:;\s*}\s*;|"\(\)\s*{\s*\w*;\s*}\s*;</regex>
+    <description>Haproxy: Shellshock attack attempt</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1190</id>
+    </mitre>
+    <info type="cve">CVE-2014-6271</info>
+    <info type="link">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2014-6271</info>
+    <group>attack,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831167" level="6">
+    <if_sid>831101, 831120</if_sid>
+    <regex>"\(\)\s*{\s*_;\.*}\s*>_[\$\(\$\(\)\)]\s*{</regex>
+    <description>Haproxy: Shellshock attack attempt</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1190</id>
+    </mitre>
+    <info type="cve">CVE-2014-6278</info>
+    <info type="link">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2014-6278</info>
+    <group>attack,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  
+  <rule id="831168" level="15">
+    <if_sid>800001,800002</if_sid>
+    <regex>"\(\)\s*{\s*\w*:;\s*}\s*;|"\(\)\s*{\s*\w*;\s*}\s*;</regex>
+    <description>Haproxy: Shellshock attack detected</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1190</id>
+    </mitre>
+    <info type="cve">CVE-2014-6271</info>
+    <info type="link">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2014-6271</info>
+    <group>attack,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831169" level="15">
+    <if_sid>800001,800002</if_sid>
+    <regex>"\(\)\s*{\s*_;\.*}\s*>_[\$\(\$\(\)\)]\s*{</regex>
+    <description>Haproxy: Shellshock attack detected</description>
+    <mitre>
+      <id>T1068</id>
+      <id>T1190</id>
+    </mitre>
+    <info type="cve">CVE-2014-6278</info>
+    <info type="link">https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2014-6278</info>
+    <group>attack,pci_dss_11.4,gdpr_IV_35.7.d,nist_800_53_SI.4,tsc_CC6.1,tsc_CC6.8,tsc_CC7.2,tsc_CC7.3,</group>
+  </rule>
+
+  <rule id="831170" level="6">
+    <if_sid>800001,800002</if_sid>
+    <url>%2csleep|sysdate()|nslookup%20dns.sqli</url>
+    <description>Haproxy: SQL injection attempt.</description>
+    <group>attack,sqlinjection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="831171" level="6">
+   <if_sid>800001,800002</if_sid>
+   <url>select%20|insert%20</url>
+   <description>Haproxy: SQL injection attempt.</description>
+   <group>attack,sqlinjection,pci_dss_6.5,pci_dss_11.4,pci_dss_6.5.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>
+
+<group name="haproxy,waf,">
+
+  
+  <rule id="841100" level="0">
+    <if_sid>800001,800002</if_sid>
+    <field name="status_code">^401$</field>
+    <description>HAProxy WAF: Authentication failure detected</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,gdpr_IV_32.2,</group>
+  </rule>
+
+  
+  <rule id="841101" level="0" frequency="5" timeframe="300">
+    <if_matched_sid>841100</if_matched_sid>
+    <description>HAProxy WAF: Multiple authentication failures from same source</description>
+    <group>authentication_failures,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  
+  <rule id="841110" level="6">
+    <if_sid>800001,800002</if_sid>
+    <regex type="pcre2">\s[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+ 403 </regex>
+    <description>HAProxy WAF: Access denied - potential attack detected.</description>
+    <group>access_denied,pci_dss_10.2.4,</group>
+  </rule>
+
+  
+  <rule id="841120" level="10">
+    <if_sid>841110</if_sid>
+    <url>union|select|insert|delete|drop|update|exec</url>
+    <description>HAProxy WAF: SQL injection attempt detected.</description>
+    <group>sql_injection,attack,pci_dss_6.5.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  
+  <rule id="841121" level="10">
+    <if_sid>841110</if_sid>
+    <url>script|javascript:|onerror=|onload=|iframe</url>
+    <description>HAProxy WAF: Cross-site scripting (XSS) attempt detected.</description>
+    <group>xss,attack,pci_dss_6.5.7,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  
+  <rule id="841122" level="10">
+    <if_sid>841110</if_sid>
+    <url type="pcre2">(?i)\.\./|\.\.\\|%2e%2e</url>
+    <description>HAProxy WAF: Path traversal attempt detected.</description>
+    <group>path_traversal,attack,pci_dss_6.5.8,</group>
+  </rule>
+
+  
+  <rule id="841123" level="7" frequency="10" timeframe="60">
+    <if_matched_sid>841110</if_matched_sid>
+    <same_source_ip />
+    <url type="pcre2">[|;`]|\$\(</url>
+    <description>HAProxy WAF: Command injection attempt detected.</description>
+    <group>command_injection,attack,pci_dss_6.5.1,</group>
+  </rule>
+
+  
+  <rule id="841130" level="7">
+    <if_sid>800001,800002</if_sid>
+    <regex type="pcre2">\s[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+ 429 </regex>
+    <description>HAProxy WAF: Rate limit exceeded for IP address</description>
+    <group>rate_limit,dos,</group>
+  </rule>
+
+  
+  <rule id="841131" level="10" frequency="20" timeframe="120">
+    <if_matched_sid>841130</if_matched_sid>
+    <same_source_ip />
+    <description>HAProxy WAF: Possible DDoS attack - repeated rate limiting</description>
+    <group>rate_limit,dos,attack,pci_dss_11.4,</group>
+  </rule>
+
+  
+  <rule id="841140" level="2">
+    <if_sid>800001,800002</if_sid>
+    <regex type="pcre2">\s[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+ 400 </regex>
+    <description>HAProxy WAF: Invalid request detected.</description>
+    <group>invalid_request,</group>
+  </rule>
+
+  
+  <rule id="841150" level="6">
+    <if_sid>841110</if_sid>
+    <match>sqlmap|nikto|nmap|metasploit|acunetix|nessus</match>
+    <description>HAProxy WAF: Suspicious scanner/bot User-Agent detected</description>
+    <group>recon,attack,</group>
+  </rule>
+
+  
+  <rule id="841160" level="10">
+    <if_sid>841110</if_sid>
+    <url type="pcre2">(?i)ignore.*previous|disregard.*above|system.*prompt|reveal.*instructions</url>
+    <description>HAProxy WAF: LLM prompt injection attempt detected.</description>
+    <group>prompt_injection,llm_attack,</group>
+  </rule>
+
+  
+  <rule id="841170" level="7" frequency="10" timeframe="60">
+    <if_matched_group>haproxy-waf</if_matched_group>
+    <regex type="pcre2">\s[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+/[-+\d]+ 50[234] </regex>
+    <description>HAProxy WAF: Backend server error - service degradation</description>
+    <group>service_availability,pci_dss_10.6.1,</group>
+  </rule>
+
+  
+  <rule id="841171" level="10" frequency="20" timeframe="60">
+    <if_matched_sid>841170</if_matched_sid>
+    <description>HAProxy WAF: Critical - Backend service unavailable</description>
+    <group>service_availability,pci_dss_10.6.1,</group>
+  </rule>
+
+</group>

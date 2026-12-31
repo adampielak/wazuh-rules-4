@@ -1,0 +1,22 @@
+<decoder name="vmware-esxi">
+  <prematch type="pcre2">^1 \S+ \S+ (?:vapi-endpoint-access|vc-ws1a-broker) - - \[Originator@6876 </prematch>
+</decoder>
+
+<decoder name="vmware-vcenter-access">
+  <parent>vmware-esxi</parent>
+  <prematch type="pcre2">^1 \S+ \S+ (?:vapi-endpoint-access|vc-ws1a-broker) - - \[Originator@6876 </prematch>
+  <regex type="pcre2">^1 \S+ (\S+) (\S+) - - \[</regex>
+  <order>esxi_host, process_name</order>
+</decoder>
+
+<decoder name="vmware-vcenter-access">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\s(?!(?:::ffff:)?127\.|::1 )(?:::ffff:)?(\S+) \S+ \S+ \[[^\]]+\] "(\w+) ([^" ]+)[^"]*" (\d{3}) </regex>
+  <order>srcip, protocol, url, id</order>
+</decoder>
+
+<decoder name="vmware-vcenter-access">
+  <parent>vmware-esxi</parent>
+  <regex type="pcre2">\s(?:::ffff:)?(127\.\d+\.\d+\.\d+|::1) \S+ \S+ \[[^\]]+\] "(\w+) ([^" ]+)[^"]*" (\d{3}) </regex>
+  <order>srcip_loopback, protocol, url, id</order>
+</decoder>

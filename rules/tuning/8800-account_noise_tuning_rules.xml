@@ -1,0 +1,89 @@
+<group name="local,tuning,">
+
+  <rule id="290001" level="0">
+    <if_sid>170013</if_sid>
+    <regex type="pcre2">^\s*zabbix : .*; COMMAND=(?:(?:/usr)?/sbin/shorewall status|/usr/sbin/birdc show proto(?: \S+)?|/opt/zabbix/example-raid\.sh [\w ]+|(?:/usr)?/s?bin/pdns_control show \S+|/usr/bin/rec_control get \S+|/etc/zabbix/scripts/example-check\.sh(?: \S+)?)n?\s*$</regex>
+    <description>Linux: Zabbix agent monitoring command via sudo, suppressed</description>
+  </rule>
+
+  <rule id="290002" level="0">
+    <if_sid>170013</if_sid>
+    <regex type="pcre2">^\s*ceph : .*; COMMAND=(?:/usr/sbin/smartctl -x --json=o /dev/\S+|/usr/sbin/nvme \S+ smart-log-add --json /dev/\S+)n?\s*$</regex>
+    <description>Linux: Ceph SMART health collection via sudo, suppressed</description>
+  </rule>
+
+  <rule id="290003" level="0">
+    <if_sid>170013</if_sid>
+    <regex type="pcre2">^\s*wp-toolkit : .*; COMMAND=(?:/bin/sh -c (?:whmapi1 --input=json (?:get_\w+|package_manager_get_package_info) --output=json1?|cagefsctl --(?:user-status|cagefs-status)(?: \S+)?|readlink /usr/local/cpanel/server\.type)|/bin/test -[ef] \S+|/bin/cat (?:/usr/local/cpanel/version|/etc/cagefs/\S+))n?\s*$</regex>
+    <description>Linux: WP Toolkit cPanel inventory command via sudo, suppressed</description>
+  </rule>
+
+  <rule id="290004" level="0">
+    <if_sid>170013</if_sid>
+    <regex type="pcre2">^\s*veeam : .*; COMMAND=(?:/opt/veeam/(?:transport/veeamtransport|deployment/veeamdeploymentsvc) --get-port|/usr/bin/whoami)n?\s*$</regex>
+    <description>Linux: Veeam transport probe command via sudo, suppressed</description>
+  </rule>
+
+  <rule id="290010" level="0">
+    <if_sid>111041</if_sid>
+    <user type="pcre2">^EXAMPLE\\\\zabbix$</user>
+    <srcip>192.0.2.11</srcip>
+    <description>VMware vCenter: Zabbix monitoring login from proxy, suppressed</description>
+  </rule>
+
+  <rule id="290011" level="0">
+    <if_sid>111041</if_sid>
+    <user type="pcre2">^EXAMPLE\\\\zabbix$</user>
+    <srcip>192.0.2.12</srcip>
+    <description>VMware vCenter: Zabbix monitoring login from proxy, suppressed</description>
+  </rule>
+
+  <rule id="290020" level="0">
+    <if_sid>92657</if_sid>
+    <field name="win.eventdata.targetUserName" type="pcre2">^svc-backup1$</field>
+    <field name="win.eventdata.targetDomainName" type="pcre2">^EXAMPLE$</field>
+    <field name="win.eventdata.workstationName" type="pcre2">(?i)^(?:EXAMPLE-BACKUP0[1-9])$</field>
+    <description>Windows: Veeam service account NTLM logon from Veeam server, suppressed</description>
+  </rule>
+
+  <rule id="290021" level="0">
+    <if_sid>92657</if_sid>
+    <field name="win.eventdata.targetUserName" type="pcre2">^svc-backup2$</field>
+    <field name="win.eventdata.workstationName" type="pcre2">(?i)^EXAMPLE-BACKUP0[12]$</field>
+    <description>Windows: Veeam service account NTLM logon from Veeam server, suppressed</description>
+  </rule>
+
+  <rule id="290030" level="0">
+    <if_sid>60104</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.subjectUserName" type="pcre2">^(?:svc-ldap|svc-deploy|EXAMPLE-APP01\$|EXAMPLE-APP02\$)$</field>
+    <field name="win.eventdata.properties" type="pcre2" negate="yes">(?i)1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c</field>
+    <description>Windows: AD object access failure by directory service account, suppressed</description>
+  </rule>
+
+  <rule id="290040" level="0">
+    <if_sid>270234</if_sid>
+    <field name="win.eventdata.contextInfo" type="pcre2">(?s)Host Application = powershell(?:\.exe)? -NoProfile -ExecutionPolicy Bypass -file C:\\\\Tools\\\\Scripts\\\\[\w.-]+\.ps1\s.*User = EXAMPLE\\\\SYSTEM\s</field>
+    <description>Windows: Scheduled administrative script as SYSTEM from the tools directory, suppressed</description>
+  </rule>
+
+  <rule id="290050" level="3">
+    <if_sid>92655</if_sid>
+    <field name="win.system.providerName">^Microsoft-Windows-PrintService$</field>
+    <field name="win.loadPluginFailed.errorCode">^0x1$</field>
+    <field name="win.loadPluginFailed.pluginDllName" type="pcre2">(?i)^PrintConfig registration timed out: C:\\+Windows\\+(?:SysWOW64\\+regsvr32\.exe /s \\*"C:\\+Windows\\+SysWOW64|System32\\+regsvr32\.exe /s \\*"C:\\+Windows\\+System32\\+spool\\+drivers\\+x64\\+3)\\+PrintConfig\.dll\\*"$</field>
+    <description>Windows: Print spooler timed out registering the PrintConfig.dll system module</description>
+  </rule>
+
+  <rule id="270627" level="11" overwrite="yes">
+    <if_sid>270626</if_sid>
+    <field name="win.system.eventID">^400$</field>
+    <field name="win.eventdata.data" type="pcre2">(?i)powershell(?:\.exe)?\s(?:\S+\s+)*?-e(?:nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{20,}</field>
+    <options>no_full_log</options>
+    <description>PowerShell: Encoded command executed</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>

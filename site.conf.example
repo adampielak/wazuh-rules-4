@@ -1,0 +1,170 @@
+# Your own values for the placeholders in rules/ and decoders/.
+#
+#   cp site.conf.example site.conf      # site.conf is in .gitignore
+#   edit it, then run ./install.sh
+#
+# One PLACEHOLDER=value per line. The line is split at the first "=" and both sides are literal text
+# (spaces count), so keep the escaping of the placeholder: a value for 203\.0\.113\.20 is written 198\.18\.4\.7.
+# In a value write & as &amp; and < as &lt;. Files in the repository are never changed, only the
+# copies that are installed. A placeholder that stays as it is matches nothing: a rule that looks for
+# it stays silent, and an exclusion built on it excludes nobody, so the rule alerts on your own
+# accounts and hosts too. docs/CUSTOMISATION.md describes the three to set first.
+
+# ---- Set these first ------------------------------------------------------------------------
+
+# Home country, two-letter code (1530: 121008, 121011). Until this is set, EVERY sign-in counts as
+# foreign and raises an alert.
+#(?!XX$)=(?!DE$)
+
+# Country whose Office 365 sign-ins raise an alert, as the GeoIP database spells it (1880: 122100)
+#^Example Country$=^Germany$
+
+# Your own domain, not counted as DNS tunnelling (1960, 2080: 201200)
+#example\.com|spf=corp\.example\.org|spf
+
+# ---- Networks and addresses -----------------------------------------------------------------
+
+# Subnets whose outbound connections are reported (1010: 103511)
+#198.51.100.0/26=10.20.0.0/24
+#198.51.100.64/26=10.20.1.0/24
+#198.51.100.128/26=10.20.2.0/24
+
+# Scanner and its target, left out of Suricata alerts (1000: 182011, 182012)
+#203\.0\.113\.20=10\.20\.5\.10
+#203\.0\.113\.21=10\.20\.5\.11
+
+# Test networks that must not be blocked (8020: 614190, 614191), IPv6 allowlist (9080: 620001)
+#198.51.100.192/26=10.20.9.0/24
+#203.0.113.64/28=10.20.10.0/28
+#2001:db8::/32=2001:db8:1::/48
+
+# Your DNS resolvers (9050: 299073)
+#203\.0\.113\.53=10\.20\.0\.53
+#203\.0\.113\.54=10\.20\.0\.54
+
+# Your addresses in Shadowserver reports (2460: 173107)
+#203.0.113.201|203.0.113.202=10.20.7.1|10.20.7.2
+
+# vCenter automation: pyvmomi, backup, JAX-WS clients and others (7010: 111069 to 111076)
+#192.0.2.21=10.20.3.21
+#192.0.2.22=10.20.3.22
+#192.0.2.23=10.20.3.23
+#192.0.2.24=10.20.3.24
+#192.0.2.25=10.20.3.25
+#192.0.2.26=10.20.3.26
+#192.0.2.28/31=10.20.3.28/31
+#192.0.2.30/31=10.20.3.30/31
+
+# Sources of approved SSH logins (2150: 170198, 170199)
+#203.0.113.10=10.20.4.10
+#203.0.113.11=10.20.4.11
+#203.0.113.12=10.20.4.12
+
+# Single hosts: proxy client (2500), database servers monitored by Zabbix (8800), a syslog source
+# (8820), switch configuration archive (8160), Kubernetes API clients (1240)
+#192.0.2.10=10.20.6.10
+#192.0.2.11=10.20.6.11
+#192.0.2.12=10.20.6.12
+#192.0.2.13=10.20.6.13
+#192.0.2.32=10.20.6.32
+#^192.0.2.33$|^192.0.2.34$=^10.20.6.33$|^10.20.6.34$
+
+# ---- Host names -----------------------------------------------------------------------------
+
+# Domain controllers and Hyper-V hosts (1690, 7000). Until the first line is set, replication from
+# your own domain controllers is reported as DCSync.
+#EXAMPLE-DC0[1-9]=CORP-DC0[1-9]
+#EXAMPLE-DC02=CORP-DC02
+#EXAMPLE-HV=CORP-HV
+
+# Backup servers (8800, 8810)
+#EXAMPLE-BACKUP0=CORP-VBR0
+#example-backup0=corp-vbr0
+
+# Application, SQL and print servers (8800, 2530, 8820)
+#EXAMPLE-APP01=CORP-APP01
+#EXAMPLE-APP02=CORP-APP02
+#EXAMPLE-SQL01=CORP-SQL01
+#EXAMPLE-PRINT01=CORP-PRN01
+
+# Web servers (1260, 2030, 2150)
+#example-web01=corp-web01
+#example-web02=corp-web02
+#example-web03=corp-web03
+#example-www01=corp-www01
+#example-www02=corp-www02
+
+# Wazuh nodes (2390), lab hosts (2030, 2220), Kubernetes node (2210), NTP container (8820)
+#example-wazuh-=siem-node-
+#example-indexer-=siem-indexer-
+#example-lab=corp-lab
+#example-node01=corp-node01
+#example-ntp=ntp
+
+# FortiGate policy left out of the outbound transfer rule (9060: 611062)
+#EXAMPLE-BACKUP-POLICY=offsite-backup
+
+# HAProxy frontend of the object storage (8820: 299040, 299041), PostgreSQL container (8820: 299000)
+#example_s3_frontend=fe_objects
+#example-postgresql=app-postgresql
+
+# Workload namespace (1270, 1510, 8820) and served models (1710: 821765, 821766, 821768)
+#example-platform=ml-platform
+#example-model-a=llama
+#example-model-b=mistral
+
+# Shell command run by the web application (0301, 1260, 2030, 8820), monitoring scripts (8800: 290001),
+# PowerShell hook (8170: 636018), PCAP mount point (1740: 100252)
+#/etc/example-release=/etc/app-release
+#example-raid\.sh=raid-status\.sh
+#example-check\.sh=app-check\.sh
+#example-hook=PreToolUse
+#/mnt/example-pcap=/mnt/pcap
+
+# Network devices: FortiGate serial number (2040: 500137) and edge pair (2150), switches (8080, 8110), TACACS+ (8130), Zabbix proxies
+# (8140)
+#FGEXAMPLE0000001=FGT00E0000000000
+#EXAMPLE-FW-EDGEnode=CORP-FWnode
+#example-leaf-=corp-leaf-
+#example-tacacs01=corp-tacacs01
+#example-tacacs02=corp-tacacs02
+#example-zbx-proxy01=corp-zbx-proxy01
+#example-zbx-proxy02=corp-zbx-proxy02
+
+# ---- Accounts and domains -------------------------------------------------------------------
+
+# NetBIOS domain in account names (8800)
+#^EXAMPLE\\\\zabbix$=^CORP\\\\zabbix$
+#^EXAMPLE$=^CORP$
+#EXAMPLE\\\\SYSTEM=CORP\\\\SYSTEM
+
+# Administrators (2150, 8810) and service accounts (1690, 2220, 2550, 8080, 8160, 8800, 8810,
+# 8820)
+#example-operator1=jdoe-adm
+#example-operator2=asmith-adm
+#example-admin=siemadmin
+#svc-config-archive=svc_cfgbackup
+#svc-git-runner=svc_runner
+#svc-backup1=svc_bkp1
+#svc-backup2=svc_bkp2
+#svc-deploy=svc_sccm
+#svc-ldap=svc_ldap
+#svc-report=svc_reports
+
+# Customer panel with the password reset form (8010: 614001)
+#panel\.example\.com=panel\.corp\.example\.org
+
+# Emergency administrator whose every sign-in is reported (1530)
+#administrator@example.onmicrosoft.com=breakglass@corp.onmicrosoft.com
+# Your own DNSBL zone (8820, 9030, 9050)
+#dnsbl\.example=dnsbl\.corp\.example\.org
+
+# Names used as canaries in MISP (2160: 102261)
+#example\.internal=corp\.internal
+
+# UniFi stations: one reported on every association, one left out (1750: 106004, 106006)
+#00:00:5e:00:53:01=02:00:00:aa:bb:01
+#00:00:5e:00:53:02=02:00:00:aa:bb:02
+
+# Directory with Chainsaw under C:\Program Files (2020: 900019, 900021)
+#Files\\\\example\\\\chainsaw=Files\\\\tools\\\\chainsaw

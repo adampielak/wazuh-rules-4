@@ -1,0 +1,120 @@
+<group name="kyverno,kubernetes,">
+  <rule id="101900" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="kyverno.source">\.+</field>
+    <description>Kyverno: policy telemetry event.</description>
+  </rule>
+  <rule id="101901" level="6">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.source">^policyreport$</field>
+    <field name="kyverno.event_type">^violation$</field>
+    <field name="kyverno.result">^fail$</field>
+    <field name="kyverno.lifecycle" type="pcre2">^(new|recurrence)$</field>
+    <description>Kyverno Audit policy violation: policy $(kyverno.policy) failed on $(kyverno.resource_kind) $(kyverno.resource_name) in namespace $(kyverno.resource_namespace). Finding is $(kyverno.lifecycle).</description>
+    <group>kyverno_audit_violation,</group>
+  </rule>
+  <rule id="101902" level="10">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^rejected$</field>
+    <field name="kyverno.result">^fail$</field>
+    <description>Kyverno: admission request refused by Deny policy $(kyverno.policy): $(kyverno.resource_kind) $(kyverno.resource_name) in $(kyverno.resource_namespace).</description>
+    <group>kyverno_admission_refused,</group>
+  </rule>
+  <rule id="101903" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>101901</if_matched_sid>
+    <same_field>kyverno.resource_namespace</same_field>
+    <description>Kyverno repeat offender: 5 or more new or recurring policy violations received for namespace $(kyverno.resource_namespace) within 5 minutes.</description>
+    <group>kyverno_repeat_offender,</group>
+  </rule>
+  <rule id="101904" level="10">
+    <if_sid>550,553,554</if_sid>
+    <field name="file">^/opt/kyverno-policies</field>
+    <description>Kyverno: policy file $(file) was added, modified, or deleted.</description>
+    <group>syscheck,kyverno_policy_change,</group>
+  </rule>
+  <rule id="101905" level="12">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^existing_resource_violation$</field>
+    <field name="kyverno.result">^fail$</field>
+    <field name="kyverno.lifecycle" type="pcre2">^(new|recurrence)$</field>
+    <description>Kyverno: Deny policy $(kyverno.policy) has a failed report for existing $(kyverno.resource_kind) $(kyverno.resource_name) in $(kyverno.resource_namespace).</description>
+    <group>kyverno_existing_violation,</group>
+  </rule>
+  <rule id="101906" level="10">
+    <if_sid>101902</if_sid>
+    <field name="kyverno.policy">^restrict-image-registries$</field>
+    <field name="kyverno.result">^fail$</field>
+    <description>Kyverno: Registry policy validation failed for $(kyverno.resource_kind) $(kyverno.resource_name) in $(kyverno.resource_namespace).</description>
+    <mitre>
+      <id>T1610</id>
+    </mitre>
+    <group>kyverno_untrusted_image,</group>
+  </rule>
+  <rule id="101907" level="12">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^policy_downgraded$</field>
+    <description>Kyverno: policy $(kyverno.policy) was downgraded from $(kyverno.previous_enforcement) to $(kyverno.enforcement). It no longer refuses admission requests.</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>kyverno_enforcement_weakened,</group>
+  </rule>
+  <rule id="101908" level="12">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^policy_removed$</field>
+    <description>Kyverno: policy $(kyverno.policy) was removed from the cluster.</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>kyverno_enforcement_weakened,</group>
+  </rule>
+  <rule id="101909" level="10">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^exception_declared$</field>
+    <description>Kyverno: PolicyException $(kyverno.exception_name) in namespace $(kyverno.exception_namespace) declares an exemption from policy $(kyverno.policy), expiring $(kyverno.expires_at).</description>
+    <group>kyverno_policy_exception,</group>
+  </rule>
+  <rule id="101910" level="6">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.source">^clusterpolicyreport$</field>
+    <field name="kyverno.event_type">^violation$</field>
+    <field name="kyverno.result">^fail$</field>
+    <field name="kyverno.lifecycle" type="pcre2">^(new|recurrence)$</field>
+    <description>Kyverno: Audit policy violation on a cluster-scoped resource: policy $(kyverno.policy) failed on $(kyverno.resource_kind) $(kyverno.resource_name).</description>
+    <group>kyverno_cluster_scoped,</group>
+  </rule>
+  <rule id="101911" level="12">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^policy_admission_disabled$</field>
+    <description>Kyverno: policy $(kyverno.policy) stopped evaluating admission requests while its action stayed $(kyverno.enforcement).</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>kyverno_enforcement_weakened,</group>
+  </rule>
+  <rule id="101912" level="3">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^exception_expired$</field>
+    <description>Kyverno: PolicyException $(kyverno.exception_name) in namespace $(kyverno.exception_namespace) expired at $(kyverno.expires_at).</description>
+    <group>kyverno_policy_exception,</group>
+  </rule>
+  <rule id="101913" level="3">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.lifecycle">^reminder$</field>
+    <description>Kyverno: finding still unresolved after 24 hours: policy $(kyverno.policy) on $(kyverno.resource_kind) $(kyverno.resource_name).</description>
+    <group>kyverno_reminder,</group>
+  </rule>
+  <rule id="101914" level="10">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.result">^error$</field>
+    <field name="kyverno.lifecycle" type="pcre2">^(new|recurrence)$</field>
+    <description>Kyverno: could not complete policy evaluation for $(kyverno.resource_kind) $(kyverno.resource_name) in $(kyverno.resource_namespace) under policy $(kyverno.policy).</description>
+    <group>kyverno_evaluation_error,</group>
+  </rule>
+  <rule id="101915" level="10">
+    <if_sid>101900</if_sid>
+    <field name="kyverno.event_type">^policy_replaced$</field>
+    <description>Kyverno: policy $(kyverno.policy) was deleted and recreated with the same name.</description>
+    <group>kyverno_enforcement_weakened,</group>
+  </rule>
+</group>

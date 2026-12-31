@@ -1,0 +1,18 @@
+<group name="cisco,cisco_meraki,">
+  <rule id="132302" level="0">
+    <decoded_as>cisco_meraki_flows</decoded_as>
+    <description>Meraki: CISCO Meraki - Group of denied flows</description>
+  </rule>
+
+  <rule id="132303" level="10" ignore="5">
+    <if_sid>132302</if_sid>
+    <match>Group Policy Deny</match>
+    <description>Meraki: Group Policy denied flow</description>
+  </rule>
+  
+  <rule id="132304" level="10" ignore="5">
+    <if_sid>132302</if_sid>
+    <match>deny</match>
+    <description>Meraki: MX denied flow</description>
+  </rule>
+</group>

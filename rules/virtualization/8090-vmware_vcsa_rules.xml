@@ -1,0 +1,402 @@
+<group name="vmware,vcenter,vcsa,">
+
+  <rule id="625000" level="0">
+    <decoded_as>vmware-vcsa</decoded_as>
+    <description>VMware vCenter appliance: directory, SSO administration or service account event grouped</description>
+  </rule>
+
+  <rule id="625001" level="3">
+    <if_sid>625000</if_sid>
+    <field name="vmdir_op">^Modify$</field>
+    <description>VMware vCenter VMDir: Directory entry $(vmdir_dn) modified on $(esxi_host)</description>
+    <group>vmdir,</group>
+  </rule>
+
+  <rule id="625002" level="8">
+    <if_sid>625001</if_sid>
+    <field name="vmdir_principal" type="pcre2">^(?!(?:[^\\@\s]+\\)?(?:machine|vpxd|vpxd-extension|vpxd-svcs-user|vpxd-svc-acct|vsphere-webclient|vmware-vsm|hvc)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:@[^@\s]+)?$|[a-z0-9-]+(?:\.[a-z0-9-]+){2,}@[^@\s]+$)\S</field>
+    <description>VMware vCenter VMDir: Directory entry $(vmdir_dn) modified by user $(vmdir_principal) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>vmdir,account_changed,</group>
+  </rule>
+
+  <rule id="625003" level="5">
+    <if_sid>625000</if_sid>
+    <field name="vmdir_op">^Delete$</field>
+    <field name="vmdir_dn" type="pcre2" negate="yes">(?i),cn=Deleted Objects,</field>
+    <description>VMware vCenter VMDir: Directory entry $(vmdir_dn) deleted on $(esxi_host)</description>
+    <group>vmdir,</group>
+  </rule>
+
+  <rule id="625004" level="10">
+    <if_sid>625003</if_sid>
+    <field name="vmdir_principal" type="pcre2">^(?!(?:[^\\@\s]+\\)?(?:machine|vpxd|vpxd-extension|vpxd-svcs-user|vpxd-svc-acct|vsphere-webclient|vmware-vsm|hvc)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:@[^@\s]+)?$|[a-z0-9-]+(?:\.[a-z0-9-]+){2,}@[^@\s]+$)\S</field>
+    <description>VMware vCenter VMDir: Directory entry $(vmdir_dn) deleted by user $(vmdir_principal) on $(esxi_host)</description>
+    <mitre>
+      <id>T1531</id>
+    </mitre>
+    <group>vmdir,account_changed,</group>
+  </rule>
+
+  <rule id="625005" level="4">
+    <if_sid>625000</if_sid>
+    <field name="vmdir_uac_flag" type="pcre2">\w</field>
+    <description>VMware vCenter VMDir: Account control flag $(vmdir_uac_flag) $(vmdir_uac_action) on $(vmdir_dn) on $(esxi_host)</description>
+    <group>vmdir,</group>
+  </rule>
+
+  <rule id="625006" level="8">
+    <if_sid>625005</if_sid>
+    <field name="vmdir_dn" type="pcre2" negate="yes">(?i)^cn=[^,]+,(?:cn=serviceprincipals|ou=domain controllers|ou=computers),dc=</field>
+    <description>VMware vCenter VMDir: Account control flag $(vmdir_uac_flag) $(vmdir_uac_action) on account $(vmdir_dn) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>vmdir,account_changed,</group>
+  </rule>
+
+  <rule id="625007" level="5">
+    <if_sid>625000</if_sid>
+    <field name="vmdir_sasl_error" type="pcre2">\d</field>
+    <description>VMware vCenter VMDir: Directory SASL bind failed with error $(vmdir_sasl_error) on $(esxi_host)</description>
+    <group>vmdir,authentication_failed,</group>
+  </rule>
+
+  <rule id="625008" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>625007</if_matched_sid>
+    <same_field>esxi_host</same_field>
+    <description>VMware vCenter VMDir: Repeated directory SASL bind failures on $(esxi_host)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>vmdir,authentication_failures,</group>
+  </rule>
+
+  <rule id="625015" level="3">
+    <if_sid>625000</if_sid>
+    <match>Password Modification Successful</match>
+    <description>VMware vCenter VMDir: Password of $(vmdir_dn) changed on $(esxi_host)</description>
+    <group>vmdir,account_changed,</group>
+  </rule>
+
+  <rule id="625016" level="8">
+    <if_sid>625015</if_sid>
+    <field name="vmdir_dn" type="pcre2" negate="yes">(?i)^cn=[^,]+,(?:cn=serviceprincipals|ou=domain controllers|ou=computers),dc=</field>
+    <description>VMware vCenter VMDir: Password of account $(vmdir_dn) changed by $(vmdir_bind_dn) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>vmdir,account_changed,</group>
+  </rule>
+
+  <rule id="625017" level="8">
+    <if_sid>625000</if_sid>
+    <field name="vmdir_mod_attr" type="pcre2">(?i)^member$</field>
+    <description>VMware vCenter VMDir: Group membership attribute changed ($(vmdir_mod_op)) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>vmdir,group_changed,</group>
+  </rule>
+
+  <rule id="625018" level="3">
+    <if_sid>625000</if_sid>
+    <field name="vmdir_op">^Add$</field>
+    <description>VMware vCenter VMDir: Directory entry $(vmdir_dn) added on $(esxi_host)</description>
+    <group>vmdir,</group>
+  </rule>
+
+  <rule id="625019" level="8">
+    <if_sid>625018</if_sid>
+    <field name="vmdir_principal" type="pcre2">^(?!(?:[^\\@\s]+\\)?(?:machine|vpxd|vpxd-extension|vpxd-svcs-user|vpxd-svc-acct|vsphere-webclient|vmware-vsm|hvc)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:@[^@\s]+)?$|[a-z0-9-]+(?:\.[a-z0-9-]+){2,}@[^@\s]+$)\S</field>
+    <description>VMware vCenter VMDir: Directory entry $(vmdir_dn) added by user $(vmdir_principal) on $(esxi_host)</description>
+    <mitre>
+      <id>T1136</id>
+    </mitre>
+    <group>vmdir,account_changed,</group>
+  </rule>
+
+  <rule id="625010" level="0">
+    <if_sid>625000</if_sid>
+    <field name="sso_method" type="pcre2">\w</field>
+    <description>VMware vCenter SSO: Administration method call authorized</description>
+    <group>sso_admin,</group>
+  </rule>
+
+  <rule id="625011" level="8">
+    <if_sid>625010</if_sid>
+    <field name="sso_method" type="pcre2" negate="yes">^(?:get|find|retrieve|is|has|check|list|lookup|login|logout)(?:[A-Z]|$)</field>
+    <description>VMware vCenter SSO: Administration call $(sso_service).$(sso_method) by $(srcuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>sso_admin,config_changed,</group>
+  </rule>
+
+  <rule id="625012" level="11">
+    <if_sid>625011</if_sid>
+    <user type="pcre2">^(?!(?:[^\\@\s]+\\)?(?:machine|vpxd|vpxd-extension|vpxd-svcs-user|vpxd-svc-acct|vsphere-webclient|vmware-vsm|hvc)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:@[^@\s]+)?$|[a-z0-9-]+(?:\.[a-z0-9-]+){2,}@[^@\s]+$)\S</user>
+    <description>VMware vCenter SSO: Administration call $(sso_service).$(sso_method) by user $(srcuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>sso_admin,config_changed,</group>
+  </rule>
+
+  <rule id="625013" level="6">
+    <if_sid>625000</if_sid>
+    <match>logged in successfully</match>
+    <user type="pcre2">^(?!(?:[^\\@\s]+\\)?(?:machine|vpxd|vpxd-extension|vpxd-svcs-user|vpxd-svc-acct|vsphere-webclient|vmware-vsm|hvc)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:@[^@\s]+)?$|[a-z0-9-]+(?:\.[a-z0-9-]+){2,}@[^@\s]+$)\S</user>
+    <description>VMware vCenter SSO: User $(srcuser) with role $(sso_role) logged in to SSO administration on $(esxi_host)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>sso_admin,authentication_success,</group>
+  </rule>
+
+  <rule id="625014" level="3">
+    <if_sid>625000</if_sid>
+    <field name="process_name">^svcaccountmgmt$</field>
+    <match>Changing Account Password for account</match>
+    <description>VMware vCenter: Service account $(dstuser) password rotated on $(esxi_host)</description>
+    <group>account_changed,</group>
+  </rule>
+
+  <rule id="625020" level="7">
+    <if_sid>111010</if_sid>
+    <field name="sso_fault_code" type="pcre2">\w</field>
+    <description>VMware vCenter SSO: Token request for $(dstuser) rejected with $(sso_fault_code) on $(esxi_host)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>sso,authentication_failed,</group>
+  </rule>
+
+  <rule id="625021" level="0">
+    <if_sid>111010</if_sid>
+    <field name="applmgmt_authorized" type="pcre2">\w</field>
+    <description>VMware vCenter VAMI: Authorization decision grouped</description>
+    <group>vami,</group>
+  </rule>
+
+  <rule id="625022" level="7">
+    <if_sid>625021</if_sid>
+    <field name="applmgmt_authorized">^False$</field>
+    <user type="pcre2">^(?!(?:[^\\@\s]+\\)?(?:machine|vpxd|vpxd-extension|vpxd-svcs-user|vpxd-svc-acct|vsphere-webclient|vmware-vsm|hvc)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:@[^@\s]+)?$|[a-z0-9-]+(?:\.[a-z0-9-]+){2,}@[^@\s]+$)\S</user>
+    <description>VMware vCenter VAMI: User $(dstuser) denied privilege $(applmgmt_priv) on $(esxi_host)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>vami,access_denied,</group>
+  </rule>
+
+  <rule id="625023" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>625022</if_matched_sid>
+    <same_user />
+    <same_field>esxi_host</same_field>
+    <description>VMware vCenter VAMI: Repeated privilege denials for $(dstuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>vami,access_denied,</group>
+  </rule>
+
+  <rule id="625030" level="8">
+    <if_sid>111040</if_sid>
+    <field name="vc_event_type">^com.vmware.sso.LoginFailure$</field>
+    <description>VMware vCenter: SSO login failure from $(srcip) on $(esxi_host)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <rule id="625031" level="10" frequency="5" timeframe="300">
+    <if_matched_sid>625030</if_matched_sid>
+    <same_field>esxi_host</same_field>
+    <description>VMware vCenter: Repeated SSO login failures on $(esxi_host)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="625032" level="5">
+    <if_sid>111040</if_sid>
+    <field name="vc_event_type">^com.vmware.vc.authorization.NoPermission$</field>
+    <description>VMware vCenter: Privilege check failed for $(vc_priv_user) missing $(vc_missing_priv) on $(esxi_host)</description>
+    <group>access_denied,</group>
+  </rule>
+
+  <rule id="625033" level="10" frequency="10" timeframe="300">
+    <if_matched_sid>625032</if_matched_sid>
+    <same_field>vc_priv_user</same_field>
+    <description>VMware vCenter: Repeated privilege check failures for $(vc_priv_user) on $(esxi_host)</description>
+    <mitre>
+      <id>T1069</id>
+    </mitre>
+    <group>access_denied,</group>
+  </rule>
+
+  <rule id="625034" level="9">
+    <if_sid>111040</if_sid>
+    <field name="vc_event_type" type="pcre2">^(?:Role(?:Added|Removed|Updated)|Permission(?:Added|Removed|Updated))Event$</field>
+    <description>VMware vCenter: $(vc_event_type) by $(dstuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <group>config_changed,account_changed,</group>
+  </rule>
+
+  <rule id="625024" level="0">
+    <if_sid>111010</if_sid>
+    <field name="process_name">^sudo$</field>
+    <field name="esxi_host" type="pcre2">(?i)(?:^|[.-])vc(?:-?\d+)?(?:[.-]|$)</field>
+    <regex type="pcre2" negate="yes">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware vCenter appliance: sudo event grouped</description>
+    <group>vcsa_os,</group>
+  </rule>
+
+  <rule id="625025" level="8">
+    <if_sid>625024</if_sid>
+    <match> ; USER=</match>
+    <regex type="pcre2" negate="yes"> observability : PWD=/ ; USER=root ; COMMAND=/usr/lib/vmware-observability/scripts/createDBRole\.sh$</regex>
+    <description>VMware vCenter appliance: Command run through sudo on $(esxi_host)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>vcsa_os,privilege_escalation,</group>
+  </rule>
+
+  <rule id="625026" level="7">
+    <if_sid>625024</if_sid>
+    <regex type="pcre2">pam_unix\(sudo:auth\): authentication failure|incorrect password attempts?</regex>
+    <description>VMware vCenter appliance: sudo authentication failure on $(esxi_host)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>vcsa_os,authentication_failed,</group>
+  </rule>
+
+  <rule id="625027" level="0">
+    <if_sid>111010</if_sid>
+    <field name="process_name">^vcsa-audit$</field>
+    <match>type=SYSCALL </match>
+    <regex type="pcre2" negate="yes">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware vCenter appliance: Linux audit syscall record grouped</description>
+    <group>vcsa_os,audit,</group>
+  </rule>
+
+  <rule id="625028" level="8">
+    <if_sid>625027</if_sid>
+    <match>key="execpriv"</match>
+    <regex type="pcre2" negate="yes"> exe="/usr/bin/sudo" </regex>
+    <description>VMware vCenter appliance: Privileged execution by a binary other than sudo on $(esxi_host)</description>
+    <mitre>
+      <id>T1548</id>
+    </mitre>
+    <group>vcsa_os,audit,privilege_escalation,</group>
+  </rule>
+
+  <rule id="625029" level="12">
+    <if_sid>625027</if_sid>
+    <match>key="vmdir-db-access"</match>
+    <regex type="pcre2" negate="yes"> comm="vmdird" </regex>
+    <description>VMware vCenter appliance: VMDir database file data.mdb accessed by a process other than vmdird on $(esxi_host)</description>
+    <mitre>
+      <id>T1003</id>
+    </mitre>
+    <group>vcsa_os,audit,credential_access,</group>
+  </rule>
+
+  <rule id="625035" level="12">
+    <if_sid>111010</if_sid>
+    <regex type="pcre2">/usr/bin/vmtoolscs\b|/tmp/123(?![\w./-])|ActiveSer\.jsp|SSH-2\.0-pulsesecure_23345</regex>
+    <description>VMware vCenter: Indicator of the GTIG vCenter intrusion campaign in a log line from $(esxi_host)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+    <group>ioc,attack,</group>
+  </rule>
+
+  <rule id="625036" level="10">
+    <if_sid>111010</if_sid>
+    <field name="applmgmt_service" type="pcre2">^com\.vmware\.appliance\.access\.(?:ssh|shell|consolecli|dcui)$</field>
+    <field name="applmgmt_operation" type="pcre2">^(?!(?:get|list)$)\w</field>
+    <description>VMware vCenter VAMI: $(applmgmt_operation) on $(applmgmt_service) requested by $(dstuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>vami,config_changed,</group>
+  </rule>
+
+  <rule id="625037" level="8">
+    <if_sid>111010</if_sid>
+    <field name="applmgmt_service" type="pcre2">^com\.vmware\.appliance\.local_accounts(?:\.|$)</field>
+    <field name="applmgmt_operation" type="pcre2">^(?!(?:get|list)$)\w</field>
+    <description>VMware vCenter VAMI: $(applmgmt_operation) on $(applmgmt_service) requested by $(dstuser) on $(esxi_host)</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>vami,account_changed,</group>
+  </rule>
+
+  <rule id="625038" level="10">
+    <if_sid>111010, 100262</if_sid>
+    <regex type="pcre2">^1 \S+ \S+ envoy-access .* (?:PUT|POST|PATCH|DELETE) /(?:rest|api)/appliance/(?:access/(?:ssh|shell|consolecli|dcui)|local-accounts)\b\S* [23]\d\d </regex>
+    <description>VMware vCenter: Appliance API call changing shell access or local accounts</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>vami,config_changed,</group>
+  </rule>
+
+  <rule id="625050" level="10">
+    <if_sid>111010</if_sid>
+    <regex type="pcre2">\[esx\.audit\.(?:ssh|shell)\.enabled\]|eventTypeId = "esx\.audit\.(?:ssh|shell)\.enabled"|Event \d+ : SSH access has been enabled|SSH for the host \S+ has been enabled|command line shell has been enabled</regex>
+    <description>VMware ESXi: SSH or ESXi Shell access enabled on $(esxi_host)</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>esxi,config_changed,</group>
+  </rule>
+
+  <rule id="625051" level="10">
+    <if_sid>111010</if_sid>
+    <regex type="pcre2">\[esx\.audit\.lockdownmode\.disabled\]|eventTypeId = "esx\.audit\.lockdownmode\.disabled"|Administrator access to the host has been enabled</regex>
+    <description>VMware ESXi: Lockdown mode disabled on $(esxi_host)</description>
+    <mitre>
+      <id>T1562</id>
+    </mitre>
+    <group>esxi,config_changed,</group>
+  </rule>
+
+  <rule id="625052" level="12">
+    <if_sid>111010</if_sid>
+    <regex type="pcre2">/etc/ssh/keys-[^/\s"']+/authorized_keys</regex>
+    <description>VMware ESXi: SSH authorized_keys file of a host account referenced on $(esxi_host)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>esxi,persistence,</group>
+  </rule>
+
+</group>
+
+<group name="vctelemetry,">
+
+  <rule id="625040" level="3">
+    <decoded_as>vctelemetry</decoded_as>
+    <field name="vct_source" negate="yes">^heartbeat$</field>
+    <description>vCenter telemetry counter: $(vct_events) events from $(vct_vcenter) source $(vct_source) in the last interval</description>
+  </rule>
+
+  <rule id="625041" level="3">
+    <decoded_as>vctelemetry</decoded_as>
+    <field name="vct_source">^heartbeat$</field>
+    <description>vCenter telemetry counter: Heartbeat, $(vct_events) vCenter events counted on this Wazuh node</description>
+  </rule>
+
+</group>
