@@ -373,7 +373,7 @@
   
   <rule id="210041" level="10" timeframe="50" frequency="3" ignore="300">
     <if_matched_sid>554</if_matched_sid>
-    <field name="file" type="pcre2" negate="yes">^(/usr/lib/(modules|linux-tools)/|/etc/cpanel/ea4/php\.conf\.bak/\d+\.\d+$)</field>
+    <field name="file" type="pcre2" negate="yes">^(/usr/lib/(modules|linux-tools)/|/etc/cpanel/ea4/php\.conf\.bak/\d+\.\d+$|/root/\.ssh/known_hosts\.XXXXX[A-Za-z0-9]{6}$)</field>
     <same_field>md5</same_field>
     <different_field>file</different_field>
     <description>Windows: The file $(file) has been created in multiple directories in a short time. Possible ransomware activity.</description>

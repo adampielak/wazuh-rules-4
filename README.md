@@ -6,7 +6,7 @@ and can undo it.
 
 | Directory | What is in it | Where it goes |
 |---|---|---|
-| [`rules/`](rules) | 217 files, 4391 rules, 21 categories | `/var/ossec/etc/rules/` |
+| [`rules/`](rules) | 216 files, 4386 rules, 21 categories | `/var/ossec/etc/rules/` |
 | [`decoders/`](decoders) | 103 files, 19 categories | `/var/ossec/etc/decoders/` |
 | [`lists/content/`](lists/content) | CDB lists with ready content (hashes, malicious addresses, audit keys) | `/var/ossec/etc/lists/`, merged with yours |
 | [`lists/site/`](lists/site) | CDB lists you fill in, with one or two sample entries | `/var/ossec/etc/lists/`, only when missing |
@@ -32,7 +32,7 @@ Each name leads to a description further down. Decoders are counted in files.
 | [windows](#windows) | 636 | 33 | 2 | Sysmon events mapped to ATT&CK, Active Directory attacks, Defender, RDP, PowerShell, persistence |
 | [linux](#linux) | 76 | 12 | 9 | SSH logins, privilege escalation, kernel integrity, eBPF programs, server management controllers |
 | [containers](#containers) | 466 | 21 | 16 | Kubernetes API audit, Kyverno, Calico, Falco, Tetragon, etcd, Docker, Trivy |
-| [cloud-identity](#cloud-identity) | 244 | 7 | 4 | Entra ID sign-ins, Office 365 audit, Defender for Endpoint, Purview, AD FS, Snowflake, Google Cloud |
+| [cloud-identity](#cloud-identity) | 243 | 6 | 4 | Entra ID sign-ins, Office 365 audit, Defender for Endpoint, Purview, AD FS, Snowflake, Google Cloud |
 | [fortigate](#fortigate) | 264 | 19 | 6 | Traffic, VPN, IPS, antivirus, web filter, DNS, administrators, HA and DoS policies |
 | [network-devices](#network-devices) | 223 | 17 | 23 | Cisco, Juniper, Meraki, UniFi, Cumulus, IBM switches, TACACS+ |
 | [network-ids](#network-ids) | 52 | 5 | 3 | Suricata, Snort, Arkime, sFlow |
@@ -49,7 +49,7 @@ Each name leads to a description further down. Decoders are counted in files.
 | [active-response](#active-response) | 58 | 9 | 1 | Selects which attackers get blocked, and guards against loops |
 | [wazuh](#wazuh) | 52 | 7 | 2 | Silent and new agents, log backup, open ports, command output |
 | [tuning](#tuning) | 291 | 17 |  | Suppressions and changed levels for stock and custom rules |
-| [general](#general) | 873 | 2 | 2 | Two large mixed collections: malware families, YARA, Vault, SentinelOne, Keycloak and others |
+| [general](#general) | 869 | 2 | 2 | Two large mixed collections: malware families, YARA, Vault, SentinelOne, Keycloak and others |
 
 ## Quick start
 
@@ -127,12 +127,12 @@ Needs: the `K8S` or `DOCKER` agent group, and API server audit logging switched 
 ### cloud-identity
 
 - **Entra ID sign-ins** (`1530`): blocked and risky sign-ins, sign-ins outside the home country, impossible travel.
-- **Office 365** (`2360`, `1880`): 160 rules for audit log operations, logins by country.
+- **Office 365** (`2360`): 160 rules for audit log operations.
 - **Microsoft security products** (`2370`, `1400`): Defender for Endpoint alerts and indicators, Purview insider risk.
 - **AD FS** (`2650`): failed logins, lockouts, configuration and certificate changes.
 - **Other clouds** (`2170`): Snowflake, Google Cloud, Imperva WAF, and Rapid SCADA.
 
-Needs: `custom-entrasignins.py` and `defender_for_endpoint_alerts.py` from [`integrations/`](integrations), the Wazuh Office 365 module, and your country in `site.conf`. Lists: `trusted_users`, `entra_ignored_users`.
+Needs: `custom-entrasignins.py` and `defender_for_endpoint_alerts.py` from [`integrations/`](integrations), the Wazuh Office 365 module, and your country in `site.conf`. Lists: `trusted_users`, `entra_ignored_users`, `trusted-ips`.
 
 [Rules](rules/cloud-identity) · [Decoders](decoders/cloud-identity) · [File list](docs/CATALOGUE.md#cloud-identity)
 
@@ -310,7 +310,7 @@ Read this category first if a rule has another level than you expect. Many excep
 - **`2150`**: web logs, SSH exceptions, file hashes and addresses on indicator lists, Keycloak, eBPF, impossible travel, USB drives, results of the AI triage script.
 - **`2180`**: 710 rules. Behaviour of named malware (Sysjoker, LimeRAT, AsyncRAT, Venom RAT, RapperBot, Koske, Auto-color, several ransomware families), YARA and active response results, HashiCorp Vault, SentinelOne, Bitdefender, Mimecast, Open Policy Agent, Dependency-Track, DefectDojo, MikroTik.
 
-Most rules stay silent unless you run the product they describe. Lists: `trusted-ips`, `allowed_ips`, `csirt_watchlist`, `usb-drives`, `ioc`, `malicious-ioc/*`, `malware-hashes-md5`. Read [Rules to review first](docs/CUSTOMISATION.md#rules-to-review-first) before using this category: some of its rules hide a lot.
+Most rules stay silent unless you run the product they describe. Lists: `allowed_ips`, `usb-drives`, `ioc`, `malicious-ioc/*`, `malware-hashes-md5`. Read [Rules to review first](docs/CUSTOMISATION.md#rules-to-review-first) before using this category: some of its rules hide a lot.
 
 [Rules](rules/general) · [Decoders](decoders/general) · [File list](docs/CATALOGUE.md#general)
 

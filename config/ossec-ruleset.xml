@@ -14,7 +14,6 @@
   <list>etc/lists/trusted_users</list>
   <list>etc/lists/usb-drives</list>
   <list>etc/lists/amazon/aws-eventnames</list>
-  <list>etc/lists/csirt_watchlist</list>
   <list>etc/lists/allowed_ips</list>
   <list>etc/lists/audit-keys</list>
   <list>etc/lists/nessus-exclude</list>

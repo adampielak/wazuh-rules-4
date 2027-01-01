@@ -23,7 +23,8 @@ Leaving one unset means the exception does nothing. Three are worth setting on t
 
 Run `./install.sh` again after editing `site.conf`. The installer keeps a copy of the file on the manager
 and uses it when a later version of this repository has no `site.conf` next to the script.
-`--site-conf /dev/null` goes back to the placeholders.
+`--site-conf /dev/null` goes back to the placeholders. When a newer version no longer has one of your
+placeholders, the installer stops and names it: delete that line from `site.conf`.
 
 ## Lists
 
@@ -31,7 +32,8 @@ Lists are `key:value` lines. After editing a file in `/var/ossec/etc/lists`, rel
 restart the manager.
 
 **CIDR notation does not work in list keys.** A key `10.0.0.0/8` never matches. Write the prefix with a
-trailing dot: `10.:allow` for a /8, `192.168.:` for a /16, `192.0.2.:` for a /24.
+trailing dot: `10.:allow` for a /8, `192.168.:` for a /16, `192.0.2.:` for a /24. The one exception is
+`trusted-ips`, which a script reads.
 
 The installer never removes or changes an entry in a list that exists. A key that you deleted from a
 list does not come back with the next installation.
@@ -41,8 +43,7 @@ To fill in (`lists/site`):
 | List | Used by | Content |
 |---|---|---|
 | `allowed_ips` | 170190 | Sources whose web attack alerts are dropped. Keep it short: adding `10.` here hides attacks from inside your network |
-| `csirt_watchlist` | 170032, 170041 | Addresses from your CSIRT or partners. No effect yet, see below |
-| `trusted-ips` | 170030, 170035, `custom-entrasignins.py` | Office and VPN exits. Hides almost every alert of level 6 and higher from them, see below |
+| `trusted-ips` | `custom-entrasignins.py` | Office and VPN exits, left out of impossible travel. No rule reads it. IPv4 only, one address or a CIDR range per line: `192.0.2.0/24:` |
 | `trusted_users`, `entra_ignored_users` | Entra ID | Accounts expected abroad, accounts to skip |
 | `fortigate-admins` | FortiGate | Known administrators; others raise an alert |
 | `nessus-exclude` | Vulnerability scanning | Your scanners |
@@ -63,19 +64,11 @@ With content (`lists/content`):
 
 ## Rules to review first
 
-- **170042** (level 0) hides authentication and account messages without an external address when they
-  contain a common word such as `user`, `root` or `sh`. It also covers 119902, so creating an account
-  with GID 0 raises no alert. Narrow the `<match>` if you rely on Linux account monitoring, and do it in your copy
-  of this repository: the next installation replaces files edited on the manager.
-- **170030** (level 0) drops almost every alert of level 6 and higher whose source address is in
-  `trusted-ips`, not only SSH ones: SQL injection and failed Proxmox logins too. **170035** does the
-  same for Shellshock requests. If you want the list only for Entra ID sign-ins, remove both rules.
+- **170042** (level 0) hides SSH and PAM messages without an external address when they contain a
+  common word such as `user`, `root` or `sh`. Failed logins from your own networks are among them.
+  Narrow the `<match>` if you want to see those, and do it in your copy of this repository: the next
+  installation replaces files edited on the manager.
 - **170190** (level 0) drops web attack alerts for addresses in `allowed_ips`.
-- **170032** and **170041** read `csirt_watchlist`, but also need the field `ai_triage.full_log` together
-  with `srcip`, and nothing in this set writes both. Without that `<field>` line they alert, but only on JSON
-  events with `srcip`; SSH, Proxmox and web server logs need a rule of your own.
-- **122100** is called "Successful login in an outside country", but it matches the country you put in
-  place of `^Example Country$`, not the others.
 - **821768** (level 9) fires for every model name without `litellm` until you set `example-model-a` and
   `example-model-b`.
 - `rules/tuning/` overwrites stock and custom rules. Read it before asking why a rule has another level.
@@ -97,7 +90,7 @@ logs.
 |---|---|
 | `1170` | Results of an external vulnerability mapping tool |
 | `1690` | Integration `ad_integration` with an Active Directory inventory |
-| `1880` | The Wazuh Office 365 module |
+| `2360` | The Wazuh Office 365 module |
 | `2180` | Alerts from Shuffle, YETI and CriminalIP |
 | `2220` | KubeLinter and Kyverno |
 | `2460` | Shadowserver reports written by the ECS logger from [The-Shadowserver-Foundation/report_manager](https://github.com/The-Shadowserver-Foundation/report_manager) |

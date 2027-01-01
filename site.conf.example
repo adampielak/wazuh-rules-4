@@ -16,9 +16,6 @@
 # foreign and raises an alert.
 #(?!XX$)=(?!DE$)
 
-# Country whose Office 365 sign-ins raise an alert, as the GeoIP database spells it (1880: 122100)
-#^Example Country$=^Germany$
-
 # Your own domain, not counted as DNS tunnelling (1960, 2080: 201200)
 #example\.com|spf=corp\.example\.org|spf
 

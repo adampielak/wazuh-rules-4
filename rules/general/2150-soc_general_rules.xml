@@ -172,37 +172,9 @@
   </rule>
 </group>
 
-<group name="local,syslog,sshd,">
-    <rule id="170030" level="0">
-    <if_level>6</if_level>
-    <regex type="pcre2" negate="yes">\sfrom\s.*\sfrom\s\S+\sport\s\d+</regex>
-    <match type="pcre2" negate="yes">(?:^|\s)logid="?01000(?:32001|32102|32104|32138|4454[4-7])"?(?:\s|$)|^(?=.*\svd="?oob"?(?:\s|$)).*?(?:^|\s)(?:type="?(?:utm|dns)"?|subtype="?vpn"?|action="?(?:deny|blocked|drop)"?|logid="?01000(?:32002|32021)"?)(?:\s|$)</match>
-    <list field="srcip" lookup="address_match_key">etc/lists/trusted-ips</list>
-    <description>SSHD: Low: Events ignored from ip.</description>
-  </rule>
-  <rule id="170032" level="14">
-    <if_group>json</if_group>
-    <list field="srcip" lookup="address_match_key">etc/lists/csirt_watchlist</list>
-    <field name="ai_triage.full_log">\.+</field>
-    <description>SSHD: High: IP address on the CSIRT watch list.</description>
-    <group>ar_block,</group>
-  </rule>
-
-    <rule id="170035" level="0">
-    <if_sid>31168</if_sid>
-    <list field="srcip" lookup="address_match_key">etc/lists/trusted-ips</list>
-    <description>SSHD: Low: Events ignored from ip.</description>
-  </rule>
-</group>
-
 <group name="attack,local,sshd,authentication_failed,invalid_login,syslog,">
-  <rule id="170041" level="11">
-    <list field="srcip" lookup="address_match_key">etc/lists/csirt_watchlist</list>
-    <field name="ai_triage.full_log">\.+</field>
-    <description>SSHD: High: IP address on the CSIRT watch list.</description>
-  </rule>
   <rule id="170042" level="0">
-    <if_sid>220,119902,119903,40101,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
+    <if_sid>220,40101,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
     <regex type="pcre2" negate="yes">(?:from (?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?: port|$)|rhost=(?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?:\s|$))(?!.*\sfrom\s)</regex>
     <match>ossec|wazuh|sh|example-admin|nobody|docker|zabbix|root|ubuntu|www|user|remote_logs</match>
     <description>SSHD: Ignore internal user.</description>
@@ -230,13 +202,13 @@
     <group>authentication_success,pci_dss_10.2.4,pci_dss_10.2.5,</group>
   </rule>
   <rule id="170044" level="0">
-    <if_sid>119902,119903,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
+    <if_sid>5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
     <regex type="pcre2" negate="yes">from (?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?: port|$)(?!.*\sfrom\s)</regex>
     <user>^user$</user>
     <description>SSHD: Ignore internal user.</description>
   </rule>
   <rule id="170045" level="0">
-    <if_sid>220,119902,119903,40101,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
+    <if_sid>220,40101,5402,5501,5502,5503,5504,5522,5551,5710,5711,5712,5715,5716,5720,5760</if_sid>
     <regex type="pcre2" negate="yes">from (?:(?:::[fF]{4}:)?(?!10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|127\.|169\.254\.)(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)|[23][0-9a-fA-F]{0,3}(?::[0-9a-fA-F]{0,4}){2,7})(?: port|$)(?!.*\sfrom\s)</regex>
     <user>user|ossec|wazuh|sh|example-admin|nobody|docker|zabbix|root|ubuntu|www</user>
     <description>SSHD: Ignore internal user.</description>

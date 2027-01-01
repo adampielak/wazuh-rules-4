@@ -13,8 +13,8 @@
 
   <rule id="119902" level="11">
     <if_sid>5902</if_sid>
-    <match>GID=0|GID=10</match>
-    <description>Linux: User created in group WHEEL or ROOT</description>
+    <match type="pcre2">, (?:UID=0|GID=0|GID=10)(?:,|$)</match>
+    <description>Linux: User created with UID 0 or in group ROOT or WHEEL</description>
   </rule>
 
   <rule id="119903" level="11">

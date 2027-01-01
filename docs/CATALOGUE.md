@@ -62,7 +62,6 @@ Microsoft 365, Entra ID, AD FS, other clouds.
 |---|---|---|---|
 | [1400-ms_purview_irm_rules.xml](../rules/cloud-identity/1400-ms_purview_irm_rules.xml) | 615001–615002 | 2 | Microsoft Purview insider risk alerts |
 | [1530-entra_id_signins_rules.xml](../rules/cloud-identity/1530-entra_id_signins_rules.xml) | 121001–121050 | 25 | Entra ID sign-ins: blocked, risky, outside the home country, impossible travel |
-| [1880-office365_extended_rules.xml](../rules/cloud-identity/1880-office365_extended_rules.xml) | 122100 | 1 | Office 365 logins by country |
 | [2170-cloud_services_rules.xml](../rules/cloud-identity/2170-cloud_services_rules.xml) | 240000–240035 | 35 | Snowflake, Google Cloud, Imperva WAF, Rapid SCADA |
 | [2360-office365_audit_rules.xml](../rules/cloud-identity/2360-office365_audit_rules.xml) | 108000–108159 | 160 | Office 365 audit log operations |
 | [2370-office365_defender_rules.xml](../rules/cloud-identity/2370-office365_defender_rules.xml) | 109000–109016 | 13 | Defender for Endpoint alerts, indicators and recommendations |
@@ -162,7 +161,7 @@ Two older collections that cover many sources.
 
 | File | IDs | Rules | Content |
 |---|---|---|---|
-| [2150-soc_general_rules.xml](../rules/general/2150-soc_general_rules.xml) | 221–500416 | 163 | Mixed rules: nmap, Office 365 Defender, web, MISP, SSH exceptions |
+| [2150-soc_general_rules.xml](../rules/general/2150-soc_general_rules.xml) | 221–500416 | 159 | Mixed rules: nmap, Office 365 Defender, web, MISP, SSH exceptions |
 | [2180-cross_platform_rules.xml](../rules/general/2180-cross_platform_rules.xml) | 30309–900147 | 710 | Large mixed collection for Windows, Linux, macOS, databases and malware |
 
 ### linux
@@ -176,7 +175,7 @@ Linux hosts.
 | [1410-bmc_ipmi_redfish_rules.xml](../rules/linux/1410-bmc_ipmi_redfish_rules.xml) | 616000–616020 | 11 | Server BMC: IPMI sessions, Redfish events |
 | [1450-linux_rsyslogd_hup_rules.xml](../rules/linux/1450-linux_rsyslogd_hup_rules.xml) | 634001 | 1 | rsyslog reload, not a restart |
 | [1470-linux_lkrg_rules.xml](../rules/linux/1470-linux_lkrg_rules.xml) | 638000–638015 | 16 | Linux Kernel Runtime Guard alerts |
-| [1850-linux_syslog_rules.xml](../rules/linux/1850-linux_syslog_rules.xml) | 5901–119903 | 4 | Root password and wheel or root group changes |
+| [1850-linux_syslog_rules.xml](../rules/linux/1850-linux_syslog_rules.xml) | 5901–119903 | 4 | Root password, new accounts with UID 0, root and wheel groups |
 | [1870-linux_nmap_rules.xml](../rules/linux/1870-linux_nmap_rules.xml) | 233402 | 1 | Host changes in nmap output |
 | [1890-linux_panchan_botnet_rules.xml](../rules/linux/1890-linux_panchan_botnet_rules.xml) | 142022–142027 | 4 | Panchan botnet signs from panchan_detect.sh |
 | [1920-linux_ssh_private_key_rules.xml](../rules/linux/1920-linux_ssh_private_key_rules.xml) | 119910–119914 | 5 | Private SSH keys created, changed, read or deleted |
