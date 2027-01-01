@@ -56,15 +56,14 @@ Each name leads to a description further down. Decoders are counted in files.
 On the manager (in a cluster: on the master), as root:
 
 ```sh
-git clone <address of this repository> wazuh-rules-4
+git clone https://github.com/adampielak/wazuh-rules-4.git
 cd wazuh-rules-4
 cp site.conf.example site.conf   # fill in at least the first section
 ./install.sh --dry-run           # shows every file that would change
 ./install.sh
 ```
 
-The repository is private, so `git clone` asks for a token. To avoid putting one on the server, copy
-an archive instead:
+If the manager has no internet access, clone the repository elsewhere and send an archive:
 
 ```sh
 git archive --prefix=wazuh-rules-4/ HEAD | ssh root@manager 'tar -x -C /root'
@@ -329,4 +328,4 @@ silent and new agent detectors from [wazuh/integrations](https://github.com/wazu
 one-script installation follows the idea of
 [socfortress/Wazuh-Rules](https://github.com/socfortress/Wazuh-Rules). Some rules were adapted from
 public sources over the years and the origin of each was not recorded, so the repository has no
-licence. Clear that up before sharing it.
+licence.
